@@ -165,10 +165,11 @@ table.data-table th{background:#eef5fb;color:var(--blue)}
 }
 .term-card-text{
   font-size:15px;
-  line-height:1.6;
+  line-height:1.65;
   color:#1e293b;
   flex:1;
   min-width:240px;
+  white-space:pre-line;
 }
 .term-card-actions{
   display:flex;
@@ -221,7 +222,7 @@ table.data-table th{background:#eef5fb;color:var(--blue)}
         </div>
       </div>
       
-      <p id="authIntro" class="note">মীর মার্কেট এবং ল্যান্ড, পাসপোর্ট অফিস সংলগ্ন, ঢাকা-রায়পুর রোড। প্রত্যেকে নিজস্ব User ID ও Password দিয়ে লগইন করে শুধু দেখতে পারবেন; এডিট বা বাতিল করতে পারবেন না।</p>
+      <p id="authIntro" class="note">মীর মার্কেট এবং ল্যান্ড, পাসপোর্ট অফিস সংলগ্ন, ঢাকা-রায়পুর রোড।</p>
       
       <div id="setupFields" style="display:none">
        <label>ইউজারনেম (User ID)</label><input id="authUser" placeholder="নিজস্ব ইউজার আইডি লিখুন">
@@ -683,17 +684,17 @@ table.data-table th{background:#eef5fb;color:var(--blue)}
 <div id="termsTab" class="tab-content">
   <div class="panel">
     <div class="section-header-row">
-      <h2 class="section-title">📋 ভাড়াটিয়া চুক্তির শর্তসমূহ</h2>
+      <h2 class="section-title">📋 ভাড়াকৃত ভূমি/জমির চুক্তির শর্তাবলি</h2>
       <div class="header-action-group admin-only">
         <button type="button" class="secondary" style="padding:6px 12px;font-size:13px;" onclick="editFirstEditableTerm()">সম্পাদনা</button>
         <button type="button" class="secondary" style="padding:6px 12px;font-size:13px;" onclick="editFirstEditableTerm()">এডিট</button>
         <button type="button" class="danger" style="padding:6px 12px;font-size:13px;" onclick="clearExtraAgreementTerms()">মুছুন</button>
       </div>
     </div>
-    <p class="note">০১ থেকে ০৭ নম্বর শর্তসমূহ স্থায়ীভাবে ফিক্সড করা আছে। শুধুমাত্র অ্যাডমিন অতিরিক্ত শর্ত যোগ, সম্পাদনা / এডিট ও মুছতে পারবেন; সবাই প্রিন্ট/PDF করতে পারবেন।</p>
+    <p class="note">০১ থেকে ১০ নম্বর ধারা/শর্তসমূহ স্থায়ীভাবে ফিক্সড করা আছে। শুধুমাত্র অ্যাডমিন অতিরিক্ত শর্ত যোগ, সম্পাদনা / এডিট ও মুছতে পারবেন; সবাই প্রিন্ট/PDF করতে পারবেন।</p>
 
     <div class="admin-only" style="background:#f8fafc; padding:16px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:20px;">
-      <label id="termFormLabel">নতুন অতিরিক্ত শর্ত যোগ করুন (০১–০৭ নম্বর শর্ত ফিক্সড)</label>
+      <label id="termFormLabel">নতুন অতিরিক্ত শর্ত যোগ করুন (০১–১০ নম্বর ধারা ফিক্সড)</label>
       <textarea id="termInput" placeholder="নতুন শর্ত লিখুন..."></textarea>
       <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="green" id="saveTermBtn" onclick="saveAgreementTerm()">+ শর্ত সংরক্ষণ করুন</button>
@@ -923,24 +924,22 @@ let editingSummaryIndex = -1;
 let editingAgreementIndex = -1;
 
 const fixedAgreementTerms = [
-  'প্রতি মাসের ০৫ তারিখের মধ্যে নির্ধারিত মাসিক ভাড়া নগদে অথবা মালিকের নির্ধারিত ব্যাংক হিসাবে পরিশোধ করতে হবে।',
-  'অগ্রিম জামানতের টাকা প্রতি মাসের মোট ভাড়ার ২০% হারে স্বয়ংক্রিয়ভাবে সমন্বয় করা হবে এবং অবশিষ্ট ৮০% ভাড়া নগদ বা ব্যাংকে পরিশোধযোগ্য।',
-  'মালিক পক্ষের লিখিত অনুমতি ব্যতীত ভাড়াটিয়া ভাড়াকৃত ভূমি বা জায়গা অন্য কোনো ব্যক্তির নিকট সাব-লেট বা হস্তান্তর করতে পারবেন না।',
-  'ভাড়াকৃত ভূমির বা প্রতিষ্ঠানের মাসিক বিদ্যুৎ বিল, পানি বিল ও অন্যান্য ইউটিলিটি চার্জ ভাড়াটিয়াকে নিজ দায়িত্বে পরিশোধ করতে হবে।',
-  'ভাড়াকৃত ভূমির মূল সীমানা বা প্রাচীরের কোনো প্রকার পরিবর্তন বা পরিবর্ধন করতে হলে মালিক পক্ষের পূর্বানুমতি নিতে হবে।',
-  'ভাড়াকৃত ভূমি বা জায়গা ছেড়ে দিতে চাইলে অন্তত ০৩ (তিন) মাস পূর্বে উভয় পক্ষকে লিখিতভাবে অবহিত করতে হবে।',
-  'ভাড়াকৃত ভূমির অভ্যন্তরে কোনো প্রকার অবৈধ, বেআইনি বা জননিরাপত্তার জন্য ক্ষতিকর মালামাল মজুত বা ব্যবসা পরিচালনা করা সম্পূর্ণ নিষিদ্ধ ও এইরূপ কোন ব্যত্যয় করিলে তাহা ভাড়াটিয়া সকল দায় দায়িত্ব বহন করিবে।'
+  'ব্যবহারের উদ্দেশ্য: ২য় পক্ষ ভাড়াকৃত জমিটি শুধুমাত্র .................................................... (যেমন: কৃষিকাজ / ব্যবসা / গুদাম / কারখানা ইত্যাদি) কাজে ব্যবহার করিবেন। ১ম পক্ষের লিখিত অনুমতি ব্যতীত অন্য কোনো কাজে অথবা কোনো বেআইনি বা অসামাজিক কার্যকলাপে জমিটি ব্যবহার করিতে পারিবেন না।',
+  'চুক্তির মেয়াদ: অত্র চুক্তিপত্রের মেয়াদ ইং ...................... তারিখ হইতে শুরু হইয়া ইং ...................... তারিখ পর্যন্ত মোট ১০ (দশ) বৎসর বলবৎ থাকিবে। মেয়াদ শেষে উভয় পক্ষের পারস্পরিক সম্মতিক্রমে নতুন শর্তে চুক্তি নবায়ন করা যাইবে।',
+  'ভাড়ার পরিমাণ, পরিশোধ ও বৃদ্ধি পদ্ধতি: জমির প্রাথমিক মাসিক ভাড়া সর্বমোট = ২,২০,০০০/- টাকা (কথায়ঃ দুই লক্ষ বিস হাজার টাকা মাত্র) ধার্য করা হইল। ধারা ০৪ অনুযায়ী অগ্রিম জামানত সমন্বয় সাপেক্ষে প্রতি মাসের ভাড়া পরবর্তী মাসের ০৫ (পাঁচ) তারিখের মধ্যে ১ম পক্ষকে নগদ অথবা ব্যাংক চেকের মাধ্যমে পরিশোধ করিয়া রশিদ গ্রহণ করিতে হইবে। ১০ (দশ) বৎসরের মেয়াদে ভাড়া বৃদ্ধির হার নিম্নরূপ নির্ধারিত হইল:\n- (ক) ১ম হইতে ৪র্থ বৎসর পর্যন্ত: চুক্তি শুরুর প্রথম ৪ (চার) বৎসর নির্ধারিত প্রাথমিক মাসিক ভাড়া অপরিবর্তিত থাকিবে।\n- (খ) ৫ম হইতে ৭ম বৎসর পর্যন্ত: প্রথম ৪ (চার) বৎসর পূর্ণ হওয়ার পর ৫ম বৎসর হইতে চলমান ভাড়ার উপর ১০% (শতকরা দশ ভাগ) হারে ভাড়া বৃদ্ধি পাইবে এবং তাহা পরবর্তী ৩ (তিন) বৎসর বলবৎ থাকিবে।\n- (গ) ৮ম হইতে ১০ম বৎসর পর্যন্ত: ৭ম বৎসর পূর্ণ হওয়ার পর ৮ম বৎসর হইতে পূর্ববর্তী চলমান ভাড়ার উপর পুনরায় ১০% (শতকরা দশ ভাগ) হারে ভাড়া বৃদ্ধি পাইবে এবং তাহা চুক্তির অবশিষ্ট ৩ (তিন) বৎসর অর্থাৎ ১০ম বৎসর পর্যন্ত বলবৎ থাকিবে।',
+  'জামানত (অগ্রিম) ও সমন্বয়: ২য় পক্ষ অত্র চুক্তি স্বাক্ষরকালে জামানত (Security Deposit) বাবদ ১ম পক্ষকে ২৫,০০,০০০/= টাকা (কথায়: পঁচিশ লক্ষ টাকা মাত্র) প্রদান করিলেন।\n- (ক) অগ্রিম জামানতের টাকা সম্পূর্ণ সমন্বয় না হওয়া পর্যন্ত প্রতি মাসের নির্ধারিত ভাড়া হইতে ১০% (শতকরা দশ ভাগ) হারে কর্তন করিয়া অবশিষ্ট ৯০% (শতকরা নব্বই ভাগ) ভাড়া ধারা ০৩-এ বর্ণিত নিয়মে পরিশোধ করিতে হইবে।\n- (খ) অগ্রিম জামানতের সম্পূর্ণ অর্থ সমন্বয় শেষ হইয়া গেলে পরবর্তী মাস হইতে পুনরায় ১০০% (শতকরা একশত ভাগ) ভাড়া একই নিয়মে পরিশোধ করিতে হইবে।\n- (গ) চুক্তির মেয়াদ শেষে উভয় পক্ষের সম্মতিক্রমে নতুন শর্তে চুক্তি নবায়ন করা হইলে এবং ১ম পক্ষগণ পুনরায় অগ্রিম জামানত গ্রহণ করিলে, উক্ত নতুন জামানতের টাকা সমন্বয় না হওয়া পর্যন্ত পরবর্তী মাস হইতে ১০% হারে কর্তন করিয়া ৯০% ভাড়া ২য় পক্ষ ১ম পক্ষগণকে পরিশোধ করিবেন।',
+  'মেয়াদকালীন পর্যালোচনা ও পুনর্মূল্যায়ন: ১০ (দশ) বৎসরের মূল চুক্তির আওতায় প্রতি ৩ (তিন) বৎসর অন্তর ভাড়া ও শর্তাবলি পর্যালোচনা/পুনর্মূল্যায়ন করা যাইবে।\n- (ক) প্রতি ৩ (তিন) বৎসর পরপর পুনর্মূল্যায়ন/সমন্বয়ের বিষয়টি ৩০০ (তিনশত) টাকা সমমূল্যের স্ট্যাম্পে লিখিত আকারে উভয় পক্ষের সম্মতিসহ মূল চুক্তির সহিত সংযুক্ত করিয়া সমন্বয় করিতে হইবে।\n- (খ) উক্ত জমি ভাড়া চুক্তির মেয়াদ ১০ (দশ) বৎসর পূর্ণ হওয়ার অন্তত ০৬ (ছয়) মাস পূর্বে উভয় পক্ষের সম্মতিক্রমে পরবর্তী মেয়াদ, ভাড়ার হার, জামানত এবং অন্যান্য শর্তাবলি পুনর্মূল্যায়নপূর্বক নতুন চুক্তির শর্ত ও তারিখ নির্ধারণ করিতে হইবে।',
+  'অবকাঠামো ও সংস্কার: ২য় পক্ষ ১ম পক্ষের লিখিত অনুমতি ব্যতীত উক্ত ভূমি/জমিতে কোনো স্থায়ী পাকা স্থাপনা নির্মাণ করিতে পারিবেন না। অস্থায়ী কোনো অবকাঠামো নির্মাণ করিলে চুক্তির মেয়াদ শেষে বা চুক্তি অবসানের সময় ২য় পক্ষ নিজ খরচে তাহা অপসারণ করিয়া ভূমি/জমি পূর্বের অবস্থায় ১ম পক্ষগণকে ফিরাইয়া দিবেন।',
+  'ইউটিলিটি বিল ও কর: ভাড়াকৃত জমিতে ব্যবহৃত বিদ্যুৎ, পানি বা অন্যান্য ইউটিলিটি বিল এবং ২য় পক্ষের ব্যবসার যাবতীয় কর/লাইসেন্স ফি ২য় পক্ষ নিজে বহন করিবেন। জমির ভূমি উন্নয়ন কর (খাজনা) ১ম পক্ষ পরিশোধ করিবেন।',
+  'উপ-ভাড়া (Sub-let): ২য় পক্ষ ১ম পক্ষের অনুমতি ব্যতীত জমিটি অন্য কাহারো নিকট উপ-ভাড়া বা হস্তান্তর করিতে পারিবেন না।',
+  'চুক্তি বাতিল ও নোটিশ: চুক্তির মেয়াদ শেষ হওয়ার পূর্বে কোনো পক্ষ চুক্তি বাতিল করিতে চাহিলে অপর পক্ষকে অন্তত ০৪-০৬ মাস পূর্বে লিখিত নোটিশ প্রদান করিতে হইবে।',
+  'বিরোধ নিষ্পত্তি: অত্র চুক্তি সংক্রান্ত কোনো মতবিরোধ দেখা দিলে উভয় পক্ষ স্থানীয় গণ্যমান্য ব্যক্তিবর্গের মাধ্যমে সালিশিতে অথবা দেশের প্রচলিত আইন অনুযায়ী নিষ্পত্তি করিবেন।'
 ];
 
 function loadExtraTerms(){
   let extra = JSON.parse(localStorage.getItem('mirMarketExtraTerms')||'null');
   if(!Array.isArray(extra)){
-    const legacy = JSON.parse(localStorage.getItem('mirMarketAgreementTerms')||'null');
-    if(Array.isArray(legacy) && legacy.length > fixedAgreementTerms.length){
-      extra = legacy.slice(fixedAgreementTerms.length);
-    } else {
-      extra = [];
-    }
+    extra = [];
     localStorage.setItem('mirMarketExtraTerms', JSON.stringify(extra));
   }
   return extra;
@@ -1659,9 +1658,9 @@ function renderTermsList(){
 
   const fixedHtml = fixedAgreementTerms.map((term, idx) => `
     <div class="term-card fixed-term">
-      <div class="term-card-text"><b>${toBanglaNumber(idx + 1)}.</b> ${esc(term)}</div>
+      <div class="term-card-text"><b>${toBanglaNumber(idx + 1)}.</b>${esc(term)}</div>
       <div class="term-card-actions">
-        <span class="fixed-badge">ফিক্সড (০১–০৭)</span>
+        <span class="fixed-badge">ফিক্সড (০১–১০)</span>
       </div>
     </div>
   `).join('');
@@ -1689,7 +1688,7 @@ function renderTermsList(){
 function editFirstEditableTerm(){
   if(!hasAdminPermission()) return;
   if(!extraAgreementTerms.length){
-    alert('০১ থেকে ০৭ নম্বর শর্তসমূহ স্থায়ীভাবে ফিক্সড করা আছে। নতুন অতিরিক্ত শর্ত যুক্ত করলে সেটি এখান থেকে সম্পাদনা/এডিট ও মুছতে পারবেন।');
+    alert('০১ থেকে ১০ নম্বর ধারা/শর্তসমূহ স্থায়ীভাবে ফিক্সড করা আছে। নতুন অতিরিক্ত শর্ত যুক্ত করলে সেটি এখান থেকে সম্পাদনা/এডিট ও মুছতে পারবেন।');
     document.getElementById('termInput').focus();
     return;
   }
@@ -1699,10 +1698,10 @@ function editFirstEditableTerm(){
 function clearExtraAgreementTerms(){
   if(!hasAdminPermission()) return;
   if(!extraAgreementTerms.length){
-    alert('০১ থেকে ০৭ নম্বর শর্তসমূহ ফিক্সড রয়েছে; কোনো অতিরিক্ত শর্ত সংরক্ষিত নেই।');
+    alert('০১ থেকে ১০ নম্বর ধারা/শর্তসমূহ ফিক্সড রয়েছে; কোনো অতিরিক্ত শর্ত সংরক্ষিত নেই।');
     return;
   }
-  if(!confirm('সব অতিরিক্ত শর্ত মুছে ফেলতে চান? (০১–০৭ নম্বর ফিক্সড শর্ত অটুট থাকবে)')) return;
+  if(!confirm('সব অতিরিক্ত শর্ত মুছে ফেলতে চান? (০১–১০ নম্বর ফিক্সড ধারা অটুট থাকবে)')) return;
   extraAgreementTerms = [];
   localStorage.setItem('mirMarketExtraTerms', JSON.stringify(extraAgreementTerms));
   cancelEditTerm();
@@ -1720,7 +1719,7 @@ function saveAgreementTerm(){
   if(editingExtraTermIndex >= 0){
     extraAgreementTerms[editingExtraTermIndex] = text;
     editingExtraTermIndex = -1;
-    document.getElementById('termFormLabel').textContent = 'নতুন অতিরিক্ত শর্ত যোগ করুন (০১–০৭ নম্বর শর্ত ফিক্সড)';
+    document.getElementById('termFormLabel').textContent = 'নতুন অতিরিক্ত শর্ত যোগ করুন (০১–১০ নম্বর ধারা ফিক্সড)';
     document.getElementById('saveTermBtn').textContent = '+ শর্ত সংরক্ষণ করুন';
     document.getElementById('cancelEditTermBtn').style.display = 'none';
   } else {
@@ -1746,7 +1745,7 @@ function editExtraAgreementTerm(idx){
 function cancelEditTerm(){
   editingExtraTermIndex = -1;
   document.getElementById('termInput').value = '';
-  document.getElementById('termFormLabel').textContent = 'নতুন অতিরিক্ত শর্ত যোগ করুন (০১–০৭ নম্বর শর্ত ফিক্সড)';
+  document.getElementById('termFormLabel').textContent = 'নতুন অতিরিক্ত শর্ত যোগ করুন (০১–১০ নম্বর ধারা ফিক্সড)';
   document.getElementById('saveTermBtn').textContent = '+ শর্ত সংরক্ষণ করুন';
   document.getElementById('cancelEditTermBtn').style.display = 'none';
 }
@@ -1766,8 +1765,8 @@ function printAgreementTerms(){
   const allTerms = getAllAgreementTerms();
   const termsHtml = allTerms.map((t, i) => `
     <tr>
-      <td style="border:1.5px solid #1e3a8a;padding:7px 10px;width:55px;text-align:center;font-weight:bold;">${toBanglaNumber(i+1)}</td>
-      <td style="border:1.5px solid #1e3a8a;padding:7px 12px;font-size:13.5px;line-height:1.5;">${esc(t)}</td>
+      <td style="border:1.5px solid #1e3a8a;padding:7px 10px;width:55px;text-align:center;font-weight:bold;vertical-align:top;">${toBanglaNumber(i+1)}</td>
+      <td style="border:1.5px solid #1e3a8a;padding:7px 12px;font-size:13.5px;line-height:1.55;white-space:pre-line;">${esc(t)}</td>
     </tr>
   `).join('');
 
@@ -1783,12 +1782,12 @@ function printAgreementTerms(){
           </div>
         </div>
         ${ownerInfo()}
-        <div class="kind">ভাড়াটিয়া চুক্তির শর্তসমূহ ও নিয়মাবলি</div>
+        <div class="kind">ভাড়াকৃত ভূমি/জমির চুক্তির শর্তাবলি</div>
         <table>
           <thead>
             <tr>
               <th style="width:55px;text-align:center;">ক্রমিক</th>
-              <th>চুক্তির শর্তসমূহ</th>
+              <th>চুক্তির শর্তাবলি</th>
             </tr>
           </thead>
           <tbody>${termsHtml}</tbody>
@@ -1801,7 +1800,7 @@ function printAgreementTerms(){
       </div>
     </div>
   `;
-  openCleanPrintWindow(html, 'portrait', 'ভাড়াটিয়া চুক্তির শর্তসমূহ');
+  openCleanPrintWindow(html, 'portrait', 'ভাড়াকৃত ভূমি/জমির চুক্তির শর্তাবলি');
 }
 
 function printReport(areaId, title){
@@ -2246,7 +2245,7 @@ async function createOfflineAccount(){
  if(existingIdx>=0) users[existingIdx]=newUserObj;
  else users.push(newUserObj);
  localStorage.setItem('mirMarketUsers', JSON.stringify(users));
- alert('আপনার User ID ও Password তৈরি হয়েছে! এবার লগইন করে শুধু হিসাব দেখতে পারবেন।');
+ alert('আপনার User ID ও Password তৈরি হয়েছে! এবার লগইন করে হিসাব দেখতে পারবেন।');
  unlockOffline(u);
 }
 async function loginOffline(){
@@ -2274,8 +2273,8 @@ async function loginOffline(){
  }
  unlockOffline(saved.username);
 }
-function showSignup(){ el('loginFields').style.display='none'; el('setupFields').style.display='block'; el('authIntro').textContent='নিজস্ব User ID ও Password তৈরি করুন। লগইন করার পর আপনি শুধু হিসাব দেখতে পারবেন, এডিট বা বাতিল করতে পারবেন না।'; el('authError').textContent=''; }
-function cancelSignup(){ el('setupFields').style.display='none'; el('loginFields').style.display='block'; el('authIntro').textContent='মীর মার্কেট এবং ল্যান্ড, পাসপোর্ট অফিস সংলগ্ন, ঢাকা-রায়পুর রোড। প্রত্যেকে নিজস্ব User ID ও Password দিয়ে লগইন করে শুধু দেখতে পারবেন; এডিট বা বাতিল করতে পারবেন না।'; }
+function showSignup(){ el('loginFields').style.display='none'; el('setupFields').style.display='block'; el('authIntro').textContent='নিজস্ব User ID ও Password তৈরি করুন।'; el('authError').textContent=''; }
+function cancelSignup(){ el('setupFields').style.display='none'; el('loginFields').style.display='block'; el('authIntro').textContent='মীর মার্কেট এবং ল্যান্ড, পাসপোর্ট অফিস সংলগ্ন, ঢাকা-রায়পুর রোড।'; }
 async function forgotOfflinePassword(){
  const users=getLocalUsers();
  const u=prompt('আপনার User ID লিখুন:');
@@ -2303,7 +2302,7 @@ function showContactModal(){
 function cancelContact(){
   el('contactFields').style.display = 'none';
   el('loginFields').style.display = 'block';
-  el('authIntro').textContent = 'মীর মার্কেট এবং ল্যান্ড, পাসপোর্ট অফিস সংলগ্ন, ঢাকা-রায়পুর রোড। প্রত্যেকে নিজস্ব User ID ও Password দিয়ে লগইন করে শুধু দেখতে পারবেন; এডিট বা বাতিল করতে পারবেন না।';
+  el('authIntro').textContent = 'মীর মার্কেট এবং ল্যান্ড, পাসপোর্ট অফিস সংলগ্ন, ঢাকা-রায়পুর রোড।';
 }
 
 function sendApiEmail(){
