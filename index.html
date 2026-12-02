@@ -691,10 +691,10 @@ table.data-table th{background:#eef5fb;color:var(--blue)}
         <button type="button" class="danger" style="padding:6px 12px;font-size:13px;" onclick="clearExtraAgreementTerms()">মুছুন</button>
       </div>
     </div>
-    <p class="note">০১ থেকে ১০ নম্বর ধারা/শর্তসমূহ স্থায়ীভাবে ফিক্সড করা আছে। শুধুমাত্র অ্যাডমিন অতিরিক্ত শর্ত যোগ, সম্পাদনা / এডিট ও মুছতে পারবেন; সবাই প্রিন্ট/PDF করতে পারবেন।</p>
+    <p class="note">০১ থেকে ১১ নম্বর ধারা/শর্তসমূহ স্থায়ীভাবে ফিক্সড করা আছে। শুধুমাত্র অ্যাডমিন অতিরিক্ত শর্ত যোগ, সম্পাদনা / এডিট ও মুছতে পারবেন; সবাই প্রিন্ট/PDF করতে পারবেন।</p>
 
     <div class="admin-only" style="background:#f8fafc; padding:16px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:20px;">
-      <label id="termFormLabel">নতুন অতিরিক্ত শর্ত যোগ করুন (০১–১০ নম্বর ধারা ফিক্সড)</label>
+      <label id="termFormLabel">নতুন অতিরিক্ত শর্ত যোগ করুন (০১–১১ নম্বর ধারা ফিক্সড)</label>
       <textarea id="termInput" placeholder="নতুন শর্ত লিখুন..."></textarea>
       <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="green" id="saveTermBtn" onclick="saveAgreementTerm()">+ শর্ত সংরক্ষণ করুন</button>
@@ -933,7 +933,8 @@ const fixedAgreementTerms = [
   'ইউটিলিটি বিল ও কর: ভাড়াকৃত জমিতে ব্যবহৃত বিদ্যুৎ, পানি বা অন্যান্য ইউটিলিটি বিল এবং ২য় পক্ষের ব্যবসার যাবতীয় কর/লাইসেন্স ফি ২য় পক্ষ নিজে বহন করিবেন। জমির ভূমি উন্নয়ন কর (খাজনা) ১ম পক্ষ পরিশোধ করিবেন।',
   'উপ-ভাড়া (Sub-let): ২য় পক্ষ ১ম পক্ষের অনুমতি ব্যতীত জমিটি অন্য কাহারো নিকট উপ-ভাড়া বা হস্তান্তর করিতে পারিবেন না।',
   'চুক্তি বাতিল ও নোটিশ: চুক্তির মেয়াদ শেষ হওয়ার পূর্বে কোনো পক্ষ চুক্তি বাতিল করিতে চাহিলে অপর পক্ষকে অন্তত ০৪-০৬ মাস পূর্বে লিখিত নোটিশ প্রদান করিতে হইবে।',
-  'বিরোধ নিষ্পত্তি: অত্র চুক্তি সংক্রান্ত কোনো মতবিরোধ দেখা দিলে উভয় পক্ষ স্থানীয় গণ্যমান্য ব্যক্তিবর্গের মাধ্যমে সালিশিতে অথবা দেশের প্রচলিত আইন অনুযায়ী নিষ্পত্তি করিবেন।'
+  'বিরোধ নিষ্পত্তি: অত্র চুক্তি সংক্রান্ত কোনো মতবিরোধ দেখা দিলে উভয় পক্ষ স্থানীয় গণ্যমান্য ব্যক্তিবর্গের মাধ্যমে সালিশিতে অথবা দেশের প্রচলিত আইন অনুযায়ী নিষ্পত্তি করিবেন।',
+  'ভাড়া বকেয়া থাকলে করণীয়ঃ নির্ধারিত তারিখের মধ্যে ভাড়া পরিশোদে ব্যর্থ বা অপারগতা প্রকাশ করিলে বা কোন রকম বাহানা প্রকাশ করিলে ১ম পক্ষ ২য় পক্ষের বিনা অনুমতিতে অগ্রিম জামানত থেকে ভাড়া সমন্বয় করিবেন।'
 ];
 
 function loadExtraTerms(){
@@ -1658,9 +1659,9 @@ function renderTermsList(){
 
   const fixedHtml = fixedAgreementTerms.map((term, idx) => `
     <div class="term-card fixed-term">
-      <div class="term-card-text"><b>${toBanglaNumber(idx + 1)}.</b>${esc(term)}</div>
+      <div class="term-card-text"><b>${toBanglaNumber(idx + 1)}.</b> ${esc(term)}</div>
       <div class="term-card-actions">
-        <span class="fixed-badge">ফিক্সড (০১–১০)</span>
+        <span class="fixed-badge">ফিক্সড (০১–১১)</span>
       </div>
     </div>
   `).join('');
@@ -1688,7 +1689,7 @@ function renderTermsList(){
 function editFirstEditableTerm(){
   if(!hasAdminPermission()) return;
   if(!extraAgreementTerms.length){
-    alert('০১ থেকে ১০ নম্বর ধারা/শর্তসমূহ স্থায়ীভাবে ফিক্সড করা আছে। নতুন অতিরিক্ত শর্ত যুক্ত করলে সেটি এখান থেকে সম্পাদনা/এডিট ও মুছতে পারবেন।');
+    alert('০১ থেকে ১১ নম্বর ধারা/শর্তসমূহ স্থায়ীভাবে ফিক্সড করা আছে। নতুন অতিরিক্ত শর্ত যুক্ত করলে সেটি এখান থেকে সম্পাদনা/এডিট ও মুছতে পারবেন।');
     document.getElementById('termInput').focus();
     return;
   }
@@ -1698,10 +1699,10 @@ function editFirstEditableTerm(){
 function clearExtraAgreementTerms(){
   if(!hasAdminPermission()) return;
   if(!extraAgreementTerms.length){
-    alert('০১ থেকে ১০ নম্বর ধারা/শর্তসমূহ ফিক্সড রয়েছে; কোনো অতিরিক্ত শর্ত সংরক্ষিত নেই।');
+    alert('০১ থেকে ১১ নম্বর ধারা/শর্তসমূহ ফিক্সড রয়েছে; কোনো অতিরিক্ত শর্ত সংরক্ষিত নেই।');
     return;
   }
-  if(!confirm('সব অতিরিক্ত শর্ত মুছে ফেলতে চান? (০১–১০ নম্বর ফিক্সড ধারা অটুট থাকবে)')) return;
+  if(!confirm('সব অতিরিক্ত শর্ত মুছে ফেলতে চান? (০১–১১ নম্বর ফিক্সড ধারা অটুট থাকবে)')) return;
   extraAgreementTerms = [];
   localStorage.setItem('mirMarketExtraTerms', JSON.stringify(extraAgreementTerms));
   cancelEditTerm();
@@ -1719,7 +1720,7 @@ function saveAgreementTerm(){
   if(editingExtraTermIndex >= 0){
     extraAgreementTerms[editingExtraTermIndex] = text;
     editingExtraTermIndex = -1;
-    document.getElementById('termFormLabel').textContent = 'নতুন অতিরিক্ত শর্ত যোগ করুন (০১–১০ নম্বর ধারা ফিক্সড)';
+    document.getElementById('termFormLabel').textContent = 'নতুন অতিরিক্ত শর্ত যোগ করুন (০১–১১ নম্বর ধারা ফিক্সড)';
     document.getElementById('saveTermBtn').textContent = '+ শর্ত সংরক্ষণ করুন';
     document.getElementById('cancelEditTermBtn').style.display = 'none';
   } else {
@@ -1745,7 +1746,7 @@ function editExtraAgreementTerm(idx){
 function cancelEditTerm(){
   editingExtraTermIndex = -1;
   document.getElementById('termInput').value = '';
-  document.getElementById('termFormLabel').textContent = 'নতুন অতিরিক্ত শর্ত যোগ করুন (০১–১০ নম্বর ধারা ফিক্সড)';
+  document.getElementById('termFormLabel').textContent = 'নতুন অতিরিক্ত শর্ত যোগ করুন (০১–১১ নম্বর ধারা ফিক্সড)';
   document.getElementById('saveTermBtn').textContent = '+ শর্ত সংরক্ষণ করুন';
   document.getElementById('cancelEditTermBtn').style.display = 'none';
 }
