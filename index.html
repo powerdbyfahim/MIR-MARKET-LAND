@@ -750,7 +750,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
         <div><label>আর এস খতিয়ান নং</label><input type="text" id="landRsKhatian" placeholder="আর এস খতিয়ান নং"></div>
         <div><label>আর এস দাগ নং</label><input type="text" id="landRsDag" placeholder="আর এস দাগ নং"></div>
         <div><label>ওল্ড পি এস খতিয়ান নং</label><input type="text" id="landOldPsKhatian" placeholder="ওল্ড পি এস খতিয়ান নং"></div>
-        <div><label>ওল্ড পি এস দাগ নং</label><input type="text" id="landOldPsDag" placeholder="ওল্ড পি এস খতিয়ান নং"></div>
+        <div><label>ওল্ড পি এস দাগ নং</label><input type="text" id="landOldPsDag" placeholder="ওল্ড পি এস দাগ নং"></div>
         <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
           <button type="button" class="green" id="saveLandBtn" onclick="saveLandRecord()">+ দলিল ও জমির তথ্য স্থায়ীভাবে সংরক্ষণ করুন</button>
           <button type="button" class="secondary" id="cancelLandEditBtn" style="display:none;" onclick="cancelEditLand()">সম্পাদনা বাতিল</button>
@@ -1324,7 +1324,24 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   </div>
 </div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDc9HQDaFaAVv8jOmtSF6Xx0d_jAKjvdCE",
+  authDomain: "mirmarketland.firebaseapp.com",
+  projectId: "mirmarketland",
+  storageBucket: "mirmarketland.firebasestorage.app",
+  messagingSenderId: "545761522530",
+  appId: "1:545761522530:web:af9191f9840c2db002f23b",
+  measurementId: "G-DF0X050GK9"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const CLOUD_DOC_REF = doc(db, "mirMarketAppState", "mainData");
+
 const ADMIN_USER = "Fahim";
 const STORAGE_KEYS = {
   account: "mirMarketAccount_v1",
@@ -1374,6 +1391,69 @@ let editExpenseIndex = -1;
 let editTermIndex = -1;
 let uploadedAgreementDataUrl = "";
 let uploadedAgreementFileName = "";
+let cloudSyncTimer = null;
+
+function collectAllAppState(){
+  const safeParse = (k, fallback) => {
+    try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fallback)); }
+    catch(e){ return fallback; }
+  };
+  return {
+    account: safeParse(STORAGE_KEYS.account, null),
+    tenants: safeParse(STORAGE_KEYS.tenants, []),
+    selectedTenant: localStorage.getItem(STORAGE_KEYS.selectedTenant) || "",
+    allLand: safeParse(STORAGE_KEYS.allLand, []),
+    income: safeParse(STORAGE_KEYS.income, []),
+    expense: safeParse(STORAGE_KEYS.expense, []),
+    monthlySummary: safeParse(STORAGE_KEYS.monthlySummary, []),
+    archive: safeParse(STORAGE_KEYS.archive, []),
+    agreements: safeParse(STORAGE_KEYS.agreements, []),
+    extraTerms: safeParse(STORAGE_KEYS.extraTerms, []),
+    updatedAt: new Date().toISOString()
+  };
+}
+
+async function syncToFirestore(){
+  try {
+    const payload = collectAllAppState();
+    await setDoc(CLOUD_DOC_REF, payload, { merge: true });
+  } catch(err){
+    console.warn("Firestore sync skipped/failed:", err);
+  }
+}
+
+function scheduleCloudSync(){
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(() => {
+    syncToFirestore();
+  }, 250);
+}
+
+function writeStorageAndCloud(key, value){
+  localStorage.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
+  scheduleCloudSync();
+}
+
+async function loadFromFirestoreOnStart(){
+  try {
+    const snap = await getDoc(CLOUD_DOC_REF);
+    if(snap.exists()){
+      const d = snap.data() || {};
+      if(d.account) localStorage.setItem(STORAGE_KEYS.account, JSON.stringify(d.account));
+      if(Array.isArray(d.tenants)) localStorage.setItem(STORAGE_KEYS.tenants, JSON.stringify(d.tenants));
+      if(typeof d.selectedTenant === "string") localStorage.setItem(STORAGE_KEYS.selectedTenant, d.selectedTenant);
+      if(Array.isArray(d.allLand)) localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(d.allLand));
+      if(Array.isArray(d.income)) localStorage.setItem(STORAGE_KEYS.income, JSON.stringify(d.income));
+      if(Array.isArray(d.expense)) localStorage.setItem(STORAGE_KEYS.expense, JSON.stringify(d.expense));
+      if(Array.isArray(d.monthlySummary)) localStorage.setItem(STORAGE_KEYS.monthlySummary, JSON.stringify(d.monthlySummary));
+      if(Array.isArray(d.archive)) localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(d.archive));
+      if(Array.isArray(d.agreements)) localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(d.agreements));
+      if(Array.isArray(d.extraTerms)) localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(d.extraTerms));
+    }
+  } catch(err){
+    console.warn("Firestore initial load fallback to localStorage:", err);
+  }
+}
 
 function formatBDT(num){
   const n = Number(num) || 0;
@@ -1463,7 +1543,7 @@ function createOfflineAccount(){
   if(!u){ err.textContent = "ইউজারনেম লিখুন।"; return; }
   if(p1.length < 6){ err.textContent = "পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।"; return; }
   if(p1 !== p2){ err.textContent = "উভয় পাসওয়ার্ড মিলছে না।"; return; }
-  localStorage.setItem(STORAGE_KEYS.account, JSON.stringify({ user: u, pass: p1 }));
+  writeStorageAndCloud(STORAGE_KEYS.account, JSON.stringify({ user: u, pass: p1 }));
   err.style.color = "#047857";
   err.textContent = "অ্যাকাউন্ট তৈরি হয়েছে। এখন User ID এবং Password দিয়ে Sign in করুন।";
   setTimeout(() => {
@@ -1487,7 +1567,7 @@ function loginOffline(){
     return;
   }
   if(u.toLowerCase() === "fahim" && p.length >= 4){
-    localStorage.setItem(STORAGE_KEYS.account, JSON.stringify({ user: ADMIN_USER, pass: p }));
+    writeStorageAndCloud(STORAGE_KEYS.account, JSON.stringify({ user: ADMIN_USER, pass: p }));
     enterApp(ADMIN_USER);
     return;
   }
@@ -1504,7 +1584,7 @@ function forgotOfflinePassword(){
   const newPass = prompt(`"${acc.user}" ইউজারের নতুন পাসওয়ার্ড লিখুন (কমপক্ষে ৬ অক্ষর):`);
   if(newPass && newPass.length >= 6){
     acc.pass = newPass;
-    localStorage.setItem(STORAGE_KEYS.account, JSON.stringify(acc));
+    writeStorageAndCloud(STORAGE_KEYS.account, JSON.stringify(acc));
     err.style.color = "#047857";
     err.textContent = "পাসওয়ার্ড সফলভাবে হালনাগাদ হয়েছে।";
     setTimeout(() => { err.style.color = "#b42318"; }, 2500);
@@ -1575,7 +1655,7 @@ function getTenants(){
 }
 
 function saveTenants(list){
-  localStorage.setItem(STORAGE_KEYS.tenants, JSON.stringify(list));
+  writeStorageAndCloud(STORAGE_KEYS.tenants, JSON.stringify(list));
 }
 
 function populateTenantSelect(selectedIndex = ""){
@@ -1605,7 +1685,7 @@ function addTenant(){
   const tenants = getTenants();
   tenants.push({ name, mobile, address, deposit, remainingDeposit: deposit, rent });
   saveTenants(tenants);
-  localStorage.setItem(STORAGE_KEYS.selectedTenant, String(tenants.length - 1));
+  writeStorageAndCloud(STORAGE_KEYS.selectedTenant, String(tenants.length - 1));
   populateTenantSelect(String(tenants.length - 1));
   document.getElementById("newTenantName").value = "";
   document.getElementById("newTenantMobile").value = "";
@@ -1627,7 +1707,7 @@ function selectTenant(idxStr){
     updateAll(false);
     return;
   }
-  localStorage.setItem(STORAGE_KEYS.selectedTenant, String(idx));
+  writeStorageAndCloud(STORAGE_KEYS.selectedTenant, String(idx));
   const t = tenants[idx];
   document.getElementById("tenant").value = t.name || "";
   document.getElementById("tenantmobile").value = t.mobile || "";
@@ -1647,7 +1727,7 @@ function deleteTenant(){
   if(!confirm(`"${tenants[idx].name}"-এর তথ্য বাতিল করতে চান?`)) return;
   tenants.splice(idx, 1);
   saveTenants(tenants);
-  localStorage.removeItem(STORAGE_KEYS.selectedTenant);
+  writeStorageAndCloud(STORAGE_KEYS.selectedTenant, "");
   populateTenantSelect("");
   selectTenant("");
 }
@@ -1851,7 +1931,7 @@ function archiveCurrentMonth(){
     paid: (Number(document.getElementById("cash").value) || 0) + (Number(document.getElementById("bank").value) || 0),
     html: buildReceiptHTML("owner")
   });
-  localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(list));
+  writeStorageAndCloud(STORAGE_KEYS.archive, JSON.stringify(list));
   renderArchiveTable();
   alert("বর্তমান মাসের রসিদ আর্কাইভে সংরক্ষণ করা হয়েছে।");
 }
@@ -1898,7 +1978,7 @@ function deleteArchivedReceipt(idx){
   if(currentUserRole !== "admin") return;
   const list = getArchive();
   list.splice(idx, 1);
-  localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(list));
+  writeStorageAndCloud(STORAGE_KEYS.archive, JSON.stringify(list));
   renderArchiveTable();
 }
 
@@ -1939,7 +2019,7 @@ function saveLandRecord(){
   } else {
     list.push(record);
   }
-  localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(list));
+  writeStorageAndCloud(STORAGE_KEYS.allLand, JSON.stringify(list));
   cancelEditLand();
   renderLandTable();
 }
@@ -1987,7 +2067,7 @@ function deleteLandRecord(idx){
   if(!confirm("এই দলিলের তথ্যটি বাতিল করতে চান?")) return;
   const list = getLandRecords();
   list.splice(idx, 1);
-  localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(list));
+  writeStorageAndCloud(STORAGE_KEYS.allLand, JSON.stringify(list));
   renderLandTable();
 }
 
@@ -2061,7 +2141,7 @@ function addIncomeRecord(){
   } else {
     list.push(item);
   }
-  localStorage.setItem(STORAGE_KEYS.income, JSON.stringify(list));
+  writeStorageAndCloud(STORAGE_KEYS.income, JSON.stringify(list));
   cancelEditIncome();
   renderIncomeTable();
   refreshSummaryNumbers();
@@ -2093,7 +2173,7 @@ function deleteIncomeRecord(idx){
   if(currentUserRole !== "admin") return;
   const list = getIncomeList();
   list.splice(idx, 1);
-  localStorage.setItem(STORAGE_KEYS.income, JSON.stringify(list));
+  writeStorageAndCloud(STORAGE_KEYS.income, JSON.stringify(list));
   renderIncomeTable();
   refreshSummaryNumbers();
 }
@@ -2144,7 +2224,7 @@ function addExpenseRecord(){
   } else {
     list.push(item);
   }
-  localStorage.setItem(STORAGE_KEYS.expense, JSON.stringify(list));
+  writeStorageAndCloud(STORAGE_KEYS.expense, JSON.stringify(list));
   cancelEditExpense();
   renderExpenseTable();
   refreshSummaryNumbers();
@@ -2176,7 +2256,7 @@ function deleteExpenseRecord(idx){
   if(currentUserRole !== "admin") return;
   const list = getExpenseList();
   list.splice(idx, 1);
-  localStorage.setItem(STORAGE_KEYS.expense, JSON.stringify(list));
+  writeStorageAndCloud(STORAGE_KEYS.expense, JSON.stringify(list));
   renderExpenseTable();
   refreshSummaryNumbers();
 }
@@ -2235,7 +2315,7 @@ function saveMonthlySummary(){
     net: totalInc - totalExp,
     note
   });
-  localStorage.setItem(STORAGE_KEYS.monthlySummary, JSON.stringify(list));
+  writeStorageAndCloud(STORAGE_KEYS.monthlySummary, JSON.stringify(list));
   document.getElementById("summaryNoteInput").value = "";
   renderMonthlySummaryTable();
 }
@@ -2244,7 +2324,7 @@ function deleteMonthlySummary(idx){
   if(currentUserRole !== "admin") return;
   const list = getMonthlySummaries();
   list.splice(idx, 1);
-  localStorage.setItem(STORAGE_KEYS.monthlySummary, JSON.stringify(list));
+  writeStorageAndCloud(STORAGE_KEYS.monthlySummary, JSON.stringify(list));
   renderMonthlySummaryTable();
 }
 
@@ -2313,9 +2393,9 @@ function saveAgreementRecord(){
     savedAt: new Date().toLocaleDateString("bn-BD")
   });
   try {
-    localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(list));
+    writeStorageAndCloud(STORAGE_KEYS.agreements, JSON.stringify(list));
   } catch(e){
-    alert("ফাইলটি বড় হওয়ায় ব্রাউজার স্টোরেজে সংরক্ষণ করা যায়নি; তবে প্রিভিউ ও প্রিন্ট করতে পারবেন।");
+    alert("ফাইলটি বড় হওয়ায় সংরক্ষণ করা যায়নি; তবে প্রিভিউ ও প্রিন্ট করতে পারবেন।");
   }
   document.getElementById("agreementTitle").value = "";
   document.getElementById("agreementFileInput").value = "";
@@ -2341,7 +2421,7 @@ function deleteSavedAgreement(idx){
   if(currentUserRole !== "admin") return;
   const list = getAgreements();
   list.splice(idx, 1);
-  localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(list));
+  writeStorageAndCloud(STORAGE_KEYS.agreements, JSON.stringify(list));
   renderAgreementTable();
 }
 
@@ -2378,7 +2458,6 @@ function printStampEightSheet(){
   triggerCleanPrint("printing-stamp-eight");
 }
 
-/* Agreement Terms (01-23 Fixed + Extra Terms) */
 function getExtraTerms(){
   try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.extraTerms) || "[]"); }
   catch(e){ return []; }
@@ -2394,7 +2473,7 @@ function saveAgreementTerm(){
   } else {
     extra.push(txt);
   }
-  localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(extra));
+  writeStorageAndCloud(STORAGE_KEYS.extraTerms, JSON.stringify(extra));
   cancelEditTerm();
   renderTermsList();
 }
@@ -2420,7 +2499,7 @@ function deleteExtraTerm(extraIdx){
   if(currentUserRole !== "admin") return;
   const extra = getExtraTerms();
   extra.splice(extraIdx, 1);
-  localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(extra));
+  writeStorageAndCloud(STORAGE_KEYS.extraTerms, JSON.stringify(extra));
   renderTermsList();
 }
 
@@ -2507,12 +2586,30 @@ function renderAllTables(){
   renderTermsList();
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+Object.assign(window, {
+  showSignup, cancelSignup, showContactModal, cancelContact,
+  createOfflineAccount, loginOffline, forgotOfflinePassword, sendApiEmail,
+  logoutOffline, switchTab, addTenant, selectTenant, deleteTenant,
+  updateAll, printCopy, printAllReceipts, archiveCurrentMonth,
+  viewArchivedReceipt, deleteArchivedReceipt, saveLandRecord,
+  startEditLand, cancelEditLand, deleteLandRecord, printAllLandLandscape,
+  addIncomeRecord, startEditIncome, cancelEditIncome, deleteIncomeRecord,
+  addExpenseRecord, startEditExpense, cancelEditExpense, deleteExpenseRecord,
+  saveMonthlySummary, deleteMonthlySummary, handleAgreementFileUpload,
+  saveAgreementRecord, viewSavedAgreement, deleteSavedAgreement,
+  toggleStampEightSheet, printStampEightSheet, saveAgreementTerm,
+  startEditTerm, cancelEditTerm, deleteExtraTerm, printAgreementTerms,
+  printReport
+});
+
+document.addEventListener("DOMContentLoaded", async () => {
   setLiveDateAndCopyright();
   document.getElementById("rentmonth").value = getCurrentMonthLabel();
   document.getElementById("summaryMonthInput").value = getCurrentMonthLabel();
   document.getElementById("incDate").value = getTodayDateString();
   document.getElementById("expDate").value = getTodayDateString();
+
+  await loadFromFirestoreOnStart();
 
   const savedTenantIdx = localStorage.getItem(STORAGE_KEYS.selectedTenant) || "";
   populateTenantSelect(savedTenantIdx);
