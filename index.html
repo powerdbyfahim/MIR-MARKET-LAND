@@ -57,18 +57,38 @@ button.small-btn{padding:6px 10px;font-size:12.5px}
 
 body.viewer-mode .admin-only{display:none !important;}
 
-.receipt{background:white;border:2px solid #1e3a8a;border-radius:12px;padding:20px;margin:18px 0;display:none;position:relative;}
-.receipt h2{text-align:center;color:#1e3a8a;font-size:24px;margin:0 0 2px;font-weight:800}
-.receipt .market-address{text-align:center;font-weight:600;color:#475569;margin-bottom:8px;font-size:14px}
-.receipt .land{font-size:13.5px;line-height:1.5;background:#f8fafc;padding:8px 12px;border-radius:6px;border-left:4px solid #0284c7;margin-bottom:8px;color:#334155}
-.receipt .kind{text-align:center;font-weight:bold;margin:6px 0 8px;color:#047857;font-size:15px;background:#ecfdf5;padding:6px;border-radius:6px;border:1px dashed #34d399}
-.receipt table{width:100%;border-collapse:collapse;margin:6px 0}
-.receipt td,.receipt th{border:1.5px solid #1e3a8a !important;padding:8px 12px;text-align:left;font-size:13.5px}
-.receipt th{background:#e0f2fe !important;color:#0369a1 !important;font-weight:700}
-.receipt .signatures{display:flex;justify-content:space-between;gap:40px;margin-top:35px;margin-bottom:12px;}
-.receipt .signatures div{border-top:1.5px solid #1e3a8a;width:42%;text-align:center;padding-top:6px;font-weight:700;color:#1e293b;font-size:14px}
-.receipt .terms-note{text-align:center;font-size:12px;color:#334155;font-weight:600;border-top:1px dashed #cbd5e1;padding-top:8px;padding-bottom:2px;}
-.print-timestamp{text-align:right;font-size:12px;color:#475569;margin-bottom:4px;font-weight:600}
+/* রসিদ কার্ড — পূর্বের পরিচ্ছন্ন ডিজাইন অনুযায়ী */
+.receipt{background:white;border:1px solid #cbd5e1;border-radius:10px;padding:16px 20px;margin:18px 0;display:none;position:relative;}
+.print-timestamp{text-align:right;font-size:12px;color:#475569;margin-bottom:2px;font-weight:600}
+.receipt-top-brand{position:relative;text-align:center;margin-bottom:10px;min-height:48px;}
+.receipt-mini-logo{position:absolute;left:0;top:2px;width:54px;height:40px;}
+.receipt h2{text-align:center;color:#174a78;font-size:24px;margin:0 0 2px;font-weight:800}
+.receipt .market-address{text-align:center;font-weight:600;color:#475569;margin-bottom:0;font-size:13.5px}
+.receipt-owners-box{
+  font-size:12.5px;line-height:1.45;background:#f1f5f9;padding:8px 12px;
+  border-radius:6px;border-left:4px solid #0284c7;margin:10px 0;color:#1e293b;
+}
+.receipt .kind{
+  text-align:center;font-weight:700;margin:8px 0 10px;color:#047857;font-size:14.5px;
+  background:#ecfdf5;padding:6px 10px;border-radius:6px;border:1px dashed #6ee7b7;
+}
+.receipt table.receipt-kv-table{width:100%;border-collapse:collapse;margin:6px 0}
+.receipt table.receipt-kv-table td,.receipt table.receipt-kv-table th{
+  border:1px solid #94a3b8 !important;padding:5.5px 10px;text-align:left;font-size:13px;line-height:1.35;
+}
+.receipt table.receipt-kv-table th{
+  width:46%;background:#e0f2fe !important;color:#0f375c !important;font-weight:700;
+}
+.receipt table.receipt-kv-table td{
+  width:54%;background:#ffffff !important;color:#0f172a !important;
+}
+.receipt table.receipt-kv-table tr.highlight-row th,
+.receipt table.receipt-kv-table tr.highlight-row td{
+  font-weight:800;
+}
+.receipt .signatures{display:flex;justify-content:space-between;gap:40px;margin-top:34px;margin-bottom:10px;}
+.receipt .signatures div{border-top:1.2px solid #334155;width:44%;text-align:center;padding-top:5px;font-weight:700;color:#1e293b;font-size:13px}
+.receipt .terms-note{text-align:center;font-size:11.5px;color:#475569;font-weight:600;padding-top:4px;}
 
 table.data-table{width:100%;border-collapse:collapse;margin-top:10px}
 table.data-table th,table.data-table td{border:1px solid var(--line);padding:9px 12px;text-align:left;font-size:14px;vertical-align:top}
@@ -314,28 +334,128 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   border-top:1px dashed #94a3b8;padding-top:5px;margin-top:10px;
 }
 
-@media print{
-  body.printing-stamp-five #authGate,
+/* প্রিন্ট স্টাইল — পূর্বের পরিচ্ছন্ন লেআউট অনুযায়ী */
+@media print {
+  html, body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #111827 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #authGate,
+  #roleStatusBanner,
+  .dashboard-header-banner,
+  .app-menu,
+  .actions,
+  .admin-only,
+  .fixed-badge,
+  .note,
+  button {
+    display: none !important;
+  }
+
+  .wrap {
+    visibility: visible !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .panel {
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  /* রসিদ প্রিন্ট মোড */
+  body.printing-receipt .tab-content:not(#rentTab) {
+    display: none !important;
+  }
+  body.printing-receipt #rentTab .panel {
+    display: none !important;
+  }
+  body.printing-receipt #receipt {
+    display: block !important;
+    margin: 0 !important;
+    padding: 4px 10px !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  body.printing-receipt .receipt-page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  /* চুক্তির শর্তসমূহ ১ পৃষ্ঠায় প্রিন্ট মোড */
+  body.printing-terms .tab-content:not(#termsTab) {
+    display: none !important;
+  }
+  body.printing-terms #termsTab {
+    display: block !important;
+  }
+  body.printing-terms #termsTab .section-header-row,
+  body.printing-terms #termsTab .term-card-actions {
+    display: none !important;
+  }
+  body.printing-terms #termsTab .panel:not(.fixed-term) {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    min-height: calc(11.69in - 0.42in) !important;
+    max-height: calc(11.69in - 0.42in) !important;
+    overflow: hidden !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+  body.printing-terms #termsListContainer {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+  body.printing-terms #termsTab .term-card {
+    background: #ffffff !important;
+    border: 0 !important;
+    border-bottom: 1px dotted #cbd5e1 !important;
+    border-radius: 0 !important;
+    padding: 1px 0 !important;
+    margin-bottom: 0 !important;
+  }
+  body.printing-terms #termsTab .term-card-text {
+    font-size: 8px !important;
+    line-height: 1.24 !important;
+  }
+  body.printing-terms #termsTab .panel.fixed-term {
+    margin-top: 3px !important;
+    padding: 3px 4px !important;
+    background: #ffffff !important;
+    border: 1px solid #64748b !important;
+  }
+  body.printing-terms #termsTab .rent-schedule-table th,
+  body.printing-terms #termsTab .rent-schedule-table td {
+    font-size: 8px !important;
+    line-height: 1.2 !important;
+    padding: 2px 5px !important;
+  }
+
+  /* ৫টি ১০০ টাকার স্ট্যাম্প পেপার প্রিন্ট মোড */
   body.printing-stamp-five .wrap > :not(#agreementTab){
     display:none !important;
-  }
-  body.printing-stamp-five .wrap{
-    visibility:visible !important;
-    max-width:100% !important;
-    margin:0 !important;
-    padding:0 !important;
   }
   body.printing-stamp-five #agreementTab{
     display:block !important;
   }
   body.printing-stamp-five #agreementTab .panel > :not(#stampFiveSheetContainer){
     display:none !important;
-  }
-  body.printing-stamp-five #agreementTab .panel{
-    border:0 !important;
-    box-shadow:none !important;
-    padding:0 !important;
-    margin:0 !important;
   }
   body.printing-stamp-five #stampFiveSheetContainer{
     display:block !important;
@@ -1209,6 +1329,19 @@ function formatBDT(num){
   return "৳" + n.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function formatBanglaMonth(ymStr){
+  const monthsBn = {
+    "01": "জানুয়ারি", "02": "ফেব্রুয়ারি", "03": "মার্চ", "04": "এপ্রিল",
+    "05": "মে", "06": "জুন", "07": "জুলাই", "08": "আগস্ট",
+    "09": "সেপ্টেম্বর", "10": "অক্টোবর", "11": "নভেম্বর", "12": "ডিসেম্বর"
+  };
+  const parts = (ymStr || "").split("-");
+  if(parts.length === 2 && monthsBn[parts[1]]){
+    return `${monthsBn[parts[1]]} ${parts[0]}`;
+  }
+  return ymStr || "—";
+}
+
 function getCurrentMonthLabel(){
   const now = new Date();
   const y = now.getFullYear();
@@ -1486,7 +1619,7 @@ function updateAll(persistDeposit = true){
   const monthStr = getCurrentMonthLabel();
   document.getElementById("rentmonth").value = monthStr;
   const tName = (document.getElementById("tenant").value || "MM").trim().slice(0, 8);
-  document.getElementById("receiptno").value = `MM-${monthStr.replace("-", "")}-${tName.replace(/\s+/g, "")}`;
+  document.getElementById("receiptno").value = `MIR-${monthStr.replace("-", "")}-${tName.replace(/\s+/g, "")}`;
 
   document.getElementById("adjustment").value = adjustment.toFixed(2);
   document.getElementById("closing").value = closing.toFixed(2);
@@ -1510,56 +1643,126 @@ function updateAll(persistDeposit = true){
   }
 }
 
+function getLogoSVG(className = "receipt-mini-logo"){
+  return `
+    <svg class="${className}" viewBox="0 0 150 110" xmlns="http://www.w3.org/2000/svg">
+      <rect x="15" y="25" width="120" height="75" rx="6" fill="#cbd5e1" opacity="0.35"/>
+      <path d="M 10 25 Q 75 10 140 25" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+      <line x1="6" y1="100" x2="144" y2="100" stroke="#0f2942" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 16 100 L 16 22 L 75 72 L 134 22 L 134 100 Z" fill="#d97706" opacity="0.22"/>
+      <path d="M 16 100 L 16 22 L 75 72 L 134 22 L 134 100" fill="none" stroke="#0f2942" stroke-width="9.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 16 100 L 16 22 L 75 72 L 134 22 L 134 100" fill="none" stroke="#f59e0b" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
 function buildReceiptHTML(copyType){
   const copyLabels = {
-    owner: "মালিকের কপি (Owner Copy)",
-    tenant: "ভাড়াটিয়ার কপি (Tenant Copy)",
-    bank: "ব্যাংক জমার রসিদ কপি (Bank Deposit Copy)"
+    owner: "মালিকের কপি — মাসিক ভাড়া আদায়ের হিসাব (মালিক ১ - ৫০% কাউন্ট)",
+    tenant: "ভাড়াটিয়ার কপি — মাসিক ভাড়া আদায়ের হিসাব",
+    bank: "ব্যাংক জমার রসিদ কপি — মাসিক ভাড়া আদায়ের হিসাব"
   };
   const owner1 = document.getElementById("owner1").value;
+  const owner1Mobile = document.getElementById("owner1mobile").value;
+  const owner1Address = document.getElementById("owner1address").value;
   const owner2 = document.getElementById("owner2").value;
+  const owner2Mobile = document.getElementById("owner2mobile").value;
+  const owner2Address = document.getElementById("owner2address").value;
+
   const tenant = document.getElementById("tenant").value || "—";
   const tenantMobile = document.getElementById("tenantmobile").value || "—";
   const tenantAddress = document.getElementById("tenantaddress").value || "—";
-  const rentMonth = document.getElementById("rentmonth").value;
+  const rentMonthRaw = document.getElementById("rentmonth").value;
+  const rentMonthBn = formatBanglaMonth(rentMonthRaw);
   const receiptNo = document.getElementById("receiptno").value;
   const rent = Number(document.getElementById("rent").value) || 0;
+  const originalDeposit = Number(document.getElementById("originaldeposit").value) || 0;
   const opening = Number(document.getElementById("opening").value) || 0;
   const adjustment = Number(document.getElementById("adjustment").value) || 0;
   const closing = Number(document.getElementById("closing").value) || 0;
   const net = Number(document.getElementById("net").value) || 0;
   const cash = Number(document.getElementById("cash").value) || 0;
   const bank = Number(document.getElementById("bank").value) || 0;
-  const bankName = document.getElementById("bankname").value || "—";
-  const branch = document.getElementById("branch").value || "—";
-  const bankDate = document.getElementById("bankdate").value || "—";
-  const bankRef = document.getElementById("bankref").value || "—";
+  const owner1Cash = cash * 0.50;
+  const owner1Bank = bank * 0.50;
+  const owner1Count = net * 0.50;
+  const bankName = document.getElementById("bankname").value;
+  const branch = document.getElementById("branch").value;
+  const bankDate = document.getElementById("bankdate").value;
+  const bankRef = document.getElementById("bankref").value;
   const landArea = document.getElementById("landarea").value;
   const dag = document.getElementById("dag").value;
   const khatian = document.getElementById("khatian").value;
   const mutation = document.getElementById("mutation").value;
 
+  const extraBankRows = (bankName || branch || bankDate || bankRef)
+    ? `<tr><th>ব্যাংক / শাখা / তারিখ / রেফারেন্স</th><td>${bankName || "—"} | ${branch || "—"} | ${bankDate || "—"} | ${bankRef || "—"}</td></tr>`
+    : "";
+
+  const nowBn = new Date().toLocaleString("bn-BD", {
+    day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"
+  });
+
   return `
-    <div class="print-timestamp">প্রিন্ট সময়: ${new Date().toLocaleString("bn-BD")}</div>
-    <h2>মীর মার্কেট এবং ল্যান্ড</h2>
-    <div class="market-address">পাসপোর্ট অফিস সংলগ্ন, ঢাকা-রায়পুর রোড, লক্ষ্মীপুর</div>
-    <div class="land"><strong>জমির তথ্য:</strong> পরিমাণ: ${landArea} | দাগ: ${dag} | খতিয়ান: ${khatian} | জমাখারিজ: ${mutation}</div>
-    <div class="kind">${copyLabels[copyType] || "ভাড়া রসিদ"} — রসিদ নং: ${receiptNo} | মাস: ${rentMonth}</div>
-    <table>
-      <tr><th>ভাড়াটিয়ার নাম</th><td>${tenant}</td><th>মোবাইল</th><td>${tenantMobile}</td></tr>
-      <tr><th>ভাড়াটিয়ার ঠিকানা</th><td colspan="3">${tenantAddress}</td></tr>
-      <tr><th>মোট মাসিক ভাড়া</th><td>${formatBDT(rent)}</td><th>প্রারম্ভিক জামানত</th><td>${formatBDT(opening)}</td></tr>
-      <tr><th>জামানত সমন্বয় (১০%)</th><td>${formatBDT(adjustment)}</td><th>অবশিষ্ট জামানত</th><td>${formatBDT(closing)}</td></tr>
-      <tr><th>সমন্বয়ের পর প্রদেয় ভাড়া</th><td><strong>${formatBDT(net)}</strong></td><th>মোট পরিশোধ (নগদ + ব্যাংক)</th><td><strong>${formatBDT(cash + bank)}</strong></td></tr>
-      <tr><th>নগদে গ্রহণ</th><td>${formatBDT(cash)}</td><th>ব্যাংকে জমা/গ্রহণ</th><td>${formatBDT(bank)}</td></tr>
-      <tr><th>ব্যাংক ও শাখা</th><td>${bankName} (${branch})</td><th>তারিখ ও রেফারেন্স</th><td>${bankDate} | ${bankRef}</td></tr>
-    </table>
-    <div class="signatures">
-      <div>ভাড়াটিয়ার স্বাক্ষর (${tenant})</div>
-      <div>মালিকের পক্ষে স্বাক্ষর (${owner1} / ${owner2})</div>
+    <div class="print-timestamp">প্রিন্ট তারিখ ও সময়: ${nowBn}</div>
+    <div class="receipt-top-brand">
+      ${getLogoSVG("receipt-mini-logo")}
+      <h2>মীর মার্কেট এবং ল্যান্ড</h2>
+      <div class="market-address">পাসপোর্ট অফিস সংলগ্ন, ঢাকা-রায়পুর রোড</div>
     </div>
-    <div class="terms-note">মীর মার্কেট এবং ল্যান্ড হিসাব ব্যবস্থাপনা — সিস্টেম জেনারেটেড রসিদ</div>
+
+    <div class="receipt-owners-box">
+      <div><strong>মালিক ১ (ভাড়া কাউন্ট ৫০%):</strong> ${owner1} — <strong>মোবাইল:</strong> ${owner1Mobile}</div>
+      <div style="margin-bottom:4px;"><strong>ঠিকানা:</strong> ${owner1Address}</div>
+      <div><strong>মালিক ২:</strong> ${owner2} — <strong>মোবাইল:</strong> ${owner2Mobile}</div>
+      <div><strong>ঠিকানা:</strong> ${owner2Address}</div>
+    </div>
+
+    <div class="kind">${copyLabels[copyType] || "মাসিক ভাড়া আদায়ের হিসাব"}</div>
+
+    <table class="receipt-kv-table">
+      <thead>
+        <tr><th>বিবরণ</th><th>তথ্য</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>ভাড়ার মাস</th><td>${rentMonthBn}</td></tr>
+        <tr><th>রসিদ নম্বর</th><td>${receiptNo}</td></tr>
+        <tr><th>ভাড়াটিয়ার নাম</th><td>${tenant}</td></tr>
+        <tr><th>ঠিকানা</th><td>${tenantAddress}</td></tr>
+        <tr><th>মোবাইল</th><td>${tenantMobile}</td></tr>
+        <tr><th>জমির পরিমাণ</th><td>${landArea}</td></tr>
+        <tr><th>দাগ / খতিয়ান</th><td>${dag} / ${khatian}</td></tr>
+        <tr><th>জমাখারিজ খতিয়ান</th><td>${mutation}</td></tr>
+        <tr><th>মোট মাসিক ভাড়া</th><td>${formatBDT(rent)}</td></tr>
+        <tr><th>মূল মোট জামানত</th><td>${formatBDT(originalDeposit)}</td></tr>
+        <tr><th>জামানত (মাসের শুরুতে)</th><td>${formatBDT(opening)}</td></tr>
+        <tr><th>জামানত থেকে সমন্বয় (১০%)</th><td>${formatBDT(adjustment)}</td></tr>
+        <tr><th>সমন্বয়ের পর জামানত</th><td>${formatBDT(closing)}</td></tr>
+        <tr class="highlight-row"><th>সমন্বয়ের পর প্রদেয় ভাড়া</th><td>${formatBDT(net)}</td></tr>
+        <tr><th>নগদে গ্রহণ</th><td>${formatBDT(cash)}</td></tr>
+        <tr class="highlight-row"><th>মালিক ১ নগদে গ্রহণ</th><td>${formatBDT(owner1Cash)}</td></tr>
+        <tr><th>ব্যাংকে গ্রহণ</th><td>${formatBDT(bank)}</td></tr>
+        <tr class="highlight-row"><th>মালিক ১ ব্যাংকে জমা/গ্রহণ</th><td>${formatBDT(owner1Bank)}</td></tr>
+        <tr><th>মোট গ্রহণ</th><td>${formatBDT(cash + bank)}</td></tr>
+        ${extraBankRows}
+        <tr class="highlight-row"><th>মালিক ১ (৫০% অংশ - প্রদেয় ভাড়ার ওপর)</th><td>${owner1} (${formatBDT(owner1Count)})</td></tr>
+      </tbody>
+    </table>
+
+    <div class="signatures">
+      <div>ভাড়া গ্রহণকারীর স্বাক্ষর</div>
+      <div>হিসাব প্রস্তুতকারীর স্বাক্ষর</div>
+    </div>
+    <div class="terms-note">সম্পূর্ণ ডিজিটাল হিসাব ব্যবস্থাপনা ও রসিদ সিস্টেম থেকে তৈরি, যাহার সকল শর্ত মীর মার্কেট এবং ল্যান্ড মালিক।</div>
   `;
+}
+
+function triggerCleanPrint(modeClass){
+  document.body.classList.add(modeClass);
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove(modeClass);
+  }, 400);
 }
 
 function printCopy(copyType){
@@ -1567,7 +1770,7 @@ function printCopy(copyType){
   const rec = document.getElementById("receipt");
   rec.innerHTML = buildReceiptHTML(copyType);
   rec.style.display = "block";
-  window.print();
+  triggerCleanPrint("printing-receipt");
 }
 
 function printAllReceipts(){
@@ -1575,13 +1778,13 @@ function printAllReceipts(){
   const rec = document.getElementById("receipt");
   rec.innerHTML = `
     ${buildReceiptHTML("owner")}
-    <hr style="margin:18px 0;border:1px dashed #64748b;">
+    <div class="receipt-page-break"></div>
     ${buildReceiptHTML("tenant")}
-    <hr style="margin:18px 0;border:1px dashed #64748b;">
+    <div class="receipt-page-break"></div>
     ${buildReceiptHTML("bank")}
   `;
   rec.style.display = "block";
-  window.print();
+  triggerCleanPrint("printing-receipt");
 }
 
 function archiveCurrentMonth(){
@@ -1776,11 +1979,12 @@ function printAllLandLandscape(){
     <html><head><title>মীর সকল ল্যান্ড</title>
     <style>
       @page{size:A4 landscape;margin:0.2in;}
-      body{font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif;font-size:12px;}
+      body{font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif;font-size:12px;color:#111827;}
+      h3{text-align:center;color:#174a78;margin-bottom:8px;}
       table{width:100%;border-collapse:collapse;}
       th,td{border:1px solid #334155;padding:6px;text-align:left;font-size:11px;}
       th{background:#eef5fb;}
-      .admin-only{display:none !important;}
+      .admin-only,.fixed-badge{display:none !important;}
     </style></head><body>${area}</body></html>
   `);
   win.document.close();
@@ -2120,11 +2324,7 @@ function toggleStampFiveSheet(){
 
 function printStampFiveSheet(){
   document.getElementById("stampFiveSheetContainer").style.display = "block";
-  document.body.classList.add("printing-stamp-five");
-  window.print();
-  setTimeout(() => {
-    document.body.classList.remove("printing-stamp-five");
-  }, 400);
+  triggerCleanPrint("printing-stamp-five");
 }
 
 /* Agreement Terms (01-23 Fixed + Extra Terms) */
@@ -2200,60 +2400,10 @@ function renderTermsList(){
 }
 
 function printAgreementTerms(){
-  const allTermsText = FIXED_AGREEMENT_TERMS.map(t => `<p class="term-line">${t}</p>`).join("")
-    + getExtraTerms().map((t, i) => `<p class="term-line">${String(FIXED_AGREEMENT_TERMS.length + i + 1).padStart(2, "0")}. ${t}</p>`).join("");
-  const scheduleHtml = `
-    <table class="one-page-table">
-      <thead>
-        <tr>
-          <th>চুক্তির সময়কাল</th>
-          <th>মাসিক ভাড়া (টাকা)</th>
-          <th>মাসিক ১০% কর্তন (টাকা)</th>
-          <th>প্রদেয় ভাড়া (সমন্বয় চলাকালে)</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>১ম – ৪র্থ বছর (প্রথম ৪৮ মাস)</td><td>২,২০,০০০/-</td><td>২২,০০০/-</td><td>১,৯৮,০০০/-</td></tr>
-        <tr><td>৫ম – ৭ম বছর (+১০% বৃদ্ধি)</td><td>২,৪২,০০০/-</td><td>২৪,২০০/-</td><td>২,১৭,৮০০/-</td></tr>
-        <tr><td>৮ম – ১০ম বছর (+১০% বৃদ্ধি)</td><td>২,৬৬,২০০/-</td><td>২৬,৬২০/-</td><td>২,৩৯,৫৮০/-</td></tr>
-      </tbody>
-    </table>
-  `;
-  const win = window.open("", "_blank");
-  win.document.write(`
-    <html><head><title>ভাড়াটিয়া চুক্তির শর্তসমূহ (১ পৃষ্ঠা)</title>
-    <style>
-      @page{size:A4 portrait;margin:0.2in;}
-      html,body{margin:0;padding:0;font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif;font-size:8px;color:#111827;}
-      .one-page-wrap{
-        display:flex;
-        flex-direction:column;
-        justify-content:space-between;
-        min-height:calc(11.69in - 0.42in);
-        max-height:calc(11.69in - 0.42in);
-        overflow:hidden;
-        page-break-inside:avoid;
-        break-inside:avoid;
-        page-break-after:avoid;
-        break-after:avoid;
-      }
-      h2{text-align:center;border-bottom:1px solid #174a78;padding-bottom:2px;margin:0;color:#174a78;font-size:9px;}
-      .terms-body{
-        flex:1 1 auto;
-        display:flex;
-        flex-direction:column;
-        justify-content:space-between;
-        padding:2px 0;
-      }
-      .term-line{white-space:pre-line;margin:0;font-size:8px;line-height:1.25;page-break-inside:avoid;break-inside:avoid;}
-      .one-page-table{width:100%;border-collapse:collapse;margin-top:4px;font-size:8px;page-break-inside:avoid;break-inside:avoid;}
-      .one-page-table th,.one-page-table td{border:1px solid #334155;padding:3px 5px;text-align:left;font-size:8px;line-height:1.2;}
-      .one-page-table th{background:#e0f2fe;font-weight:800;}
-    </style></head><body><div class="one-page-wrap"><h2>ভাড়াকৃত ভূমি/জমির চুক্তির শর্তাবলি</h2><div class="terms-body">${allTermsText}</div>${scheduleHtml}</div></body></html>
-  `);
-  win.document.close();
-  win.focus();
-  setTimeout(() => { win.print(); }, 250);
+  const termsTabBtn = Array.from(document.querySelectorAll(".app-menu button"))
+    .find(b => b.getAttribute("onclick") && b.getAttribute("onclick").includes("termsTab"));
+  switchTab("termsTab", termsTabBtn || null);
+  triggerCleanPrint("printing-terms");
 }
 
 function printReport(areaId, titleText){
@@ -2263,18 +2413,33 @@ function printReport(areaId, titleText){
     <html><head><title>${titleText}</title>
     <style>
       @page{size:A4 portrait;margin:0.2in;}
-      body{font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif;font-size:13px;}
-      h2{text-align:center;color:#174a78;margin-bottom:4px;}
-      .meta{text-align:center;font-size:12px;color:#475569;margin-bottom:14px;}
+      body{font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif;font-size:13px;color:#111827;margin:0;padding:8px 12px;}
+      .report-top-brand{position:relative;text-align:center;margin-bottom:10px;min-height:46px;}
+      .report-mini-logo{position:absolute;left:0;top:2px;width:54px;height:40px;}
+      h2{text-align:center;color:#174a78;margin:0 0 2px;font-size:22px;font-weight:800;}
+      .report-addr{text-align:center;font-weight:600;color:#475569;font-size:13px;}
+      .meta{text-align:center;font-size:12px;color:#475569;margin:4px 0 14px;}
+      h3{color:#174a78;margin-bottom:8px;font-size:15px;}
       table{width:100%;border-collapse:collapse;}
-      th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}
-      th{background:#eef5fb;}
+      th,td{border:1px solid #94a3b8;padding:7px 10px;text-align:left;font-size:13px;}
+      th{background:#eef5fb;color:#174a78;}
       .admin-only{display:none !important;}
+      .report-signature-wrap{display:flex;justify-content:flex-end;margin-top:42px;margin-bottom:14px;}
+      .report-signature-box{border-top:1.2px solid #334155;width:44%;text-align:center;padding-top:5px;font-weight:700;color:#1e293b;font-size:13px;}
+      .report-terms-note{text-align:center;font-size:11.5px;color:#475569;font-weight:600;padding-top:6px;border-top:1px dashed #cbd5e1;}
     </style></head>
     <body>
-      <h2>মীর মার্কেট এবং ল্যান্ড — ${titleText}</h2>
+      <div class="report-top-brand">
+        ${getLogoSVG("report-mini-logo")}
+        <h2>মীর মার্কেট এবং ল্যান্ড — ${titleText}</h2>
+        <div class="report-addr">পাসপোর্ট অফিস সংলগ্ন, ঢাকা-রায়পুর রোড</div>
+      </div>
       <div class="meta">রিপোর্ট তৈরির তারিখ ও সময়: ${new Date().toLocaleString("bn-BD")}</div>
       ${content}
+      <div class="report-signature-wrap">
+        <div class="report-signature-box">হিসাব প্রস্তুতকারীর স্বাক্ষর</div>
+      </div>
+      <div class="report-terms-note">সম্পূর্ণ ডিজিটাল হিসাব ব্যবস্থাপনা ও রসিদ সিস্টেম থেকে তৈরি, যাহার সকল শর্ত মীর মার্কেট এবং ল্যান্ড মালিক।</div>
     </body></html>
   `);
   win.document.close();
