@@ -371,6 +371,8 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
 
 /* প্রিন্ট স্টাইল */
 @media print {
+  .global-live-strip{ display:none !important; }
+
   html, body {
     background: #ffffff !important;
     margin: 0 !important;
@@ -509,6 +511,51 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
     grid-template-columns:1.05fr 0.95fr !important;
   }
 }
+
+  /* Global Live Overview Strip */
+  .global-live-strip{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:10px;
+    background:linear-gradient(135deg, #0f2942 0%, #174a78 100%);
+    color:#ffffff;
+    padding:12px 14px;
+    border-radius:12px;
+    margin-bottom:16px;
+    box-shadow:0 4px 14px rgba(15, 41, 66, 0.14);
+    border:1px solid rgba(255,255,255,0.14);
+  }
+  .global-live-card{
+    background:rgba(255,255,255,0.10);
+    border:1px solid rgba(255,255,255,0.16);
+    border-radius:9px;
+    padding:8px 12px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  .global-live-card small{
+    font-size:11.5px;
+    color:#cbd5e1;
+    font-weight:600;
+    margin-bottom:2px;
+  }
+  .global-live-card strong{
+    font-size:16.5px;
+    font-weight:800;
+    letter-spacing:0.2px;
+  }
+  .global-live-card.inc strong{ color:#6ee7b7; }
+  .global-live-card.exp strong{ color:#fca5a5; }
+  .global-live-card.net strong{ color:#fde68a; }
+  .global-live-card.cnt strong{ color:#bae6fd; font-size:13.5px; }
+  @media (max-width: 820px){
+    .global-live-strip{ grid-template-columns:repeat(2, 1fr); }
+  }
+  @media (max-width: 480px){
+    .global-live-strip{ grid-template-columns:1fr; }
+  }
+
 </style>
 </head>
 <body>
@@ -661,6 +708,26 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
     <button type="button" onclick="switchTab('termsTab', this)">📋 ভাড়াটিয়া চুক্তির শর্তসমূহ</button>
   </div>
 
+  <!-- গ্লোবাল লাইভ ওভারভিউ বার (সব ট্যাব থেকে তাৎক্ষণিক দৃশ্যমান) -->
+  <div id="globalLiveStrip" class="global-live-strip">
+    <div class="global-live-card inc">
+      <small>📈 সর্বমোট আয় (Live)</small>
+      <strong id="liveGlobalIncome">৳০.০০</strong>
+    </div>
+    <div class="global-live-card exp">
+      <small>📉 সর্বমোট খরচ (Live)</small>
+      <strong id="liveGlobalExpense">৳০.০০</strong>
+    </div>
+    <div class="global-live-card net">
+      <small>💰 নিট স্থিতি (আয় - খরচ)</small>
+      <strong id="liveGlobalNet">৳০.০০</strong>
+    </div>
+    <div class="global-live-card cnt">
+      <small>🗂️ মোট সংরক্ষিত রেকর্ড</small>
+      <strong id="liveGlobalCounts">জমি/দলিল: ০ | রসিদ: ০ | চুক্তি: ০</strong>
+    </div>
+  </div>
+
   <!--- TAB 1: মাসিক ভাড়া ও রসিদ --->
   <div id="rentTab" class="tab-content active">
     <div class="panel">
@@ -793,7 +860,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
         <div><label>আর এস খতিয়ান নং</label><input type="text" id="landRsKhatian" placeholder="আর এস খতিয়ান নং"></div>
         <div><label>আর এস দাগ নং</label><input type="text" id="landRsDag" placeholder="আর এস দাগ নং"></div>
         <div><label>ওল্ড পি এস খতিয়ান নং</label><input type="text" id="landOldPsKhatian" placeholder="ওল্ড পি এস খতিয়ান নং"></div>
-        <div><label>ওল্ড পি এস দাগ নং</label><input type="text" id="landOldPsDag" placeholder="ওল্ড পি এস দাগ নং"></div>
+        <div><label>ওল্ড পি এস দাগ নং</label><input type="text" id="landOldPsDag" placeholder="ওল্ড পি এস খতিয়ান নং"></div>
         <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
           <button type="button" class="green" id="saveLandBtn" onclick="saveLandRecord()">+ দলিল ও জমির তথ্য স্থায়ীভাবে সংরক্ষণ করুন</button>
           <button type="button" class="secondary" id="cancelLandEditBtn" style="display:none;" onclick="cancelEditLand()">সম্পাদনা বাতিল</button>
@@ -1335,6 +1402,15 @@ let editTermIndex = -1;
 let uploadedAgreementDataUrl = "";
 let uploadedAgreementFileName = "";
 
+function escapeHtml(str){
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function formatBDT(num){
   const n = Number(num) || 0;
   return "৳" + n.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1569,6 +1645,7 @@ function switchTab(tabId, btnEl){
   } else if(tabId === "termsTab"){
     renderTermsList();
   }
+  updateGlobalLiveStrip();
 }
 
 function getTenants(){
@@ -1609,6 +1686,7 @@ function addTenant(){
   saveTenants(tenants);
   localStorage.setItem(STORAGE_KEYS.selectedTenant, String(tenants.length - 1));
   populateTenantSelect(String(tenants.length - 1));
+  refreshEverywhere();
   document.getElementById("newTenantName").value = "";
   document.getElementById("newTenantMobile").value = "";
   document.getElementById("newTenantAddress").value = "";
@@ -1652,6 +1730,7 @@ function deleteTenant(){
   localStorage.removeItem(STORAGE_KEYS.selectedTenant);
   populateTenantSelect("");
   selectTenant("");
+  refreshEverywhere();
 }
 
 function updateAll(persistDeposit = true){
@@ -1855,7 +1934,7 @@ function archiveCurrentMonth(){
     html: buildReceiptHTML("owner")
   });
   localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(list));
-  renderArchiveTable();
+  refreshEverywhere();
   alert("বর্তমান মাসের রসিদ আর্কাইভে সংরক্ষণ করা হয়েছে।");
 }
 
@@ -1902,7 +1981,7 @@ function deleteArchivedReceipt(idx){
   const list = getArchive();
   list.splice(idx, 1);
   localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(list));
-  renderArchiveTable();
+  refreshEverywhere();
 }
 
 function getLandRecords(){
@@ -1944,7 +2023,7 @@ function saveLandRecord(){
   }
   localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(list));
   cancelEditLand();
-  renderLandTable();
+  refreshEverywhere();
 }
 
 function startEditLand(idx){
@@ -1991,7 +2070,7 @@ function deleteLandRecord(idx){
   const list = getLandRecords();
   list.splice(idx, 1);
   localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(list));
-  renderLandTable();
+  refreshEverywhere();
 }
 
 function renderLandTable(){
@@ -2068,4 +2147,836 @@ function addIncomeRecord(){
   } else {
     list.push(item);
   }
-  localStorage
+  localStorage.setItem(STORAGE_KEYS.income, JSON.stringify(list));
+  cancelEditIncome();
+  refreshEverywhere();
+}
+
+function startEditIncome(idx){
+  if(currentUserRole !== "admin") return;
+  const list = getIncomeList();
+  const item = list[idx];
+  if(!item) return;
+  editIncomeIndex = idx;
+  document.getElementById("incDate").value = item.date;
+  document.getElementById("incCategory").value = item.category;
+  document.getElementById("incAmount").value = item.amount;
+  document.getElementById("incNote").value = item.note;
+  document.getElementById("saveIncBtn").textContent = "✓ আয় আপডেট করুন";
+  document.getElementById("cancelIncEditBtn").style.display = "inline-block";
+}
+
+function cancelEditIncome(){
+  editIncomeIndex = -1;
+  document.getElementById("incAmount").value = "";
+  document.getElementById("incNote").value = "";
+  document.getElementById("saveIncBtn").textContent = "+ আয় এন্ট্রি যোগ করুন";
+  document.getElementById("cancelIncEditBtn").style.display = "none";
+}
+
+function deleteIncomeRecord(idx){
+  if(currentUserRole !== "admin") return;
+  const list = getIncomeList();
+  list.splice(idx, 1);
+  localStorage.setItem(STORAGE_KEYS.income, JSON.stringify(list));
+  refreshEverywhere();
+}
+
+function renderIncomeTable(){
+  const tbody = document.getElementById("incomeTableBody");
+  const list = getIncomeList();
+  let total = 0;
+  if(!list.length){
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b">কোনো আয়ের এন্ট্রি নেই</td></tr>`;
+    document.getElementById("totalIncomeDisplay").textContent = "মোট আয়: ৳০.০০";
+    return;
+  }
+  tbody.innerHTML = list.map((item, idx) => {
+    total += Number(item.amount) || 0;
+    return `
+      <tr>
+        <td>${formatDMY(item.date)}</td>
+        <td>${item.category}</td>
+        <td>${item.note || "—"}</td>
+        <td>${formatBDT(item.amount)}</td>
+        <td class="admin-only">
+          <button type="button" class="small-btn" onclick="startEditIncome(${idx})">এডিট</button>
+          <button type="button" class="danger small-btn" onclick="deleteIncomeRecord(${idx})">মুছুন</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+  document.getElementById("totalIncomeDisplay").textContent = `মোট আয়: ${formatBDT(total)}`;
+}
+
+function getExpenseList(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.expense) || "[]"); }
+  catch(e){ return []; }
+}
+
+function addExpenseRecord(){
+  if(currentUserRole !== "admin") return;
+  const date = document.getElementById("expDate").value || getTodayDateString();
+  const category = document.getElementById("expCategory").value;
+  const amount = Number(document.getElementById("expAmount").value) || 0;
+  const note = (document.getElementById("expNote").value || "").trim();
+  if(amount <= 0){ alert("সঠিক টাকার পরিমাণ লিখুন।"); return; }
+  const list = getExpenseList();
+  const item = { date, category, amount, note };
+  if(editExpenseIndex >= 0 && list[editExpenseIndex]){
+    list[editExpenseIndex] = item;
+  } else {
+    list.push(item);
+  }
+  localStorage.setItem(STORAGE_KEYS.expense, JSON.stringify(list));
+  // খরচ এন্ট্রি দেওয়ার সাথে সাথে ফিল্টার তারিখে ওই এন্ট্রির তারিখ সেট করা হবে যাতে নতুন এন্ট্রি সাথে সাথে তালিকায় দেখা যায়
+  const filterDateEl = document.getElementById("expFilterDate");
+  if(filterDateEl){
+    filterDateEl.value = date;
+  }
+  cancelEditExpense();
+  refreshEverywhere();
+}
+
+function startEditExpense(idx){
+  if(currentUserRole !== "admin") return;
+  const list = getExpenseList();
+  const item = list[idx];
+  if(!item) return;
+  editExpenseIndex = idx;
+  document.getElementById("expDate").value = item.date;
+  document.getElementById("expCategory").value = item.category;
+  document.getElementById("expAmount").value = item.amount;
+  document.getElementById("expNote").value = item.note;
+  document.getElementById("saveExpBtn").textContent = "✓ খরচ আপডেট করুন";
+  document.getElementById("cancelExpEditBtn").style.display = "inline-block";
+}
+
+function cancelEditExpense(){
+  editExpenseIndex = -1;
+  document.getElementById("expAmount").value = "";
+  document.getElementById("expNote").value = "";
+  document.getElementById("saveExpBtn").textContent = "+ খরচ এন্ট্রি যোগ করুন";
+  document.getElementById("cancelExpEditBtn").style.display = "none";
+}
+
+function deleteExpenseRecord(idx){
+  if(currentUserRole !== "admin") return;
+  const list = getExpenseList();
+  list.splice(idx, 1);
+  localStorage.setItem(STORAGE_KEYS.expense, JSON.stringify(list));
+  refreshEverywhere();
+}
+
+function clearExpenseFilter(){
+  document.getElementById("expFilterDate").value = "";
+  renderExpenseTable();
+}
+
+function renderExpenseTable(){
+  const tbody = document.getElementById("expenseTableBody");
+  const heading = document.getElementById("expenseTableHeading");
+  const filterDate = (document.getElementById("expFilterDate").value || "").trim();
+  const allList = getExpenseList();
+
+  const filtered = filterDate
+    ? allList.filter(item => item.date === filterDate)
+    : allList;
+
+  if(heading){
+    heading.textContent = filterDate
+      ? `খরচের তালিকা — তারিখ: ${formatDMY(filterDate)}`
+      : "খরচের তালিকা (সকল তারিখ)";
+  }
+
+  let total = 0;
+  if(!filtered.length){
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b">${filterDate ? `${formatDMY(filterDate)} তারিখের কোনো খরচের এন্ট্রি নেই` : "কোনো খরচের এন্ট্রি নেই"}</td></tr>`;
+    document.getElementById("totalExpenseDisplay").textContent = "মোট খরচ: ৳০.০০";
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((item) => {
+    const realIdx = allList.findIndex(x => x === item);
+    total += Number(item.amount) || 0;
+    return `
+      <tr>
+        <td>${formatDMY(item.date)}</td>
+        <td>${item.category}</td>
+        <td>${item.note || "—"}</td>
+        <td>${formatBDT(item.amount)}</td>
+        <td class="admin-only">
+          <button type="button" class="small-btn" onclick="startEditExpense(${realIdx})">এডিট</button>
+          <button type="button" class="danger small-btn" onclick="deleteExpenseRecord(${realIdx})">মুছুন</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  document.getElementById("totalExpenseDisplay").textContent = filterDate
+    ? `${formatDMY(filterDate)} তারিখের মোট খরচ: ${formatBDT(total)}`
+    : `মোট খরচ: ${formatBDT(total)}`;
+}
+
+function printDailyExpenseReport(){
+  const filterDate = (document.getElementById("expFilterDate").value || "").trim();
+  const titleText = filterDate
+    ? `দৈনিক খরচ হিসাব রিপোর্ট (${formatDMY(filterDate)})`
+    : "খরচ হিসাব রিপোর্ট";
+  printReport("expensePrintArea", titleText);
+}
+
+function refreshSummaryNumbers(){
+  const totalInc = getIncomeList().reduce((s, r) => s + (Number(r.amount) || 0), 0);
+  const totalExp = getExpenseList().reduce((s, r) => s + (Number(r.amount) || 0), 0);
+  document.getElementById("summaryTotalIncome").textContent = formatBDT(totalInc);
+  document.getElementById("summaryTotalExpense").textContent = formatBDT(totalExp);
+  document.getElementById("summaryNetBalance").textContent = formatBDT(totalInc - totalExp);
+}
+
+function getMonthlySummaries(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.monthlySummary) || "[]"); }
+  catch(e){ return []; }
+}
+
+function saveMonthlySummary(){
+  if(currentUserRole !== "admin") return;
+  const monthVal = document.getElementById("summaryMonthInput").value || getCurrentMonthLabel();
+  const note = (document.getElementById("summaryNoteInput").value || "").trim();
+  const totalInc = getIncomeList().reduce((s, r) => s + (Number(r.amount) || 0), 0);
+  const totalExp = getExpenseList().reduce((s, r) => s + (Number(r.amount) || 0), 0);
+  const list = getMonthlySummaries();
+  list.unshift({
+    month: monthVal,
+    income: totalInc,
+    expense: totalExp,
+    net: totalInc - totalExp,
+    note
+  });
+  localStorage.setItem(STORAGE_KEYS.monthlySummary, JSON.stringify(list));
+  document.getElementById("summaryNoteInput").value = "";
+  refreshEverywhere();
+}
+
+function deleteMonthlySummary(idx){
+  if(currentUserRole !== "admin") return;
+  const list = getMonthlySummaries();
+  list.splice(idx, 1);
+  localStorage.setItem(STORAGE_KEYS.monthlySummary, JSON.stringify(list));
+  refreshEverywhere();
+}
+
+function renderMonthlySummaryTable(){
+  refreshSummaryNumbers();
+  const tbody = document.getElementById("monthlySummaryTableBody");
+  const list = getMonthlySummaries();
+  if(!list.length){
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b">কোনো মাসিক সারসংক্ষেপ সংরক্ষিত নেই</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map((row, idx) => `
+    <tr>
+      <td>${row.month}</td>
+      <td>${formatBDT(row.income)}</td>
+      <td>${formatBDT(row.expense)}</td>
+      <td><strong>${formatBDT(row.net)}</strong></td>
+      <td>${row.note || "—"}</td>
+      <td class="admin-only"><button type="button" class="danger small-btn" onclick="deleteMonthlySummary(${idx})">মুছুন</button></td>
+    </tr>
+  `).join("");
+}
+
+/* JSON Export & Import (মাসিক ভাড়া রসিদ, মীর সকল ল্যান্ড, আয় হিসাব, কোন খাতে খরচ, মাসিক আয়-ব্যয়) */
+function downloadJsonObject(payload, filePrefix){
+  const jsonStr = JSON.stringify(payload, null, 2);
+  const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const today = formatDMY(getTodayDateString());
+  a.href = url;
+  a.download = `${filePrefix}_${today}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function exportSectionJson(sectionKey, filePrefix){
+  const nowStamp = new Date().toISOString();
+  let dataObj = {};
+  if(sectionKey === "rent_receipt"){
+    dataObj = {
+      tenants: getTenants(),
+      archiveReceipts: getArchive()
+    };
+  } else if(sectionKey === "mir_sokol_land"){
+    dataObj = {
+      allLand: getLandRecords()
+    };
+  } else if(sectionKey === "ay_hisab"){
+    dataObj = {
+      income: getIncomeList()
+    };
+  } else if(sectionKey === "kon_khate_khoros"){
+    dataObj = {
+      expense: getExpenseList()
+    };
+  } else if(sectionKey === "masik_ay_bay"){
+    dataObj = {
+      monthlySummary: getMonthlySummaries()
+    };
+  }
+
+  downloadJsonObject({
+    system: "মীর মার্কেট এবং ল্যান্ড",
+    section: sectionKey,
+    exportedAt: nowStamp,
+    data: dataObj
+  }, filePrefix);
+}
+
+function exportAllFiveJson(){
+  const payload = {
+    system: "মীর মার্কেট এবং ল্যান্ড",
+    section: "all_five_modules",
+    exportedAt: new Date().toISOString(),
+    data: {
+      tenants: getTenants(),
+      archiveReceipts: getArchive(),
+      allLand: getLandRecords(),
+      income: getIncomeList(),
+      expense: getExpenseList(),
+      monthlySummary: getMonthlySummaries()
+    }
+  };
+  downloadJsonObject(payload, "মীর_মার্কেট_৫টি_হিসাব_ব্যাকআপ");
+}
+
+function importJsonBackup(inputEl){
+  if(currentUserRole !== "admin"){
+    alert("শুধুমাত্র অ্যাডমিন JSON ব্যাকআপ রিস্টোর করতে পারবেন।");
+    inputEl.value = "";
+    return;
+  }
+  const file = inputEl.files && inputEl.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      const parsed = JSON.parse(e.target.result);
+      const src = (parsed && parsed.data && typeof parsed.data === "object") ? parsed.data : parsed;
+      if(!src || typeof src !== "object"){
+        alert("সঠিক JSON ব্যাকআপ ফাইল নয়।");
+        return;
+      }
+
+      if(Array.isArray(src.tenants)){
+        saveTenants(src.tenants);
+        populateTenantSelect("");
+      }
+      if(Array.isArray(src.archiveReceipts)){
+        localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(src.archiveReceipts));
+      }
+      if(Array.isArray(src.allLand)){
+        localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(src.allLand));
+      }
+      if(Array.isArray(src.income)){
+        localStorage.setItem(STORAGE_KEYS.income, JSON.stringify(src.income));
+      }
+      if(Array.isArray(src.expense)){
+        localStorage.setItem(STORAGE_KEYS.expense, JSON.stringify(src.expense));
+      }
+      if(Array.isArray(src.monthlySummary)){
+        localStorage.setItem(STORAGE_KEYS.monthlySummary, JSON.stringify(src.monthlySummary));
+      }
+
+      renderAllTables();
+      alert("JSON ব্যাকআপ সফলভাবে রিস্টোর করা হয়েছে!");
+    } catch(err){
+      alert("JSON ফাইল পড়তে সমস্যা হয়েছে। ফাইলটি সঠিক JSON ফরম্যাটে আছে কি না যাচাই করুন।");
+    } finally {
+      inputEl.value = "";
+    }
+  };
+  reader.readAsText(file);
+}
+
+function handleAgreementFileUpload(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  uploadedAgreementFileName = file.name;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    uploadedAgreementDataUrl = e.target.result;
+    renderAgreementPreview(uploadedAgreementDataUrl, uploadedAgreementFileName);
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderAgreementPreview(dataUrl, fileName){
+  const box = document.getElementById("agreementPreviewArea");
+  if(!dataUrl){
+    box.innerHTML = `<strong>চুক্তিপত্র প্রিভিউ:</strong><p style="margin:6px 0 0;color:#475569;font-size:13.5px;">কোনো ফাইল নির্বাচন করা হয়নি।</p>`;
+    return;
+  }
+  if(dataUrl.startsWith("data:application/pdf")){
+    box.innerHTML = `<strong>চুক্তিপত্র প্রিভিউ (${fileName}):</strong><iframe src="${dataUrl}"></iframe>`;
+  } else {
+    box.innerHTML = `<strong>চুক্তিপত্র প্রিভিউ (${fileName}):</strong><img src="${dataUrl}" alt="${fileName}">`;
+  }
+}
+
+function getAgreements(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.agreements) || "[]"); }
+  catch(e){ return []; }
+}
+
+function saveAgreementRecord(){
+  if(currentUserRole !== "admin") return;
+  const title = (document.getElementById("agreementTitle").value || "").trim();
+  if(!title && !uploadedAgreementDataUrl){
+    alert("চুক্তিপত্রের শিরোনাম লিখুন অথবা ফাইল নির্বাচন করুন।");
+    return;
+  }
+  const list = getAgreements();
+  const now = new Date();
+  const savedDate = `${String(now.getDate()).padStart(2,"0")}-${String(now.getMonth()+1).padStart(2,"0")}-${now.getFullYear()}`;
+  list.unshift({
+    title: title || "ভাড়াটিয়া চুক্তিপত্র",
+    fileName: uploadedAgreementFileName || "৮০০ টাকার স্ট্যাম্প খসড়া (Legal)",
+    dataUrl: uploadedAgreementDataUrl || "",
+    savedAt: savedDate
+  });
+  try {
+    localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(list));
+  } catch(e){
+    alert("ফাইলটি বড় হওয়ায় ব্রাউজার স্টোরেজে সংরক্ষণ করা যায়নি; তবে প্রিভিউ ও প্রিন্ট করতে পারবেন।");
+  }
+  document.getElementById("agreementTitle").value = "";
+  document.getElementById("agreementFileInput").value = "";
+  uploadedAgreementDataUrl = "";
+  uploadedAgreementFileName = "";
+  refreshEverywhere();
+}
+
+function viewSavedAgreement(idx){
+  const list = getAgreements();
+  const item = list[idx];
+  if(!item) return;
+  if(item.dataUrl){
+    renderAgreementPreview(item.dataUrl, item.fileName);
+    document.getElementById("agreementPreviewArea").scrollIntoView({ behavior: "smooth" });
+  } else {
+    document.getElementById("stampEightSheetContainer").style.display = "block";
+    document.getElementById("stampEightSheetContainer").scrollIntoView({ behavior: "smooth" });
+  }
+}
+
+function deleteSavedAgreement(idx){
+  if(currentUserRole !== "admin") return;
+  const list = getAgreements();
+  list.splice(idx, 1);
+  localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(list));
+  refreshEverywhere();
+}
+
+function renderAgreementTable(){
+  const tbody = document.getElementById("agreementTableBody");
+  const list = getAgreements();
+  if(!list.length){
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b">কোনো চুক্তিপত্র সংরক্ষিত নেই</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map((item, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td>${item.title}</td>
+      <td>${item.fileName}</td>
+      <td>${item.savedAt}</td>
+      <td>
+        <button type="button" class="green small-btn" onclick="viewSavedAgreement(${idx})">দেখুন</button>
+        <button type="button" class="danger small-btn admin-only" onclick="deleteSavedAgreement(${idx})">মুছুন</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function toggleStampEightSheet(){
+  const el = document.getElementById("stampEightSheetContainer");
+  const willShow = el.style.display !== "block";
+  el.style.display = willShow ? "block" : "none";
+  if(willShow) el.scrollIntoView({ behavior: "smooth" });
+}
+
+function printStampEightSheet(){
+  document.getElementById("stampEightSheetContainer").style.display = "block";
+  triggerCleanPrint("printing-stamp-eight");
+}
+
+function getExtraTerms(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.extraTerms) || "[]"); }
+  catch(e){ return []; }
+}
+
+function saveAgreementTerm(){
+  if(currentUserRole !== "admin") return;
+  const txt = (document.getElementById("newTermInput").value || "").trim();
+  if(!txt){ alert("শর্তের বিবরণ লিখুন।"); return; }
+  const extra = getExtraTerms();
+  if(editTermIndex >= 0 && extra[editTermIndex] !== undefined){
+    extra[editTermIndex] = txt;
+  } else {
+    extra.push(txt);
+  }
+  localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(extra));
+  cancelEditTerm();
+  refreshEverywhere();
+}
+
+function startEditTerm(extraIdx){
+  if(currentUserRole !== "admin") return;
+  const extra = getExtraTerms();
+  if(extra[extraIdx] === undefined) return;
+  editTermIndex = extraIdx;
+  document.getElementById("newTermInput").value = extra[extraIdx];
+  document.getElementById("saveTermBtn").textContent = "✓ শর্ত আপডেট করুন";
+  document.getElementById("cancelTermEditBtn").style.display = "inline-block";
+}
+
+function cancelEditTerm(){
+  editTermIndex = -1;
+  document.getElementById("newTermInput").value = "";
+  document.getElementById("saveTermBtn").textContent = "+ অতিরিক্ত শর্ত সংরক্ষণ করুন";
+  document.getElementById("cancelTermEditBtn").style.display = "none";
+}
+
+function deleteExtraTerm(extraIdx){
+  if(currentUserRole !== "admin") return;
+  const extra = getExtraTerms();
+  extra.splice(extraIdx, 1);
+  localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(extra));
+  refreshEverywhere();
+}
+
+function renderTermsList(){
+  const container = document.getElementById("termsListContainer");
+  const fixedHtml = FIXED_AGREEMENT_TERMS.map(term => `
+    <div class="term-card fixed-term">
+      <div class="term-card-text">${term}</div>
+      <div class="term-card-actions"><span class="fixed-badge">স্থায়ী ফিক্সড</span></div>
+    </div>
+  `).join("");
+
+  const extra = getExtraTerms();
+  const extraHtml = extra.map((term, idx) => {
+    const num = String(FIXED_AGREEMENT_TERMS.length + idx + 1).padStart(2, "0");
+    return `
+      <div class="term-card">
+        <div class="term-card-text">${num}. ${term}</div>
+        <div class="term-card-actions admin-only">
+          <button type="button" class="small-btn" onclick="startEditTerm(${idx})">এডিট</button>
+          <button type="button" class="danger small-btn" onclick="deleteExtraTerm(${idx})">মুছুন</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  container.innerHTML = fixedHtml + extraHtml;
+}
+
+function printAgreementTerms(){
+  const termsTabBtn = Array.from(document.querySelectorAll(".app-menu button"))
+    .find(b => b.getAttribute("onclick") && b.getAttribute("onclick").includes("termsTab"));
+  switchTab("termsTab", termsTabBtn || null);
+  triggerCleanPrint("printing-terms");
+}
+
+function printReport(areaId, titleText){
+  const targetEl = document.getElementById(areaId);
+  if(!targetEl) return;
+  const content = targetEl.innerHTML;
+  const now = new Date();
+  const reportDateStamp = `${String(now.getDate()).padStart(2,"0")}-${String(now.getMonth()+1).padStart(2,"0")}-${now.getFullYear()} ${now.toLocaleTimeString("bn-BD")}`;
+  const win = window.open("", "_blank");
+  if(!win){
+    alert("পপ-আপ ব্লক করা আছে। অনুগ্রহ করে ব্রাউজারের পপ-আপ অনুমতি দিন।");
+    return;
+  }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>${titleText}</title>
+    <style>
+      @page{size:A4 portrait;margin:0.2in;}
+      body{font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif;font-size:13px;color:#111827;margin:0;padding:8px 12px;}
+      .report-top-brand{position:relative;text-align:center;margin-bottom:10px;min-height:46px;}
+      .report-mini-logo{position:absolute;left:0;top:2px;width:54px;height:40px;}
+      h2{text-align:center;color:#174a78;margin:0 0 2px;font-size:22px;font-weight:800;}
+      .report-addr{text-align:center;font-weight:600;color:#475569;font-size:13px;}
+      .meta{text-align:center;font-size:12px;color:#475569;margin:4px 0 14px;}
+      h3{color:#174a78;margin-bottom:8px;font-size:15px;}
+      table{width:100%;border-collapse:collapse;}
+      th,td{border:1px solid #94a3b8;padding:7px 10px;text-align:left;font-size:13px;}
+      th{background:#eef5fb;color:#174a78;}
+      .admin-only{display:none !important;}
+      .report-signature-wrap{display:flex;justify-content:flex-end;margin-top:42px;margin-bottom:14px;}
+      .report-signature-box{border-top:1.2px solid #334155;width:44%;text-align:center;padding-top:5px;font-weight:700;color:#1e293b;font-size:13px;}
+      .report-terms-note{text-align:center;font-size:11.5px;color:#475569;font-weight:600;padding-top:6px;border-top:1px dashed #cbd5e1;}
+    </style></head>
+    <body>
+      <div class="report-top-brand">
+        ${getLogoSVG("report-mini-logo")}
+        <h2>মীর মার্কেট এবং ল্যান্ড — ${titleText}</h2>
+        <div class="report-addr">পাসপোর্ট অফিস সংলগ্ন, ঢাকা-রায়পুর রোড</div>
+      </div>
+      <div class="meta">রিপোর্ট তৈরির তারিখ ও সময়: ${reportDateStamp}</div>
+      ${content}
+      <div class="report-signature-wrap">
+        <div class="report-signature-box">হিসাব প্রস্তুতকারীর স্বাক্ষর</div>
+      </div>
+      <div class="report-terms-note">সম্পূর্ণ ডিজিটাল হিসাব ব্যবস্থাপনা ও রসিদ সিস্টেম থেকে তৈরি, যাহার সকল শর্ত মীর মার্কেট এবং ল্যান্ড মালিক।</div>
+    </body></html>
+  `);
+  win.document.close();
+  win.focus();
+  setTimeout(() => { win.print(); }, 200);
+}
+
+function updateGlobalLiveStrip(){
+  const totalInc = (typeof getIncomeList === "function")
+    ? getIncomeList().reduce((s, r) => s + (Number(r.amount) || 0), 0) : 0;
+  const totalExp = (typeof getExpenseList === "function")
+    ? getExpenseList().reduce((s, r) => s + (Number(r.amount) || 0), 0) : 0;
+  const netBal = totalInc - totalExp;
+  const landCount = (typeof getLandRecords === "function") ? getLandRecords().length : 0;
+  const archiveCount = (typeof getArchive === "function") ? getArchive().length : 0;
+  const agreementCount = (typeof getAgreements === "function") ? getAgreements().length : 0;
+
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if(el) el.textContent = val;
+  };
+
+  setText("liveGlobalIncome", formatBDT(totalInc));
+  setText("liveGlobalExpense", formatBDT(totalExp));
+  setText("liveGlobalNet", formatBDT(netBal));
+  setText("liveGlobalCounts", `জমি/দলিল: ${landCount} | রসিদ: ${archiveCount} | চুক্তি: ${agreementCount}`);
+}
+
+function refreshEverywhere(){
+  if(typeof updateAll === "function") updateAll(false);
+  renderLandTable();
+  renderIncomeTable();
+  renderExpenseTable();
+  refreshSummaryNumbers();
+  renderMonthlySummaryTable();
+  renderArchiveTable();
+  renderAgreementTable();
+  renderTermsList();
+  updateGlobalLiveStrip();
+}
+
+function renderAllTables(){
+  refreshEverywhere();
+}
+
+window.addEventListener("storage", function(e){
+  if(!e.key) return;
+  if(Object.values(STORAGE_KEYS).includes(e.key)){
+    const savedTenantIdx = localStorage.getItem(STORAGE_KEYS.selectedTenant) || "";
+    if(typeof populateTenantSelect === "function") populateTenantSelect(savedTenantIdx);
+    refreshEverywhere();
+  }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  setLiveDateAndCopyright();
+  const todayStr = getTodayDateString();
+  document.getElementById("rentmonth").value = getCurrentMonthLabel();
+  document.getElementById("summaryMonthInput").value = getCurrentMonthLabel();
+  document.getElementById("incDate").value = todayStr;
+  document.getElementById("expDate").value = todayStr;
+  document.getElementById("expFilterDate").value = todayStr;
+
+  const savedTenantIdx = localStorage.getItem(STORAGE_KEYS.selectedTenant) || "";
+  populateTenantSelect(savedTenantIdx);
+  updateAll(false);
+
+  const sessionUser = sessionStorage.getItem(STORAGE_KEYS.session);
+  if(sessionUser){
+    enterApp(sessionUser);
+  }
+});
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, doc, setDoc, getDoc, onSnapshot, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// আপনার Firebase প্রজেক্টের কনফিগ এখানে বসান (যেমন: mir-market-land)
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "mir-market-land",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+
+const CLOUD_DOC_PATH = ["mirMarketState", "mainData"];
+let db = null;
+let cloudDocRef = null;
+let isApplyingRemoteSnapshot = false;
+let syncDebounceTimer = null;
+
+function isFirebaseReady(){
+  return Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.appId);
+}
+
+function setCloudBadge(text, stateClass){
+  const el = document.getElementById("cloudSyncStatus");
+  if(!el) return;
+  el.textContent = text;
+  el.className = "cloud-status-pill " + (stateClass || "offline");
+}
+
+function collectLocalState(){
+  const safeParse = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+    catch(e){ return fallback; }
+  };
+  return {
+    tenants: safeParse(STORAGE_KEYS.tenants, []),
+    selectedTenant: localStorage.getItem(STORAGE_KEYS.selectedTenant) || "",
+    allLand: safeParse(STORAGE_KEYS.allLand, []),
+    income: safeParse(STORAGE_KEYS.income, []),
+    expense: safeParse(STORAGE_KEYS.expense, []),
+    monthlySummary: safeParse(STORAGE_KEYS.monthlySummary, []),
+    archive: safeParse(STORAGE_KEYS.archive, []),
+    agreements: safeParse(STORAGE_KEYS.agreements, []),
+    extraTerms: safeParse(STORAGE_KEYS.extraTerms, []),
+    updatedAt: new Date().toISOString()
+  };
+}
+
+function applyCloudStateToLocal(data){
+  if(!data || typeof data !== "object") return;
+  isApplyingRemoteSnapshot = true;
+  try {
+    if(Array.isArray(data.tenants)) localStorage.setItem(STORAGE_KEYS.tenants, JSON.stringify(data.tenants));
+    if(typeof data.selectedTenant === "string") localStorage.setItem(STORAGE_KEYS.selectedTenant, data.selectedTenant);
+    if(Array.isArray(data.allLand)) localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(data.allLand));
+    if(Array.isArray(data.income)) localStorage.setItem(STORAGE_KEYS.income, JSON.stringify(data.income));
+    if(Array.isArray(data.expense)) localStorage.setItem(STORAGE_KEYS.expense, JSON.stringify(data.expense));
+    if(Array.isArray(data.monthlySummary)) localStorage.setItem(STORAGE_KEYS.monthlySummary, JSON.stringify(data.monthlySummary));
+    if(Array.isArray(data.archive)) localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(data.archive));
+    if(Array.isArray(data.agreements)) localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(data.agreements));
+    if(Array.isArray(data.extraTerms)) localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(data.extraTerms));
+
+    if(typeof populateTenantSelect === "function"){
+      populateTenantSelect(localStorage.getItem(STORAGE_KEYS.selectedTenant) || "");
+    }
+    if(typeof renderAllTables === "function"){
+      renderAllTables();
+    }
+  } finally {
+    setTimeout(() => { isApplyingRemoteSnapshot = false; }, 150);
+  }
+}
+
+async function pushStateToCloud(showAlert = false){
+  if(!isFirebaseReady() || !cloudDocRef) {
+    if(showAlert){
+      alert("Firebase Config (apiKey, appId ইত্যাদি) এখনো খালি আছে। কোডের FIREBASE_CONFIG-এ আপনার Firebase তথ্য বসালে ক্লাউড সিঙ্ক চালু হবে।");
+    }
+    return;
+  }
+  if(typeof currentUserRole !== "undefined" && currentUserRole !== "admin"){
+    if(showAlert) alert("শুধুমাত্র অ্যাডমিন ক্লাউডে ডেটা সিঙ্ক করতে পারবেন।");
+    return;
+  }
+  try {
+    setCloudBadge("☁️ সিঙ্ক হচ্ছে...", "offline");
+    const payload = collectLocalState();
+    await setDoc(cloudDocRef, {
+      ...payload,
+      serverUpdatedAt: serverTimestamp()
+    }, { merge: true });
+    setCloudBadge("☁️ রিয়েল-টাইম সিঙ্ক সক্রিয়", "synced");
+    if(showAlert) alert("সব ডেটা সফলভাবে Firestore ক্লাউডে সিঙ্ক হয়েছে!");
+  } catch(err){
+    console.error("Cloud push error:", err);
+    setCloudBadge("⚠️ ক্লাউড সিঙ্ক ত্রুটি", "offline");
+    if(showAlert) alert("ক্লাউডে সিঙ্ক করতে সমস্যা হয়েছে: " + (err.message || err));
+  }
+}
+
+async function pullStateFromCloud(showAlert = false){
+  if(!isFirebaseReady() || !cloudDocRef){
+    if(showAlert){
+      alert("Firebase Config এখনো যুক্ত করা হয়নি। বর্তমানে লোকাল স্টোরেজ ও JSON ব্যাকআপ/রিস্টোর সক্রিয় আছে।");
+    }
+    return;
+  }
+  try {
+    setCloudBadge("🔄 রিস্টোর হচ্ছে...", "offline");
+    const snap = await getDoc(cloudDocRef);
+    if(snap.exists()){
+      applyCloudStateToLocal(snap.data());
+      setCloudBadge("☁️ রিয়েল-টাইম সিঙ্ক সক্রিয়", "synced");
+      if(showAlert) alert("ক্লাউড থেকে সর্বশেষ ডেটা সফলভাবে রিস্টোর হয়েছে!");
+    } else {
+      setCloudBadge("☁️ ক্লাউড খালি (সিঙ্ক প্রস্তুত)", "synced");
+      if(showAlert) alert("ক্লাউডে এখনো কোনো সংরক্ষিত ডকুমেন্ট পাওয়া যায়নি।");
+    }
+  } catch(err){
+    console.error("Cloud pull error:", err);
+    setCloudBadge("⚠️ রিস্টোর ত্রুটি", "offline");
+    if(showAlert) alert("ক্লাউড থেকে রিস্টোর করতে সমস্যা হয়েছে: " + (err.message || err));
+  }
+}
+
+const originalSetItem = localStorage.setItem.bind(localStorage);
+localStorage.setItem = function(key, value){
+  originalSetItem(key, value);
+  if(isApplyingRemoteSnapshot) return;
+  if(Object.values(STORAGE_KEYS).includes(key) && isFirebaseReady() && cloudDocRef){
+    clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = setTimeout(() => {
+      pushStateToCloud(false);
+    }, 600);
+  }
+};
+
+window.syncAllToCloudNow = () => pushStateToCloud(true);
+window.restoreAllFromCloudNow = () => pullStateFromCloud(true);
+
+if(isFirebaseReady()){
+  try {
+    const app = initializeApp(FIREBASE_CONFIG);
+    db = getFirestore(app);
+    cloudDocRef = doc(db, CLOUD_DOC_PATH[0], CLOUD_DOC_PATH[1]);
+    setCloudBadge("☁️ কানেক্ট হচ্ছে...", "offline");
+
+    onSnapshot(cloudDocRef, (snap) => {
+      if(snap.exists()){
+        applyCloudStateToLocal(snap.data());
+        setCloudBadge("☁️ রিয়েল-টাইম সিঙ্ক সক্রিয়", "synced");
+      } else {
+        setCloudBadge("☁️ রিয়েল-টাইম সিঙ্ক প্রস্তুত", "synced");
+      }
+    }, (err) => {
+      console.error("Snapshot listener error:", err);
+      setCloudBadge("⚠️ অফলাইন / অনুমতি ত্রুটি", "offline");
+    });
+  } catch(err){
+    console.error("Firebase init error:", err);
+    setCloudBadge("⚠️ Firebase Init ত্রুটি", "offline");
+  }
+} else {
+  setCloudBadge("💾 লোকাল ও JSON মোড", "offline");
+}
+</script>
+</body>
+</html>
