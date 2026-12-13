@@ -45,7 +45,27 @@ button{border:0;border-radius:8px;padding:10px 15px;background:var(--blue);color
 button.secondary{background:#475569}
 button.green{background:#18734b}
 button.danger{background:#b42318}
+button.amber{background:#b45309}
 button.small-btn{padding:6px 10px;font-size:12.5px}
+
+.backup-box{
+  background:#f8fafc;
+  border:1.5px solid #94a3b8;
+  border-radius:10px;
+  padding:14px;
+  margin-top:16px;
+}
+.backup-box h4{
+  margin:0 0 8px;
+  color:#0f375c;
+  font-size:15px;
+}
+.backup-controls{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
 
 .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .metric{background:#eef5fb;border-radius:8px;padding:12px}
@@ -358,7 +378,8 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   .actions,
   .admin-only,
   .fixed-badge,
-  .note {
+  .note,
+  .backup-box {
     display: none !important;
   }
 
@@ -379,7 +400,6 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
     background: #ffffff !important;
   }
 
-  /* রসিদ প্রিন্ট মোড */
   body.printing-receipt .tab-content:not(#rentTab) {
     display: none !important;
   }
@@ -398,7 +418,6 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
     break-before: page;
   }
 
-  /* চুক্তির শর্তসমূহ ১ পৃষ্ঠায় প্রিন্ট মোড */
   body.printing-terms .tab-content:not(#termsTab) {
     display: none !important;
   }
@@ -452,7 +471,6 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
     padding: 2px 5px !important;
   }
 
-  /* ৮টি ১০০ টাকার স্ট্যাম্প পেপার (Legal Size) প্রিন্ট মোড */
   body.printing-stamp-eight .wrap > :not(#agreementTab){
     display:none !important;
   }
@@ -538,15 +556,15 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
 
       <div id="setupFields" style="display:none">
         <label>ইউজারনেম (User ID)</label><input id="authUser" placeholder="নিজস্ব ইউজার আইডি লিখুন">
-        <label>পাসওয়ার্ড</label><input id="authPass" type="password" placeholder="কমপক্ষে ৬ অক্ষর">
+        <label>পাসওয়ার্ড</label><input id="authPass" type="password" placeholder="কমপক্ষে ৪ অক্ষর">
         <label>পাসওয়ার্ড নিশ্চিত করুন</label><input id="authPass2" type="password" placeholder="আবার পাসওয়ার্ড দিন">
         <button type="button" onclick="createOfflineAccount()">অ্যাকাউন্ট তৈরি করুন</button>
         <button type="button" class="secondary" onclick="cancelSignup()">লগইনে ফিরে যান</button>
       </div>
 
       <div id="loginFields">
-        <label>User ID / Username</label><input id="loginUser" placeholder="নিজস্ব ইউজার আইডি লিখুন">
-        <label>Password</label><input id="loginPass" type="password" placeholder="নিজস্ব পাসওয়ার্ড লিখুন" onkeydown="if(event.key==='Enter')loginOffline()">
+        <label>User ID / Username</label><input id="loginUser" placeholder="যেমন: Fahim">
+        <label>Password</label><input id="loginPass" type="password" placeholder="পাসওয়ার্ড লিখুন (কমপক্ষে ৪ অক্ষর)" onkeydown="if(event.key==='Enter')loginOffline()">
         <button type="button" onclick="loginOffline()">Sign in</button>
         <button type="button" class="secondary" onclick="showSignup()">নতুন সাইন আপ (Register)</button>
         <button type="button" class="secondary" onclick="forgotOfflinePassword()">পাসওয়ার্ড ভুলে গেছেন? (Forgot password?)</button>
@@ -724,6 +742,18 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
       <button class="green admin-only" onclick="archiveCurrentMonth()" style="background:#047857">📁 বর্তমান মাসের রসিদ আর্কাইভ ও সংরক্ষণ করুন</button>
     </div>
 
+    <div class="backup-box">
+      <h4>💾 JSON ফাইল ব্যাকআপ ও রিস্টোর (মাসিক ভাড়া রসিদ ও ভাড়াটিয়া তথ্য)</h4>
+      <div class="backup-controls">
+        <button type="button" class="amber small-btn" onclick="exportSectionJson('rent_receipt', 'মাসিক_ভাড়া_রসিদ_ব্যাকআপ')">⬇️ মাসিক ভাড়া রসিদ JSON ডাউনলোড</button>
+        <button type="button" class="secondary small-btn" onclick="exportAllFiveJson()">⬇️ ৫টি হিসাবের পূর্ণ JSON ব্যাকআপ</button>
+        <label class="small-btn admin-only" style="background:#174a78;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;margin:0;">
+          ⬆️ JSON ব্যাকআপ ফাইল রিস্টোর করুন
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJsonBackup(this)">
+        </label>
+      </div>
+    </div>
+
     <div id="receipt" class="receipt"></div>
   </div>
 
@@ -787,6 +817,17 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
       <div style="margin-top:15px;">
         <button type="button" class="green" onclick="printAllLandLandscape()">🖨️ মীর সকল ল্যান্ড প্রিন্ট / PDF (A4 Landscape)</button>
       </div>
+
+      <div class="backup-box">
+        <h4>💾 JSON ফাইল ব্যাকআপ ও রিস্টোর (মীর সকল ল্যান্ড)</h4>
+        <div class="backup-controls">
+          <button type="button" class="amber small-btn" onclick="exportSectionJson('mir_sokol_land', 'মীর_সকল_ল্যান্ড_ব্যাকআপ')">⬇️ মীর সকল ল্যান্ড JSON ডাউনলোড</button>
+          <label class="small-btn admin-only" style="background:#174a78;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;margin:0;">
+            ⬆️ JSON ব্যাকআপ ফাইল রিস্টোর করুন
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importJsonBackup(this)">
+          </label>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -824,6 +865,17 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
       <div style="margin-top:15px;">
         <button class="green" onclick="printReport('incomePrintArea', 'আয় হিসাব রিপোর্ট')">🖨️ আয় হিসাব রিপোর্ট প্রিন্ট / PDF (Auto Date)</button>
       </div>
+
+      <div class="backup-box">
+        <h4>💾 JSON ফাইল ব্যাকআপ ও রিস্টোর (১. আয় হিসাব)</h4>
+        <div class="backup-controls">
+          <button type="button" class="amber small-btn" onclick="exportSectionJson('ay_hisab', 'আয়_হিসাব_ব্যাকআপ')">⬇️ আয় হিসাব JSON ডাউনলোড</button>
+          <label class="small-btn admin-only" style="background:#174a78;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;margin:0;">
+            ⬆️ JSON ব্যাকআপ ফাইল রিস্টোর করুন
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importJsonBackup(this)">
+          </label>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -851,7 +903,6 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
         </div>
       </div>
 
-      <!-- প্রতিদিনের খরচ রিপোর্ট ফিল্টার ও প্রিন্ট -->
       <div style="margin-top:20px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:14px;">
         <div class="grid" style="align-items:end;">
           <div>
@@ -875,6 +926,17 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
       </div>
       <div style="margin-top:15px;">
         <button class="green" onclick="printDailyExpenseReport()">🖨️ খরচ হিসাব রিপোর্ট প্রিন্ট / PDF (Date-Month-Year)</button>
+      </div>
+
+      <div class="backup-box">
+        <h4>💾 JSON ফাইল ব্যাকআপ ও রিস্টোর (২. কোন খাতে খরচ)</h4>
+        <div class="backup-controls">
+          <button type="button" class="amber small-btn" onclick="exportSectionJson('kon_khate_khoros', 'কোন_খাতে_খরচ_ব্যাকআপ')">⬇️ খরচ হিসাব JSON ডাউনলোড</button>
+          <label class="small-btn admin-only" style="background:#174a78;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;margin:0;">
+            ⬆️ JSON ব্যাকআপ ফাইল রিস্টোর করুন
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importJsonBackup(this)">
+          </label>
+        </div>
       </div>
     </div>
   </div>
@@ -908,6 +970,17 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
           </table>
         </div>
       </div>
+
+      <div class="backup-box">
+        <h4>💾 JSON ফাইল ব্যাকআপ ও রিস্টোর (৩. মাসিক আয়-ব্যয় সংরক্ষণ)</h4>
+        <div class="backup-controls">
+          <button type="button" class="amber small-btn" onclick="exportSectionJson('masik_ay_bay', 'মাসিক_আয়_ব্যয়_ব্যাকআপ')">⬇️ মাসিক আয়-ব্যয় JSON ডাউনলোড</button>
+          <label class="small-btn admin-only" style="background:#174a78;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;margin:0;">
+            ⬆️ JSON ব্যাকআপ ফাইল রিস্টোর করুন
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importJsonBackup(this)">
+          </label>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -925,6 +998,17 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
             <tr><td colspan="7" style="text-align:center;color:#64748b">কোনো আর্কাইভ রসিদ নেই</td></tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="backup-box">
+        <h4>💾 JSON ফাইল ব্যাকআপ ও রিস্টোর (আর্কাইভ রসিদ)</h4>
+        <div class="backup-controls">
+          <button type="button" class="amber small-btn" onclick="exportSectionJson('rent_receipt', 'আর্কাইভ_রসিদ_ব্যাকআপ')">⬇️ রসিদ আর্কাইভ JSON ডাউনলোড</button>
+          <label class="small-btn admin-only" style="background:#174a78;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;margin:0;">
+            ⬆️ JSON ব্যাকআপ ফাইল রিস্টোর করুন
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importJsonBackup(this)">
+          </label>
+        </div>
       </div>
     </div>
   </div>
@@ -965,7 +1049,6 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
 
       <!-- ৮টি ১০০ টাকার স্ট্যাম্প পেপার (মোট ৮০০ টাকা সমমূল্য, Legal Size: 8.5in x 14in) -->
       <div id="stampEightSheetContainer">
-        <!-- ১ম স্ট্যাম্প পেপার (১০০ টাকা) -->
         <section class="stamp-page">
           <div>
             <div class="stamp-header">
@@ -973,27 +1056,15 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
               <span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span>
               <span>পৃষ্ঠা: ০১ / ০৮</span>
             </div>
-
             <div class="stamp-bismillah">বিসমিল্লাহির রাহমানির রহিম</div>
-
-            <div class="stamp-title-wrap">
-              <div class="stamp-doc-title">ভূমি/জমি ভাড়ার চুক্তিপত্র</div>
-            </div>
-
+            <div class="stamp-title-wrap"><div class="stamp-doc-title">ভূমি/জমি ভাড়ার চুক্তিপত্র</div></div>
             <div class="stamp-party-box">
               <div class="stamp-party-heading">১মপক্ষ (ভূমির মালিক)</div>
               <ul class="stamp-sub-list">
-                <li>
-                  (ক) নামঃ মীর সহিদ উদ্দিন, পিতা/স্বামীর নামঃ মীর মোজাফফর আহম্মদ, মাতাঃ ছায়েদা খাতুন<br>
-                  স্থায়ী ঠিকানাঃ গ্রাম/মহল্লাঃ বাঞ্ছানগর, ডাকঘরঃ লক্ষ্মীপুর সদর, থানা/উপজেলাঃ লক্ষ্মীপুর সদর, জেলাঃ লক্ষ্মীপুর। বর্তমান ঠিকানাঃ ঐ । জাতীয় পরিচয় পত্র (NID) নং- ৭৭৬১০৩২৭৮৩, মোবাইল নং-০১৭৯১৪২০১০৫
-                </li>
-                <li>
-                  (খ) নামঃ মীর মনির উদ্দিন, পিতা/স্বামীর নামঃ মীর ফিরোজ উদ্দিন, মাতাঃ হাসিনা বেগম<br>
-                  স্থায়ী ঠিকানাঃ গ্রাম/মহল্লাঃ বাঞ্ছানগর, ডাকঘরঃ লক্ষ্মীপুর সদর, থানা/উপজেলাঃ লক্ষ্মীপুর সদর, জেলাঃ লক্ষ্মীপুর। বর্তমান ঠিকানাঃ ঐ। জাতীয় পরিচয় পত্র (NID) নং- ৩২৯৬৬০১০২৮, মোবাইল নং- ০১৭১৭৫২০৮৮২
-                </li>
+                <li>(ক) নামঃ মীর সহিদ উদ্দিন, পিতা/স্বামীর নামঃ মীর মোজাফফর আহম্মদ, মাতাঃ ছায়েদা খাতুন<br>স্থায়ী ঠিকানাঃ গ্রাম/মহল্লাঃ বাঞ্ছানগর, ডাকঘরঃ লক্ষ্মীপুর সদর, থানা/উপজেলাঃ লক্ষ্মীপুর সদর, জেলাঃ লক্ষ্মীপুর। বর্তমান ঠিকানাঃ ঐ । জাতীয় পরিচয় পত্র (NID) নং- ৭৭৬১০৩২৭৮৩, মোবাইল নং-০১৭৯১৪২০১০৫</li>
+                <li>(খ) নামঃ মীর মনির উদ্দিন, পিতা/স্বামীর নামঃ মীর ফিরোজ উদ্দিন, মাতাঃ হাসিনা বেগম<br>স্থায়ী ঠিকানাঃ গ্রাম/মহল্লাঃ বাঞ্ছানগর, ডাকঘরঃ লক্ষ্মীপুর সদর, থানা/উপজেলাঃ লক্ষ্মীপুর সদর, জেলাঃ লক্ষ্মীপুর। বর্তমান ঠিকানাঃ ঐ। জাতীয় পরিচয় পত্র (NID) নং- ৩২৯৬৬০১০২৮, মোবাইল নং- ০১৭১৭৫২০৮৮২</li>
               </ul>
             </div>
-
             <div class="stamp-party-box">
               <div class="stamp-party-heading">২য়পক্ষ (ভাড়াটিয়া)</div>
               <div>নামঃ ..................................................................... পিতা/স্বামীর নামঃ .....................................................</div>
@@ -1001,57 +1072,26 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
               <div>বর্তমান ঠিকানাঃ .............................................................................................................................</div>
               <div>জাতীয় পরিচয় পত্র (NID) নং- ........................................ মোবাইল নং- ..............................................</div>
             </div>
-
-            <div class="stamp-clause">
-              পরম করুণাময় মহান আল্লাহর নামে আরম্ভ করিতেছি যে, আমরা ১মপক্ষ গণ তফসিল বর্ণিত ভূমি/জমির বৈধ মালিক ও দখলকার। আমরা ১ম পক্ষগণ উক্ত ভূমি/জমি ভাড়া দিতে ইচ্ছুক হইলে আপনি ২য় পক্ষ উক্ত ভূমি/জমি ভাড়া নিতে অঙ্গীকার করিয়াছেন। আমরা ১ম পক্ষগণ নিম্ন বর্ণিত শর্তাবলিতে ভাড়াপ্রদান করিতে সম্মত হওয়ায় আপনি ২য় পক্ষ অদ্য উপস্থিত হইয়া অত্র চুক্তিপত্র স্বাক্ষর করিলেন।
-            </div>
-
-            <div class="stamp-clause">
-              ১মপক্ষগণ নিজ মালিকানাধীন ও দখলীয় তফসিল বর্ণিত ৩৬,০০০ স্কয়ার ফিট ভূমি/জমি ২য় পক্ষকে ভাড়া প্রদান করিতে সম্মত হইলেন এবং ২য় পক্ষ উক্ত জমি ভাড়া গ্রহণ করিলেন।
-            </div>
+            <div class="stamp-clause">পরম করুণাময় মহান আল্লাহর নামে আরম্ভ করিতেছি যে, আমরা ১মপক্ষ গণ তফসিল বর্ণিত ভূমি/জমির বৈধ মালিক ও দখলকার। আমরা ১ম পক্ষগণ উক্ত ভূমি/জমি ভাড়া দিতে ইচ্ছুক হইলে আপনি ২য় পক্ষ উক্ত ভূমি/জমি ভাড়া নিতে অঙ্গীকার করিয়াছেন। আমরা ১ম পক্ষগণ নিম্ন বর্ণিত শর্তাবলিতে ভাড়াপ্রদান করিতে সম্মত হওয়ায় আপনি ২য় পক্ষ অদ্য উপস্থিত হইয়া অত্র চুক্তিপত্র স্বাক্ষর করিলেন।</div>
+            <div class="stamp-clause">১মপক্ষগণ নিজ মালিকানাধীন ও দখলীয় তফসিল বর্ণিত ৩৬,০০০ স্কয়ার ফিট ভূমি/জমি ২য় পক্ষকে ভাড়া প্রদান করিতে সম্মত হইলেন এবং ২য় পক্ষ উক্ত জমি ভাড়া গ্রহণ করিলেন।</div>
           </div>
-
-          <div class="stamp-footer">
-            <span>স্ট্যাম্প নং-০১ (মূল্য: ১০০ টাকা) • Legal Size</span>
-            <span>ভূমি/জমি ভাড়ার চুক্তিপত্র</span>
-          </div>
+          <div class="stamp-footer"><span>স্ট্যাম্প নং-০১ (মূল্য: ১০০ টাকা) • Legal Size</span><span>ভূমি/জমি ভাড়ার চুক্তিপত্র</span></div>
         </section>
 
-        <!-- ২য় স্ট্যাম্প পেপার (১০০ টাকা) -->
         <section class="stamp-page">
           <div>
-            <div class="stamp-header">
-              <span class="stamp-badge">স্ট্যাম্পঃ ১০০ টাকা</span>
-              <span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span>
-              <span>পৃষ্ঠা: ০২ / ০৮</span>
-            </div>
-
+            <div class="stamp-header"><span class="stamp-badge">স্ট্যাম্পঃ ১০০ টাকা</span><span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span><span>পৃষ্ঠা: ০২ / ০৮</span></div>
             <div class="stamp-subhead">ভাড়াকৃত ভূমি/জমির চুক্তির শর্তাবলি (০১–০৩)</div>
-
-            <div class="stamp-clause">
-              ০১. ব্যবহারের উদ্দেশ্যঃ ২য়পক্ষ ভাড়াকৃত জমিটি শুধু মাত্র ইনডোর মাঠ, কনবেনসন হল, চাইনীজ, ওয়াকওঃয় কাজে ব্যবহার করিবেন। ১মপক্ষের লিখিত অনুমতি ব্যতীত অন্য কোনো কাজে অথবা কোনো বেআইনি বা অসামাজিক কার্যকলাপে জমিটি ব্যবহার করিতে পারিবেন না।
-            </div>
-
-            <div class="stamp-clause">
-              ০২. চুক্তির মেয়াদঃ অত্র চুক্তি পত্রের মেয়াদ ০১/০১/২০২৭ইং তারিখ হইতে শুরু হইয়া ০১/০১/২০৩৭ ইং তারিখ পর্যন্ত মোট ১০ (দশ) বৎসর বলবৎ থাকিবে। মেয়াদ শেষে উভয় পক্ষের পারস্পরিক সম্মতিক্রমে নতুন শর্তে চুক্তি নবায়ন করা যাইবে।
-            </div>
-
-            <div class="stamp-clause">
-              ০৩. ভাড়ার পরিমাণ, পরিশোধ ও বৃদ্ধি পদ্ধতিঃ জমির প্রাথমিক মাসিক ভাড়া সর্বমোট = ২,২০,০০০/- টাকা (কথায়: দুই লক্ষ বিশ হাজার টাকা মাত্র) ধার্য করা হইল। ধারা ০৪ অনুযায়ী অগ্রিম জামানত সমন্বয় সাপেক্ষে প্রতি মাসের ভাড়া পরবর্তী মাসের ০৫ (পাঁচ) তারিখের মধ্যে ১ম পক্ষকে নগদ অথবা ব্যাংক চেকের মাধ্যমে পরিশোধ করিয়া রশিদ গ্রহণ করিতে হইবে। ১০ (দশ) বৎসরের মেয়াদে ভাড়া বৃদ্ধির হার নিম্নরূপ নির্ধারিত হইল:
+            <div class="stamp-clause">০১. ব্যবহারের উদ্দেশ্যঃ ২য়পক্ষ ভাড়াকৃত জমিটি শুধু মাত্র ইনডোর মাঠ, কনবেনসন হল, চাইনীজ, ওয়াকওঃয় কাজে ব্যবহার করিবেন। ১মপক্ষের লিখিত অনুমতি ব্যতীত অন্য কোনো কাজে অথবা কোনো বেআইনি বা অসামাজিক কার্যকলাপে জমিটি ব্যবহার করিতে পারিবেন না।</div>
+            <div class="stamp-clause">০২. চুক্তির মেয়াদঃ অত্র চুক্তি পত্রের মেয়াদ ০১/০১/২০২৭ইং তারিখ হইতে শুরু হইয়া ০১/০১/২০৩৭ ইং তারিখ পর্যন্ত মোট ১০ (দশ) বৎসর বলবৎ থাকিবে। মেয়াদ শেষে উভয় পক্ষের পারস্পরিক সম্মতিক্রমে নতুন শর্তে চুক্তি নবায়ন করা যাইবে।</div>
+            <div class="stamp-clause">০৩. ভাড়ার পরিমাণ, পরিশোধ ও বৃদ্ধি পদ্ধতিঃ জমির প্রাথমিক মাসিক ভাড়া সর্বমোট = ২,২০,০০০/- টাকা (কথায়: দুই লক্ষ বিশ হাজার টাকা মাত্র) ধার্য করা হইল। ধারা ০৪ অনুযায়ী অগ্রিম জামানত সমন্বয় সাপেক্ষে প্রতি মাসের ভাড়া পরবর্তী মাসের ০৫ (পাঁচ) তারিখের মধ্যে ১ম পক্ষকে নগদ অথবা ব্যাংক চেকের মাধ্যমে পরিশোধ করিয়া রশিদ গ্রহণ করিতে হইবে। ১০ (দশ) বৎসরের মেয়াদে ভাড়া বৃদ্ধির হার নিম্নরূপ নির্ধারিত হইল:
               <ul class="stamp-alpha-list">
                 <li>(ক) ১ম হইতে ৪র্থ বৎসর পর্যন্তঃ চুক্তি শুরুর প্রথম ৪ (চার) বৎসর নির্ধারিত প্রাথমিক ভাড়া অপরিবর্তিত থাকিবে।</li>
                 <li>(খ) ৫ম হইতে ৭ম বৎসর পর্যন্তঃ প্রথম ৪ (চার) বৎসর পূর্ণ হওয়ার পর ৫ম বৎসর হইতে চলমান ভাড়ার উপর ১০% (শতকরা দশ ভাগ) হারে ভাড়া বৃদ্ধি পাইবে এবং তাহা পরবর্তী ৩ (তিন) বৎসর বলবৎ থাকিবে।</li>
                 <li>(গ) ৮ম হইতে ১০ম বৎসর পর্যন্তঃ ৭ম বৎসর পূর্ণ হওয়ার পর ৮ম বৎসর হইতে পূর্ববর্তী চলমান ভাড়ার উপর পুনরায় ১০% (শতকরা দশ ভাগ) হারে ভাড়া বৃদ্ধি পাইবে এবং তাহা চুক্তির অবশিষ্ট ৩ (তিন) বৎসর অর্থাৎ ১০ম বৎসর পর্যন্ত বলবৎ থাকিবে।</li>
               </ul>
               <table class="rent-schedule-table">
-                <thead>
-                  <tr>
-                    <th>চুক্তির সময়কাল</th>
-                    <th>মাসিক ভাড়া (টাকা)</th>
-                    <th>মাসিক ১০% কর্তন (টাকা)</th>
-                    <th>প্রদেয় ভাড়া (সমন্বয় চলাকালে)</th>
-                  </tr>
-                </thead>
+                <thead><tr><th>চুক্তির সময়কাল</th><th>মাসিক ভাড়া (টাকা)</th><th>মাসিক ১০% কর্তন (টাকা)</th><th>প্রদেয় ভাড়া (সমন্বয় চলাকালে)</th></tr></thead>
                 <tbody>
                   <tr><td>১ম – ৪র্থ বছর (প্রথম ৪৮ মাস)</td><td>২,২০,০০০/-</td><td>২২,০০০/-</td><td>১,৯৮,০০০/-</td></tr>
                   <tr><td>৫ম – ৭ম বছর (+১০% বৃদ্ধি) </td><td>২,৪২,০০০/-</td><td>২৪,২০০/-</td><td>২,১৭,৮০০/-</td></tr>
@@ -1060,24 +1100,13 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
               </table>
             </div>
           </div>
-
-          <div class="stamp-footer">
-            <span>স্ট্যাম্প নং-০২ (মূল্য: ১০০ টাকা) • Legal Size</span>
-            <span>ভূমি/জমি ভাড়ার চুক্তিপত্র</span>
-          </div>
+          <div class="stamp-footer"><span>স্ট্যাম্প নং-০২ (মূল্য: ১০০ টাকা) • Legal Size</span><span>ভূমি/জমি ভাড়ার চুক্তিপত্র</span></div>
         </section>
 
-        <!-- ৩য় স্ট্যাম্প পেপার (১০০ টাকা) -->
         <section class="stamp-page">
           <div>
-            <div class="stamp-header">
-              <span class="stamp-badge">স্ট্যাম্পঃ ১০০ টাকা</span>
-              <span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span>
-              <span>পৃষ্ঠা: ০৩ / ০৮</span>
-            </div>
-
+            <div class="stamp-header"><span class="stamp-badge">স্ট্যাম্পঃ ১০০ টাকা</span><span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span><span>পৃষ্ঠা: ০৩ / ০৮</span></div>
             <div class="stamp-subhead">ভাড়াকৃত ভূমি/জমির চুক্তির শর্তাবলি (০৪–০৬)</div>
-
             <div class="stamp-clause">০৪. জামানত (অগ্রিম) ও সমন্বয়ঃ ২য় পক্ষ অত্র চুক্তি স্বাক্ষরকালে জামানত (Security Deposit) বাবদ ১ম পক্ষকে ২৫,০০,০০০/= টাকা (কথায়: পঁচিশ লক্ষ টাকা মাত্র) প্রদান করিলেন।
               <ul class="stamp-alpha-list">
                 <li>(ক) অগ্রিম জামানতের টাকা সম্পূর্ণ সমন্বয় না হওয়া পর্যন্ত প্রতি মাসের নির্ধারিত ভাড়া হইতে ১০% (শতকরা দশ ভাগ) হারে কর্তন করিয়া অবশিষ্ট ৯০% (শতকরা নব্বই ভাগ) ভাড়া ধারা ০৩-এ বর্ণিত নিয়মে পরিশোধ করিতে হইবে।</li>
@@ -1085,34 +1114,21 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
                 <li>(গ) চুক্তির মেয়াদ শেষে উভয় পক্ষের সম্মতিক্রমে নতুন শর্তে চুক্তি নবায়ন করা হইলে এবং ১ম পক্ষগণ পুনরায় অগ্রিম জামানত গ্রহণ করিলে, উক্ত নতুন জামানতের টাকা সমন্বয় না হওয়া পর্যন্ত পরবর্তী মাস হইতে ১০% হারে কর্তন করিয়া ৯০% ভাড়া ২য় পক্ষ ১ম পক্ষগণকে পরিশোধ করিবেন।</li>
               </ul>
             </div>
-
             <div class="stamp-clause">০৫. মেয়াদকালীন পর্যালোচনা ও পুনর্মূল্যায়নঃ ১০ (দশ) বৎসরের মূল চুক্তির আওতায় প্রতি ৩ (তিন) বৎসর অন্তর ভাড়া ও শর্তাবলি বা যেকোন বিষয়ে পর্যালোচনা/পুনর্মূল্যায়ন করা যাইবে।
               <ul class="stamp-alpha-list">
                 <li>(ক) প্রতি ৩ (তিন) বৎসর পরপর পুনর্মূল্যায়ন/সমন্বয়ের বিষয়টি ৩০০ (তিনশত) টাকা সমমূল্যের স্ট্যাম্পে লিখিত আকারে উভয় পক্ষের সম্মতিসহ মূল চুক্তির সহিত সংযুক্ত করিয়া সমন্বয় করিতে হইবে।</li>
                 <li>(খ) উক্ত জমি ভাড়া চুক্তির মেয়াদ ১০ (দশ) বৎসর পূর্ণ হওয়ার অন্তত ০৬ (ছয়) মাস পূর্বে উভয় পক্ষের সম্মতিক্রমে পরবর্তী মেয়াদ, ভাড়ার হার, জামানত এবং অন্যান্য শর্তাবলি পুনর্মূল্যায়ন পূর্বক নতুন চুক্তির শর্ত ও তারিখ নির্ধারণ করিতে হইবে।</li>
               </ul>
             </div>
-
             <div class="stamp-clause">০৬. অবকাঠামো ও সংস্কারঃ ২য় পক্ষ ১ম পক্ষের লিখিত অনুমতি ব্যতীত উক্ত ভূমি/জমিতে কোনো স্থায়ী পাকা স্থাপনা নির্মাণ করিতে পারিবেন না। অস্থায়ী কোনো অবকাঠামো নির্মাণ করিলে চুক্তির মেয়াদ শেষে বা চুক্তি অবসানের সময় ২য় পক্ষ নিজ খরচে তাহা অপসারণ করিয়া ভূমি/জমি পূর্বের অবস্থায় ১ম পক্ষগণকে ফিরাইয়া দিবেন।</div>
           </div>
-
-          <div class="stamp-footer">
-            <span>স্ট্যাম্প নং-০৩ (মূল্য: ১০০ টাকা) • Legal Size</span>
-            <span>ভূমি/জমি ভাড়ার চুক্তিপত্র</span>
-          </div>
+          <div class="stamp-footer"><span>স্ট্যাম্প নং-০৩ (মূল্য: ১০০ টাকা) • Legal Size</span><span>ভূমি/জমি ভাড়ার চুক্তিপত্র</span></div>
         </section>
 
-        <!-- ৪র্থ স্ট্যাম্প পেপার (১০০ টাকা) -->
         <section class="stamp-page">
           <div>
-            <div class="stamp-header">
-              <span class="stamp-badge">স্ট্যাম্পঃ ১০০ টাকা</span>
-              <span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span>
-              <span>পৃষ্ঠা: ০৪ / ০৮</span>
-            </div>
-
+            <div class="stamp-header"><span class="stamp-badge">স্ট্যাম্পঃ ১০০ টাকা</span><span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span><span>পৃষ্ঠা: ০৪ / ০৮</span></div>
             <div class="stamp-subhead">ভাড়াকৃত ভূমি/জমির চুক্তির শর্তাবলি (০৭–১২)</div>
-
             <div class="stamp-clause">০৭. ইউটিলিটি বিল ও করঃ ভাড়াকৃত জমিতে ব্যবহৃত বিদ্যুৎ, পানি বা অন্যান্য ইউটিলিটি বিল এবং ২য় পক্ষের ব্যবসার যাবতীয় কর/লাইসেন্স ফি ২য় পক্ষ নিজে বহন করিবেন। জমির ভূমি উন্নয়ন কর (খাজনা) ১ম পক্ষ পরিশোধ করিবেন।</div>
             <div class="stamp-clause">০৮. উপ-ভাড়া (Sub-let)- ২য় পক্ষ ১ম পক্ষের অনুমতি ব্যতীত জমিটি অন্য কাহারো নিকট উপ-ভাড়া বা হস্তান্তর করিতে পারিবেন না।</div>
             <div class="stamp-clause">০৯. চুক্তি বাতিল ও নোটিশঃ চুক্তির মেয়াদ শেষ হওয়ার পূর্বে কোনো পক্ষ চুক্তি বাতিল করিতে চাহিলে অপর পক্ষকে অন্তত ০৬ (ছয়) মাস পূর্বে লিখিত নোটিশ প্রদান করিতে হইবে।</div>
@@ -1120,24 +1136,13 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
             <div class="stamp-clause">১১. ভাড়া বকেয়া থাকিলে করণীয়ঃ নির্ধারিত তারিখের মধ্যে ভাড়া পরিশোধে ব্যর্থ হইলে, অপারগতা প্রকাশ করিলে বা কোনো প্রকার গড়িমসি করিলে ১ম পক্ষ ২য় পক্ষের বিনা অনুমতিতে অগ্রিম জামানত হইতে ভাড়া সমন্বয় করিবেন।</div>
             <div class="stamp-clause">১২. বৈদ্যুতিক মিটার, পৌর পানির লাইনঃ ভূমি/জমির মালিক নিজস্ব ব্যবস্থাপনায় সংযোগ স্থাপন করে দিবেন। উক্ত চুক্তির মেয়াদ শেষে ২য় পক্ষ ১ম পক্ষগণকে তাহা বুঝাইয়া দিবেন।</div>
           </div>
-
-          <div class="stamp-footer">
-            <span>স্ট্যাম্প নং-০৪ (মূল্য: ১০০ টাকা) • Legal Size</span>
-            <span>ভূমি/জমি ভাড়ার চুক্তিপত্র</span>
-          </div>
+          <div class="stamp-footer"><span>স্ট্যাম্প নং-০৪ (মূল্য: ১০০ টাকা) • Legal Size</span><span>ভূমি/জমি ভাড়ার চুক্তিপত্র</span></div>
         </section>
 
-        <!-- ৫ম স্ট্যাম্প পেপার (১০০ টাকা) -->
         <section class="stamp-page">
           <div>
-            <div class="stamp-header">
-              <span class="stamp-badge">স্ট্যাম্পঃ ১০০ টাকা</span>
-              <span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span>
-              <span>পৃষ্ঠা: ০৫ / ০৮</span>
-            </div>
-
+            <div class="stamp-header"><span class="stamp-badge">স্ট্যাম্পঃ ১০০ টাকা</span><span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span><span>পৃষ্ঠা: ০৫ / ০৮</span></div>
             <div class="stamp-subhead">ভাড়াকৃত ভূমি/জমির চুক্তির শর্তাবলি (১৩–১৮)</div>
-
             <div class="stamp-clause">১৩. জমি পরিদর্শন ও নিরাপত্তা: ১ম পক্ষগণ বা তাহাদের বৈধ প্রতিনিধি যুক্তিসংগত সময়ে এবং পূর্বসূচনা প্রদানপূর্বক ভাড়াকৃত ভূমি/জমি পরিদর্শন করিতে পারিবেন। ২য় পক্ষ জমিতে কোনো প্রকার পরিবেশগত ক্ষতি,অননুমোদিত খননকার্য, বিপজ্জনক বা দাহ্য পদার্থ মজুদ কিংবা ১ম পক্ষের স্বার্থবিরোধী কোনো কাজ করিতে পারিবেন না।</div>
             <div class="stamp-clause">১৪. মালিকানা দাবির নিষেধাজ্ঞা: অত্র চুক্তিপত্রের অধীনে ২য় পক্ষ কেবলমাত্র নির্ধারিত মেয়াদ ও শর্তসাপেক্ষে ভাড়াটিয়া হিসেবে ব্যবহারের অধিকার পাইবেন। উক্ত জমির ওপর ২য় পক্ষ কোনো প্রকার স্বত্ব, মালিকানা বা স্থায়ী দখলীয় অধিকার দাবি করিতে পারিবেন না এবং কোনো স্থাপনার অজুহাতে জমি ছাড়িতে অস্বীকৃতি জানাইতে পারিবেন না।</div>
             <div class="stamp-clause">১৫. শর্ত ভঙ্গ ও চুক্তি বাতিলের ক্ষমতা: ২য় পক্ষ অত্র চুক্তির কোনো শর্ত লঙ্ঘন করিলে অথবা একটানা ০২ (দুই) বা ততোধিক মাসের ভাড়া পরিশোধে ব্যর্থ হইলে, ১ম পক্ষগণ লিখিত নোটিশ প্রদানপূর্বক চুক্তি বাতিল করিতে পারিবেন এবং জামানত ও বকেয়া পাওনা সমন্বয় সাপেক্ষে ভাড়াকৃত জমির দখল পুনরুদ্ধার করিতে পারিবেন।</div>
@@ -1145,98 +1150,43 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
             <div class="stamp-clause">১৭. চূড়ান্ত হিসাব ও সমন্বয়: চুক্তির মেয়াদ পূর্তি বা পূর্বেই অবসানের ক্ষেত্রে ২য় পক্ষের নিকট ১ম পক্ষগণের প্রাপ্য বকেয়া ভাড়া, বকেয়া ইউটিলিটি বিল, সংযোগ/মেরামত বা ক্ষয়ক্ষতির কোনো অর্থ পাওনা থাকিলে তাহা অগ্রিম জামানত হইতে কর্তন/সমন্বয় করিয়া চূড়ান্ত হিসাব নিষ্পত্তি করা হইবে।</div>
             <div class="stamp-clause">১৮. চেক ডিজঅনার ও পরিশোধের শর্তাবলি: ২য় পক্ষ ব্যাংক চেকের মাধ্যমে ভাড়া পরিশোধ করিলে উক্ত চেক পর্যাপ্ত তহবিলের অভাবে বা অন্য কোনো কারণে ডিজঅনার (Dishonor / ফেরত)হইলে তাহা ভাড়া অপরিশোধিত থাকার শামিল বলিয়া গণ্য হইবে এবং এ জন্য উদ্ভূত যাবতীয় ব্যাংক চার্জ, জরিমানা ও আইনগত ব্যয় ২য় পক্ষ বহন করিবেন।</div>
           </div>
-
-          <div class="stamp-footer">
-            <span>স্ট্যাম্প নং-০৫ (মূল্য: ১০০ টাকা) • Legal Size</span>
-            <span>ভূমি/জমি ভাড়ার চুক্তিপত্র</span>
-          </div>
+          <div class="stamp-footer"><span>স্ট্যাম্প নং-০৫ (মূল্য: ১০০ টাকা) • Legal Size</span><span>ভূমি/জমি ভাড়ার চুক্তিপত্র</span></div>
         </section>
 
-        <!-- ৬ষ্ঠ স্ট্যাম্প পেপার (১০০ টাকা) -->
         <section class="stamp-page">
           <div>
-            <div class="stamp-header">
-              <span class="stamp-badge">স্ট্যাম্পঃ ১০০ টাকা</span>
-              <span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span>
-              <span>পৃষ্ঠা: ০৬ / ০৮</span>
-            </div>
-
+            <div class="stamp-header"><span class="stamp-badge">স্ট্যাম্পঃ ১০০ টাকা</span><span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span><span>পৃষ্ঠা: ০৬ / ০৮</span></div>
             <div class="stamp-subhead">ভাড়াকৃত ভূমি/জমির চুক্তির শর্তাবলি (১৯–২৩)</div>
-
             <div class="stamp-clause">১৯. তৃতীয় পক্ষের ক্ষতি ও আইনগত দায়মুক্তি: ভাড়াকৃত জমি ব্যবহার বা সেখানে পরিচালিত কার্যক্রমের ফলে ২য় পক্ষ, তাহার কর্মচারী, প্রতিনিধি বা ঠিকাদারের কোনো গাফিলতি, দুর্ঘটনা, পরিবেশগত বিঘ্ন কিংবা আইন লঙ্ঘনের কারণে কোনো ব্যক্তি, প্রতিষ্ঠান বা সরকারি কর্তৃপক্ষের নিকট কোনো ক্ষতিপূরণ, জরিমানা বা দাবির উদ্ভব হইলে তাহার সম্পূর্ণ দায়-দায়িত্ব ২য় পক্ষের থাকিবে এবং ১ম পক্ষগণ সর্বপ্রকার দায় হইতে মুক্ত থাকিবেন।</div>
             <div class="stamp-clause">২০. অননুমোদিত দখল প্রতিরোধ: চুক্তির মেয়াদ চলাকালীন ২য় পক্ষের অবহেলা বা অসাবধানতার কারণে ভাড়াকৃত জমিতে কোনো বহিরাগত ব্যক্তি, হকার, অবৈধ দখলদার বা অননুমোদিত স্থাপনা প্রবেশ করিলে বা নির্মিত হইলে, নিজ উদ্যোগ ও খরচে তাহা অপসারণ করিয়া জমির নির্বিঘ্ন দখল বজায় রাখার দায় ২য় পক্ষের থাকিবে।</div>
             <div class="stamp-clause">২১. ইউটিলিটি সংযোগের বকেয়া ও বিচ্ছিন্নতা: ২য় পক্ষের ব্যবহৃত বিদ্যুৎ, পানি বা অন্যান্য ইউটিলিটি বিল বকেয়া থাকিলে বা কোনো কারণে সংযোগ বিচ্ছিন্ন হইলে, বকেয়া বিল, জরিমানা ও পুনঃসংযোগ ফি ২য় পক্ষ নিজে পরিশোধ করিবেন এবং ১ম পক্ষগণের ওপর কোনো প্রকার আর্থিক বা প্রশাসনিক দায় চাপাইতে পারিবেন না।</div>
             <div class="stamp-clause">২২. কর, ভ্যাট ও সরকারি শুল্ক: ভাড়াকৃত জমিতে ২য় পক্ষের পরিচালিত ব্যবসা বা কার্যক্রমের উপর আরোপিত কোনো আয়কর, ভ্যাট, ট্রেড লাইসেন্স বা অন্যান্য সরকারি কর/শুল্ক ২য় পক্ষ নিজ দায়িত্বে পরিশোধ করিবেন।</div>
             <div class="stamp-clause">২৩. অপ্রত্যাশিত বিপর্যয়: ভূমিকম্প, বন্যা, ঘূর্ণিঝড় বা রাষ্ট্রীয় জরুরি অবস্থার মতো পক্ষগণের নিয়ন্ত্রণের বাইরের কোনো অপ্রত্যাশিত বিপর্যয়ের কারণে সাময়িক অসুবিধা দেখা দিলে উভয় পক্ষ যুক্তিসংগতভাবে আলোচনা করিয়া পরিস্থিতি মোকাবিলা করিবেন, তবে চলমান বকেয়া বা পূর্ববর্তী দায়ভার বাতিল বলিয়া গণ্য হইবে না।</div>
           </div>
-
-          <div class="stamp-footer">
-            <span>স্ট্যাম্প নং-০৬ (মূল্য: ১০০ টাকা) • Legal Size</span>
-            <span>ভূমি/জমি ভাড়ার চুক্তিপত্র</span>
-          </div>
+          <div class="stamp-footer"><span>স্ট্যাম্প নং-০৬ (মূল্য: ১০০ টাকা) • Legal Size</span><span>ভূমি/জমি ভাড়ার চুক্তিপত্র</span></div>
         </section>
 
-        <!-- ৭ম স্ট্যাম্প পেপার (১০০ টাকা) -->
         <section class="stamp-page">
           <div>
-            <div class="stamp-header">
-              <span class="stamp-badge">স্ট্যাম্পঃ ১০০ টাকা</span>
-              <span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span>
-              <span>পৃষ্ঠা: ০৭ / ০৮</span>
-            </div>
-
+            <div class="stamp-header"><span class="stamp-badge">স্ট্যাম্পঃ ১০০ টাকা</span><span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span><span>পৃষ্ঠা: ০৭ / ০৮</span></div>
             <div class="stamp-subhead">তফসিল: ভাড়াকৃত ভূমি/জমির বিবরণ</div>
-
-            <div class="stamp-schedule-box">
-              জেলাঃ লক্ষ্মীপুর , থানা/উপজেলাঃ লক্ষ্মীপুর সদর সাবেক ৬৩ নং বাঞ্ছানগর মৌজায় ওল্ড পি এস ১৭৯৪ নং খতিয়ান, পি এস ২৩৬৩ নং খতিয়ান, এস এ ১৯৩৩ নং খতিয়ান এর অন্তরভুক্ত ২২৫৭ দাগ যাহার বর্তমান আর এস জরিপি ৪১ নং মৌজায় ৬১৪০ নং খতিয়ান ৪২০০ নং খতিয়ান এর অধিনে জমা খারিজ খতিয়ান ২৫-১৩৩৮৩ অন্তরভুক্ত ৮২২১ দাগ<br>
-              সংক্ষেপে - জে.এল. নং সাবেক ৬৩ নং বর্তমান ৪১ নং, খতিয়ান নং (ওল্ড পি এস/পি এস/এস.এ/আর.এস/জমা খারিজ): ১৭৯৪, ২৩৬৩, ১৯৩৩, ৬১৪০, ৪২০০-২৫-১৩৩৮৩<br>
-              দাগ নং: ৮২২১, জমির শ্রেণিঃ ভিটী, জমির পরিমাণ: ৩৬০০০ স্কয়ার ফিট।
-            </div>
-
+            <div class="stamp-schedule-box">জেলাঃ লক্ষ্মীপুর , থানা/উপজেলাঃ লক্ষ্মীপুর সদর সাবেক ৬৩ নং বাঞ্ছানগর মৌজায় ওল্ড পি এস ১৭৯৪ নং খতিয়ান, পি এস ২৩৬৩ নং খতিয়ান, এস এ ১৯৩৩ নং খতিয়ান এর অন্তরভুক্ত ২২৫৭ দাগ যাহার বর্তমান আর এস জরিপি ৪১ নং মৌজায় ৬১৪০ নং খতিয়ান ৪২০০ নং খতিয়ান এর অধিনে জমা খারিজ খতিয়ান ২৫-১৩৩৮৩ অন্তরভুক্ত ৮২২১ দাগ<br>সংক্ষেপে - জে.এল. নং সাবেক ৬৩ নং বর্তমান ৪১ নং, খতিয়ান নং (ওল্ড পি এস/পি এস/এস.এ/আর.এস/জমা খারিজ): ১৭৯৪, ২৩৬৩, ১৯৩৩, ৬১৪০, ৪২০০-২৫-১৩৩৮৩<br>দাগ নং: ৮২২১, জমির শ্রেণিঃ ভিটী, জমির পরিমাণ: ৩৬০০০ স্কয়ার ফিট।</div>
             <div class="stamp-subhead">অত্র ভাড়াকৃত ভূমি/জমির চৌহদ্দি</div>
-
-            <div class="stamp-schedule-box">
-              সর্ব উত্তরেঃ ঢাকা-রায়পুর মহা সড়ক দক্ষিণেঃ তোফায়েল আহাম্মদ, পূর্বেঃ আঞ্চলিক পাসপোর্ট অফিস লক্ষ্মীপুর এবং ১ম পক্ষগনের ৮২২১ দাগের অবশিষ্ট ভূমি/জমি , পশ্চিমেঃ লক্ষ্মীপুর পৌরসভার গুইঞ্জা খালি সড়ক।
-            </div>
-
-            <div class="stamp-clause" style="margin-top:12px;">
-              উপরোক্ত শর্তাবলী পাঠ করিয়া ও অগ্রিম জামানত অর্থ বুঝিয়া আমরা উভয় পক্ষ সাক্ষীগণের সম্মুখে নিজ নিজ নাম স্বাক্ষর করিলাম।
-            </div>
-
-            <div class="stamp-clause">
-              এতদ্বার্থে স্বেচ্ছায় স্বজ্ঞানে আমরা উভয়পক্ষ চুক্তিপত্রের শর্তাবলী পড়িয়া বুঝিয়া অন্যের বিনা প্ররোচনায় অত্র চুক্তিপত্রে নিজ নিজ নাম স্বাক্ষর করিয়া অত্র চুক্তিপত্র সম্পাদন করিলাম।
-            </div>
+            <div class="stamp-schedule-box">সর্ব উত্তরেঃ ঢাকা-রায়পুর মহা সড়ক দক্ষিণেঃ তোফায়েল আহাম্মদ, পূর্বেঃ আঞ্চলিক পাসপোর্ট অফিস লক্ষ্মীপুর এবং ১ম পক্ষগনের ৮২২১ দাগের অবশিষ্ট ভূমি/জমি , পশ্চিমেঃ লক্ষ্মীপুর পৌরসভার গুইঞ্জা খালি সড়ক।</div>
+            <div class="stamp-clause" style="margin-top:12px;">উপরোক্ত শর্তাবলী পাঠ করিয়া ও অগ্রিম জামানত অর্থ বুঝিয়া আমরা উভয় পক্ষ সাক্ষীগণের সম্মুখে নিজ নিজ নাম স্বাক্ষর করিলাম।</div>
+            <div class="stamp-clause">এতদ্বার্থে স্বেচ্ছায় স্বজ্ঞানে আমরা উভয়পক্ষ চুক্তিপত্রের শর্তাবলী পড়িয়া বুঝিয়া অন্যের বিনা প্ররোচনায় অত্র চুক্তিপত্রে নিজ নিজ নাম স্বাক্ষর করিয়া অত্র চুক্তিপত্র সম্পাদন করিলাম।</div>
           </div>
-
-          <div class="stamp-footer">
-            <span>স্ট্যাম্প নং-০৭ (মূল্য: ১০০ টাকা) • Legal Size</span>
-            <span>ভূমি/জমি ভাড়ার চুক্তিপত্র</span>
-          </div>
+          <div class="stamp-footer"><span>স্ট্যাম্প নং-০৭ (মূল্য: ১০০ টাকা) • Legal Size</span><span>ভূমি/জমি ভাড়ার চুক্তিপত্র</span></div>
         </section>
 
-        <!-- ৮ম স্ট্যাম্প পেপার (১০০ টাকা) — একেবারে শেষ পৃষ্ঠা -->
         <section class="stamp-page">
           <div>
-            <div class="stamp-header">
-              <span class="stamp-badge">স্ট্যাম্পঃ ১০০ টাকা</span>
-              <span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span>
-              <span>পৃষ্ঠা: ০৮ / ০৮ (শেষ পৃষ্ঠা)</span>
-            </div>
-
+            <div class="stamp-header"><span class="stamp-badge">স্ট্যাম্পঃ ১০০ টাকা</span><span>মোট ৮টি ১০০ টাকার স্ট্যাম্প (৮০০ টাকা সমমূল্য) • Legal Size</span><span>পৃষ্ঠা: ০৮ / ০৮ (শেষ পৃষ্ঠা)</span></div>
             <div class="final-sign-layout">
-              <!-- বাম পাশে: সাক্ষী গণের স্বাক্ষর -->
               <div class="left-witness-col">
                 <div class="col-heading">সাক্ষী গণের স্বাক্ষরঃ</div>
                 <table class="stamp-witness-table">
-                  <thead>
-                    <tr>
-                      <th style="width:12%;">ক্রমিক</th>
-                      <th style="width:24%;">নামঃ</th>
-                      <th style="width:22%;">পিতাঃ</th>
-                      <th style="width:22%;">ঠিকানাঃ</th>
-                      <th style="width:20%;">স্বাক্ষরঃ</th>
-                    </tr>
-                  </thead>
+                  <thead><tr><th style="width:12%;">ক্রমিক</th><th style="width:24%;">নামঃ</th><th style="width:22%;">পিতাঃ</th><th style="width:22%;">ঠিকানাঃ</th><th style="width:20%;">স্বাক্ষরঃ</th></tr></thead>
                   <tbody>
                     <tr><td>০১.</td><td>..........................................</td><td>..........................................</td><td>........................................</td><td>........................................</td></tr>
                     <tr><td>০২.</td><td>..........................................</td><td>..........................................</td><td>........................................</td><td>........................................</td></tr>
@@ -1245,42 +1195,25 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
                   </tbody>
                 </table>
               </div>
-
-              <!-- ডান পাশে: ১ম পক্ষ ও ২য় পক্ষের স্বাক্ষর -->
               <div class="right-parties-col">
                 <div class="col-heading">পক্ষগণের স্বাক্ষর</div>
-
                 <div class="party-sign-card">
                   <strong class="card-title">১ম পক্ষের স্বাক্ষর (ভূমির মালিক)</strong>
                   <div class="sign-row">(ক) মীর সহিদ উদ্দিন<br>...................................................<br>তারিখ: ..........................................</div>
                   <div class="sign-row">(খ) মীর মনির উদ্দিন<br>......................................................<br>তারিখ: ..........................................</div>
                 </div>
-
                 <div class="party-sign-card">
                   <strong class="card-title">২য় পক্ষের স্বাক্ষর (ভাড়াটিয়া)</strong>
                   <div class="sign-row">নাম- ....................................................<br>তারিখ: ..........................................</div>
                 </div>
               </div>
             </div>
-
-            <!-- একেবারে নিচে বাম পাশে মুসাবিদা কারক এবং ডান পাশে সনাক্তকারী -->
             <div class="bottom-drafter-identifier">
-              <div class="drafter-block">
-                <div class="bottom-sign-line">স্বাক্ষর: ............................................</div>
-                <div class="bottom-role-title">মুসাবিদা কারক</div>
-              </div>
-
-              <div class="identifier-block">
-                <div class="bottom-sign-line">স্বাক্ষর: ............................................</div>
-                <div class="bottom-role-title">সনাক্তকারী</div>
-              </div>
+              <div class="drafter-block"><div class="bottom-sign-line">স্বাক্ষর: ............................................</div><div class="bottom-role-title">মুসাবিদা কারক</div></div>
+              <div class="identifier-block"><div class="bottom-sign-line">স্বাক্ষর: ............................................</div><div class="bottom-role-title">সনাক্তকারী</div></div>
             </div>
           </div>
-
-          <div class="stamp-footer">
-            <span>স্ট্যাম্প নং-০৮ (মূল্য: ১০০ টাকা) • Legal Size</span>
-            <span>সর্বমোট ৮টি ১০০ টাকার স্ট্যাম্প = ৮০০ টাকা</span>
-          </div>
+          <div class="stamp-footer"><span>স্ট্যাম্প নং-০৮ (মূল্য: ১০০ টাকা) • Legal Size</span><span>সর্বমোট ৮টি ১০০ টাকার স্ট্যাম্প = ৮০০ টাকা</span></div>
         </section>
       </div>
     </div>
@@ -2333,6 +2266,122 @@ function renderMonthlySummaryTable(){
       <td class="admin-only"><button type="button" class="danger small-btn" onclick="deleteMonthlySummary(${idx})">মুছুন</button></td>
     </tr>
   `).join("");
+}
+
+/* JSON Export & Import (মাসিক ভাড়া রসিদ, মীর সকল ল্যান্ড, আয় হিসাব, কোন খাতে খরচ, মাসিক আয়-ব্যয়) */
+function downloadJsonObject(payload, filePrefix){
+  const jsonStr = JSON.stringify(payload, null, 2);
+  const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const today = formatDMY(getTodayDateString());
+  a.href = url;
+  a.download = `${filePrefix}_${today}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function exportSectionJson(sectionKey, filePrefix){
+  const nowStamp = new Date().toISOString();
+  let dataObj = {};
+  if(sectionKey === "rent_receipt"){
+    dataObj = {
+      tenants: getTenants(),
+      archiveReceipts: getArchive()
+    };
+  } else if(sectionKey === "mir_sokol_land"){
+    dataObj = {
+      allLand: getLandRecords()
+    };
+  } else if(sectionKey === "ay_hisab"){
+    dataObj = {
+      income: getIncomeList()
+    };
+  } else if(sectionKey === "kon_khate_khoros"){
+    dataObj = {
+      expense: getExpenseList()
+    };
+  } else if(sectionKey === "masik_ay_bay"){
+    dataObj = {
+      monthlySummary: getMonthlySummaries()
+    };
+  }
+
+  downloadJsonObject({
+    system: "মীর মার্কেট এবং ল্যান্ড",
+    section: sectionKey,
+    exportedAt: nowStamp,
+    data: dataObj
+  }, filePrefix);
+}
+
+function exportAllFiveJson(){
+  const payload = {
+    system: "মীর মার্কেট এবং ল্যান্ড",
+    section: "all_five_modules",
+    exportedAt: new Date().toISOString(),
+    data: {
+      tenants: getTenants(),
+      archiveReceipts: getArchive(),
+      allLand: getLandRecords(),
+      income: getIncomeList(),
+      expense: getExpenseList(),
+      monthlySummary: getMonthlySummaries()
+    }
+  };
+  downloadJsonObject(payload, "মীর_মার্কেট_৫টি_হিসাব_ব্যাকআপ");
+}
+
+function importJsonBackup(inputEl){
+  if(currentUserRole !== "admin"){
+    alert("শুধুমাত্র অ্যাডমিন JSON ব্যাকআপ রিস্টোর করতে পারবেন।");
+    inputEl.value = "";
+    return;
+  }
+  const file = inputEl.files && inputEl.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      const parsed = JSON.parse(e.target.result);
+      const src = (parsed && parsed.data && typeof parsed.data === "object") ? parsed.data : parsed;
+      if(!src || typeof src !== "object"){
+        alert("সঠিক JSON ব্যাকআপ ফাইল নয়।");
+        return;
+      }
+
+      if(Array.isArray(src.tenants)){
+        saveTenants(src.tenants);
+        populateTenantSelect("");
+      }
+      if(Array.isArray(src.archiveReceipts)){
+        localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(src.archiveReceipts));
+      }
+      if(Array.isArray(src.allLand)){
+        localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(src.allLand));
+      }
+      if(Array.isArray(src.income)){
+        localStorage.setItem(STORAGE_KEYS.income, JSON.stringify(src.income));
+      }
+      if(Array.isArray(src.expense)){
+        localStorage.setItem(STORAGE_KEYS.expense, JSON.stringify(src.expense));
+      }
+      if(Array.isArray(src.monthlySummary)){
+        localStorage.setItem(STORAGE_KEYS.monthlySummary, JSON.stringify(src.monthlySummary));
+      }
+
+      renderAllTables();
+      alert("JSON ব্যাকআপ সফলভাবে রিস্টোর করা হয়েছে!");
+    } catch(err){
+      alert("JSON ফাইল পড়তে সমস্যা হয়েছে। ফাইলটি সঠিক JSON ফরম্যাটে আছে কি না যাচাই করুন।");
+    } finally {
+      inputEl.value = "";
+    }
+  };
+  reader.readAsText(file);
 }
 
 function handleAgreementFileUpload(input){
