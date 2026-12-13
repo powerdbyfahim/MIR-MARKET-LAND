@@ -369,6 +369,63 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   border-top:1px dashed #94a3b8;padding-top:5px;margin-top:10px;
 }
 
+
+/* হিসাব প্রস্তুতকারীর ডিজিটাল স্বাক্ষর প্যাড ও প্রিন্ট স্টাইল */
+.sig-pad-wrap{
+  border:1.5px dashed #64748b;
+  border-radius:8px;
+  background:#ffffff;
+  padding:10px;
+}
+.sig-canvas{
+  display:block;
+  width:100%;
+  max-width:480px;
+  height:110px;
+  border:1px solid #cbd5e1;
+  border-radius:6px;
+  background:#fcfdff;
+  touch-action:none;
+  cursor:crosshair;
+}
+.sig-pad-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+  align-items:center;
+}
+.sig-preview-box{
+  margin-top:10px;
+  min-height:48px;
+  border:1px solid #e2e8f0;
+  border-radius:6px;
+  background:#f8fafc;
+  padding:6px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+}
+.sig-preview-box img{
+  max-height:44px;
+  max-width:220px;
+  object-fit:contain;
+}
+.receipt .signatures div img.printed-sig-img{
+  display:block;
+  max-height:38px;
+  max-width:140px;
+  margin:0 auto 3px auto;
+  object-fit:contain;
+}
+.report-signature-box img.printed-sig-img{
+  display:block;
+  max-height:38px;
+  max-width:140px;
+  margin:0 auto 3px auto;
+  object-fit:contain;
+}
+
 /* প্রিন্ট স্টাইল */
 @media print {
   .global-live-strip{ display:none !important; }
@@ -619,7 +676,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
       </div>
 
       <div id="loginFields">
-        <label>User ID / Username</label><input id="loginUser" placeholder="যেমন: Fahim">
+        <label>User ID / Username</label><input id="loginUser" placeholder="">
         <label>Password</label><input id="loginPass" type="password" placeholder="পাসওয়ার্ড লিখুন (কমপক্ষে ৪ অক্ষর)" onkeydown="if(event.key==='Enter')loginOffline()">
         <button type="button" onclick="loginOffline()">Sign in</button>
         <button type="button" class="secondary" onclick="showSignup()">নতুন সাইন আপ (Register)</button>
@@ -811,6 +868,25 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
         <div class="metric"><small>সমন্বয়ের পর প্রদেয়</small><strong id="showNet">৳০.০০</strong></div>
         <div class="metric"><small>নগদ + ব্যাংকে গ্রহণ</small><strong id="showPaid">৳০.০০</strong></div>
         <div class="metric" style="background:#ecfdf5;border:1px solid #a7f3d0;"><small style="color:#047857;font-weight:700;">মালিক ১ (৫০%) কাউন্ট</small><strong id="showOwner1Count" style="color:#047857;">৳০.০০</strong></div>
+      </div>
+    </div>
+
+
+    <div class="panel admin-only">
+      <h2 class="section-title">✍️ হিসাব প্রস্তুতকারীর ডিজিটাল স্বাক্ষর</h2>
+      <p class="note" style="margin-bottom:10px;">মাউস বা আঙুল দিয়ে নিচের প্যাডে হিসাব প্রস্তুতকারীর স্বাক্ষর আঁকুন অথবা PNG/JPG স্বাক্ষরের ছবি আপলোড করুন। সংরক্ষণ করলে ভাড়ার রসিদ এবং আয়/খরচ রিপোর্টে স্বয়ংক্রিয়ভাবে যুক্ত হবে।</p>
+      <div class="sig-pad-wrap">
+        <canvas id="preparerSigCanvas" class="sig-canvas" width="480" height="110"></canvas>
+        <div class="sig-pad-actions">
+          <button type="button" class="secondary small-btn" onclick="clearSigCanvas('preparerSigCanvas')">মুছুন</button>
+          <button type="button" class="green small-btn" onclick="savePreparerCanvasSignature('preparerSigCanvas')">✓ স্বাক্ষর সংরক্ষণ করুন</button>
+          <label class="small-btn" style="background:#0284c7;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;margin:0;">
+            ছবি আপলোড
+            <input type="file" accept="image/*" style="display:none;" onchange="uploadPreparerSignatureImage(this)">
+          </label>
+          <button type="button" class="danger small-btn" onclick="removePreparerSignature()">স্বাক্ষর বাদ দিন</button>
+        </div>
+        <div class="sig-preview-box" id="preparerSigPreview"><span style="font-size:12px;color:#64748b;">হিসাব প্রস্তুতকারীর স্বাক্ষর সংরক্ষিত নেই</span></div>
       </div>
     </div>
 
@@ -1364,7 +1440,8 @@ const STORAGE_KEYS = {
   monthlySummary: "mirMarketMonthlySummary_v1",
   archive: "mirMarketArchive_v1",
   agreements: "mirMarketAgreements_v1",
-  extraTerms: "mirMarketExtraTerms_v1"
+  extraTerms: "mirMarketExtraTerms_v1",
+  preparerSignature: "mirMarketPreparerSignature_v1"
 };
 
 const FIXED_AGREEMENT_TERMS = [
@@ -1882,7 +1959,7 @@ function buildReceiptHTML(copyType){
 
     <div class="signatures">
       <div>ভাড়া গ্রহণকারীর স্বাক্ষর</div>
-      <div>হিসাব প্রস্তুতকারীর স্বাক্ষর</div>
+      <div>${getPreparerSignatureHtml()}হিসাব প্রস্তুতকারীর স্বাক্ষর</div>
     </div>
     <div class="terms-note">সম্পূর্ণ ডিজিটাল হিসাব ব্যবস্থাপনা ও রসিদ সিস্টেম থেকে তৈরি, যাহার সকল শর্ত মীর মার্কেট এবং ল্যান্ড মালিক।</div>
   `;
@@ -2446,7 +2523,8 @@ function exportAllFiveJson(){
       allLand: getLandRecords(),
       income: getIncomeList(),
       expense: getExpenseList(),
-      monthlySummary: getMonthlySummaries()
+      monthlySummary: getMonthlySummaries(),
+      preparerSignature: getPreparerSignature()
     }
   };
   downloadJsonObject(payload, "মীর_মার্কেট_৫টি_হিসাব_ব্যাকআপ");
@@ -2489,6 +2567,10 @@ function importJsonBackup(inputEl){
       }
       if(Array.isArray(src.monthlySummary)){
         localStorage.setItem(STORAGE_KEYS.monthlySummary, JSON.stringify(src.monthlySummary));
+      }
+      if(typeof src.preparerSignature === "string"){
+        setPreparerSignature(src.preparerSignature);
+        renderPreparerSignaturePreview();
       }
 
       renderAllTables();
@@ -2731,7 +2813,7 @@ function printReport(areaId, titleText){
       <div class="meta">রিপোর্ট তৈরির তারিখ ও সময়: ${reportDateStamp}</div>
       ${content}
       <div class="report-signature-wrap">
-        <div class="report-signature-box">হিসাব প্রস্তুতকারীর স্বাক্ষর</div>
+        <div class="report-signature-box">${getPreparerSignatureHtml()}হিসাব প্রস্তুতকারীর স্বাক্ষর</div>
       </div>
       <div class="report-terms-note">সম্পূর্ণ ডিজিটাল হিসাব ব্যবস্থাপনা ও রসিদ সিস্টেম থেকে তৈরি, যাহার সকল শর্ত মীর মার্কেট এবং ল্যান্ড মালিক।</div>
     </body></html>
@@ -2788,6 +2870,139 @@ window.addEventListener("storage", function(e){
   }
 });
 
+
+function getPreparerSignature(){
+  return localStorage.getItem(STORAGE_KEYS.preparerSignature) || "";
+}
+
+function setPreparerSignature(dataUrl){
+  if(dataUrl){
+    localStorage.setItem(STORAGE_KEYS.preparerSignature, dataUrl);
+  } else {
+    localStorage.removeItem(STORAGE_KEYS.preparerSignature);
+  }
+}
+
+function getPreparerSignatureHtml(){
+  const sig = getPreparerSignature();
+  if(!sig) return "";
+  return `<img class="printed-sig-img" src="${sig}" alt="হিসাব প্রস্তুতকারীর স্বাক্ষর">`;
+}
+
+function renderPreparerSignaturePreview(){
+  const box = document.getElementById("preparerSigPreview");
+  if(!box) return;
+  const sig = getPreparerSignature();
+  if(sig){
+    box.innerHTML = `<img src="${sig}" alt="হিসাব প্রস্তুতকারীর স্বাক্ষর">`;
+  } else {
+    box.innerHTML = `<span style="font-size:12px;color:#64748b;">হিসাব প্রস্তুতকারীর স্বাক্ষর সংরক্ষিত নেই</span>`;
+  }
+}
+
+function clearSigCanvas(canvasId){
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function savePreparerCanvasSignature(canvasId){
+  if(currentUserRole !== "admin"){
+    alert("শুধুমাত্র অ্যাডমিন হিসাব প্রস্তুতকারীর স্বাক্ষর সংরক্ষণ করতে পারবেন।");
+    return;
+  }
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const dataUrl = canvas.toDataURL("image/png");
+  setPreparerSignature(dataUrl);
+  renderPreparerSignaturePreview();
+  alert("হিসাব প্রস্তুতকারীর স্বাক্ষর সংরক্ষণ করা হয়েছে।");
+}
+
+function uploadPreparerSignatureImage(inputEl){
+  if(currentUserRole !== "admin"){
+    alert("শুধুমাত্র অ্যাডমিন স্বাক্ষরের ছবি আপলোড করতে পারবেন।");
+    inputEl.value = "";
+    return;
+  }
+  const file = inputEl.files && inputEl.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    setPreparerSignature(e.target.result);
+    renderPreparerSignaturePreview();
+    alert("হিসাব প্রস্তুতকারীর স্বাক্ষরের ছবি সংরক্ষণ করা হয়েছে।");
+  };
+  reader.readAsDataURL(file);
+  inputEl.value = "";
+}
+
+function removePreparerSignature(){
+  if(currentUserRole !== "admin") return;
+  setPreparerSignature("");
+  renderPreparerSignaturePreview();
+}
+
+function initSignaturePad(canvasId){
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.strokeStyle = "#0f2942";
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  let drawing = false;
+  let lastX = 0;
+  let lastY = 0;
+
+  function getPos(evt){
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / (rect.width || 1);
+    const scaleY = canvas.height / (rect.height || 1);
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY
+    };
+  }
+
+  function startDraw(evt){
+    if(currentUserRole !== "admin") return;
+    evt.preventDefault();
+    drawing = true;
+    const p = getPos(evt);
+    lastX = p.x;
+    lastY = p.y;
+  }
+
+  function moveDraw(evt){
+    if(!drawing) return;
+    evt.preventDefault();
+    const p = getPos(evt);
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    lastX = p.x;
+    lastY = p.y;
+  }
+
+  function stopDraw(){
+    drawing = false;
+  }
+
+  canvas.addEventListener("mousedown", startDraw);
+  canvas.addEventListener("mousemove", moveDraw);
+  window.addEventListener("mouseup", stopDraw);
+
+  canvas.addEventListener("touchstart", startDraw, { passive: false });
+  canvas.addEventListener("touchmove", moveDraw, { passive: false });
+  window.addEventListener("touchend", stopDraw);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   setLiveDateAndCopyright();
   const todayStr = getTodayDateString();
@@ -2800,6 +3015,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const savedTenantIdx = localStorage.getItem(STORAGE_KEYS.selectedTenant) || "";
   populateTenantSelect(savedTenantIdx);
   updateAll(false);
+
+  initSignaturePad("preparerSigCanvas");
+  renderPreparerSignaturePreview();
 
   const sessionUser = sessionStorage.getItem(STORAGE_KEYS.session);
   if(sessionUser){
@@ -2857,6 +3075,7 @@ function collectLocalState(){
     archive: safeParse(STORAGE_KEYS.archive, []),
     agreements: safeParse(STORAGE_KEYS.agreements, []),
     extraTerms: safeParse(STORAGE_KEYS.extraTerms, []),
+    preparerSignature: localStorage.getItem(STORAGE_KEYS.preparerSignature) || "",
     updatedAt: new Date().toISOString()
   };
 }
@@ -2874,6 +3093,10 @@ function applyCloudStateToLocal(data){
     if(Array.isArray(data.archive)) localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(data.archive));
     if(Array.isArray(data.agreements)) localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(data.agreements));
     if(Array.isArray(data.extraTerms)) localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(data.extraTerms));
+    if(typeof data.preparerSignature === "string") {
+      setPreparerSignature(data.preparerSignature);
+      if(typeof renderPreparerSignaturePreview === "function") renderPreparerSignaturePreview();
+    }
 
     if(typeof populateTenantSelect === "function"){
       populateTenantSelect(localStorage.getItem(STORAGE_KEYS.selectedTenant) || "");
