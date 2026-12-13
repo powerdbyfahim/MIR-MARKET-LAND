@@ -2321,7 +2321,7 @@ function renderExpenseTable(){
 function printDailyExpenseReport(){
   const filterDate = (document.getElementById("expFilterDate").value || "").trim();
   const titleText = filterDate
-    ? `দৈনিক খরচ হিসাব রিপোর্ট (${formatDMY(filterDate)})`
+    ? "দৈনিক খরচ হিসাব রিপোর্ট"
     : "খরচ হিসাব রিপোর্ট";
   printReport("expensePrintArea", titleText);
 }
