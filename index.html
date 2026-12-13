@@ -82,6 +82,15 @@ button.small-btn{padding:6px 10px;font-size:12.5px}
 
 body.viewer-mode .admin-only{display:none !important;}
 
+.cloud-status-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;
+  background:#e0f2fe;color:#0f375c;border:1px solid #7dd3fc;
+}
+.cloud-status-pill.synced{background:#dcfce7;color:#166534;border-color:#86efac;}
+.cloud-status-pill.offline{background:#fef3c7;color:#92400e;border-color:#fcd34d;}
+
+
 /* রসিদ কার্ড */
 .receipt{background:white;border:1px solid #cbd5e1;border-radius:10px;padding:16px 20px;margin:18px 0;display:none;position:relative;}
 .print-timestamp{text-align:right;font-size:12px;color:#475569;margin-bottom:2px;font-weight:600}
@@ -432,8 +441,8 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
-    min-height: calc(11.69in - 0.42in) !important;
-    max-height: calc(11.69in - 0.42in) !important;
+    min-height: calc(11.69in - 0.45in) !important;
+    max-height: calc(11.69in - 0.45in) !important;
     overflow: hidden !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
@@ -600,7 +609,12 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
 <div class="wrap">
   <div id="roleStatusBanner" class="role-banner viewer">
     <span id="roleStatusText">বর্তমান ইউজার: অতিথি (শুধুমাত্র দেখার অনুমতি — এডিট বা বাতিল করা যাবে না)</span>
-    <button type="button" class="danger" style="padding:6px 12px;font-size:12.5px;" onclick="logoutOffline()">লগআউট</button>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <span id="cloudSyncStatus" class="cloud-status-pill offline">☁️ লোকাল মোড (Firebase Config দিন)</span>
+      <button type="button" class="green admin-only" style="padding:6px 11px;font-size:12px;" onclick="syncAllToCloudNow()">☁️ এখনই ক্লাউডে সিঙ্ক</button>
+      <button type="button" class="amber admin-only" style="padding:6px 11px;font-size:12px;" onclick="restoreAllFromCloudNow()">🔄 ক্লাউড থেকে রিস্টোর</button>
+      <button type="button" class="danger" style="padding:6px 12px;font-size:12.5px;" onclick="logoutOffline()">লগআউট</button>
+    </div>
   </div>
 
   <div class="dashboard-header-banner">
@@ -1321,6 +1335,15 @@ let editTermIndex = -1;
 let uploadedAgreementDataUrl = "";
 let uploadedAgreementFileName = "";
 
+function escapeHtml(str){
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function formatBDT(num){
   const n = Number(num) || 0;
   return "৳" + n.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1535,6 +1558,21 @@ function switchTab(tabId, btnEl){
   const target = document.getElementById(tabId);
   if(target) target.classList.add("active");
   if(btnEl) btnEl.classList.add("active");
+  if(tabId === "expenseTab"){
+    renderExpenseTable();
+  } else if(tabId === "incomeTab"){
+    renderIncomeTable();
+  } else if(tabId === "monthlySummaryTab"){
+    renderMonthlySummaryTable();
+  } else if(tabId === "archiveTab"){
+    renderArchiveTable();
+  } else if(tabId === "allLandTab"){
+    renderLandTable();
+  } else if(tabId === "agreementTab"){
+    renderAgreementTable();
+  } else if(tabId === "termsTab"){
+    renderTermsList();
+  }
 }
 
 function getTenants(){
@@ -1585,7 +1623,7 @@ function addTenant(){
 function selectTenant(idxStr){
   const tenants = getTenants();
   const idx = Number(idxStr);
-  if(idxStr === "" || !tenants[idx]){
+  if(idxStr === "" || Number.isNaN(idx) || idx < 0 || !tenants[idx]){
     document.getElementById("tenant").value = "";
     document.getElementById("tenantmobile").value = "";
     document.getElementById("tenantaddress").value = "";
@@ -1995,20 +2033,196 @@ function renderLandTable(){
 function printAllLandLandscape(){
   const area = document.getElementById("allLandPrintArea").innerHTML;
   const win = window.open("", "_blank");
-  win.document.write(`
-    <html><head><title>মীর সকল ল্যান্ড</title>
+  if(!win){
+    alert("পপ-আপ ব্লক করা আছে। অনুগ্রহ করে ব্রাউজারের পপ-আপ অনুমতি দিন অথবা সরাসরি প্রিন্ট ব্যবহার করুন।");
+    return;
+  }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>মীর সকল ল্যান্ড</title>
     <style>
       @page{size:A4 landscape;margin:0.2in;}
-      body{font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif;font-size:12px;color:#111827;}
+      body{font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif;font-size:12px;color:#111827;margin:0;padding:6px;}
       h3{text-align:center;color:#174a78;margin-bottom:8px;}
       table{width:100%;border-collapse:collapse;}
       th,td{border:1px solid #334155;padding:6px;text-align:left;font-size:11px;}
       th{background:#eef5fb;}
       .admin-only,.fixed-badge{display:none !important;}
-    </style></head><body>${area}</body></html>
-  `);
+    </style></head><body>${area}
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, doc, setDoc, getDoc, onSnapshot, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// আপনার Firebase প্রজেক্টের কনফিগ এখানে বসান (যেমন: mir-market-land)
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "mir-market-land",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+
+const CLOUD_DOC_PATH = ["mirMarketState", "mainData"];
+let db = null;
+let cloudDocRef = null;
+let isApplyingRemoteSnapshot = false;
+let syncDebounceTimer = null;
+
+function isFirebaseReady(){
+  return Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.appId);
+}
+
+function setCloudBadge(text, stateClass){
+  const el = document.getElementById("cloudSyncStatus");
+  if(!el) return;
+  el.textContent = text;
+  el.className = "cloud-status-pill " + (stateClass || "offline");
+}
+
+function collectLocalState(){
+  const safeParse = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+    catch(e){ return fallback; }
+  };
+  return {
+    tenants: safeParse(STORAGE_KEYS.tenants, []),
+    selectedTenant: localStorage.getItem(STORAGE_KEYS.selectedTenant) || "",
+    allLand: safeParse(STORAGE_KEYS.allLand, []),
+    income: safeParse(STORAGE_KEYS.income, []),
+    expense: safeParse(STORAGE_KEYS.expense, []),
+    monthlySummary: safeParse(STORAGE_KEYS.monthlySummary, []),
+    archive: safeParse(STORAGE_KEYS.archive, []),
+    agreements: safeParse(STORAGE_KEYS.agreements, []),
+    extraTerms: safeParse(STORAGE_KEYS.extraTerms, []),
+    updatedAt: new Date().toISOString()
+  };
+}
+
+function applyCloudStateToLocal(data){
+  if(!data || typeof data !== "object") return;
+  isApplyingRemoteSnapshot = true;
+  try {
+    if(Array.isArray(data.tenants)) localStorage.setItem(STORAGE_KEYS.tenants, JSON.stringify(data.tenants));
+    if(typeof data.selectedTenant === "string") localStorage.setItem(STORAGE_KEYS.selectedTenant, data.selectedTenant);
+    if(Array.isArray(data.allLand)) localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(data.allLand));
+    if(Array.isArray(data.income)) localStorage.setItem(STORAGE_KEYS.income, JSON.stringify(data.income));
+    if(Array.isArray(data.expense)) localStorage.setItem(STORAGE_KEYS.expense, JSON.stringify(data.expense));
+    if(Array.isArray(data.monthlySummary)) localStorage.setItem(STORAGE_KEYS.monthlySummary, JSON.stringify(data.monthlySummary));
+    if(Array.isArray(data.archive)) localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(data.archive));
+    if(Array.isArray(data.agreements)) localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(data.agreements));
+    if(Array.isArray(data.extraTerms)) localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(data.extraTerms));
+
+    if(typeof populateTenantSelect === "function"){
+      populateTenantSelect(localStorage.getItem(STORAGE_KEYS.selectedTenant) || "");
+    }
+    if(typeof renderAllTables === "function"){
+      renderAllTables();
+    }
+  } finally {
+    setTimeout(() => { isApplyingRemoteSnapshot = false; }, 150);
+  }
+}
+
+async function pushStateToCloud(showAlert = false){
+  if(!isFirebaseReady() || !cloudDocRef) {
+    if(showAlert){
+      alert("Firebase Config (apiKey, appId ইত্যাদি) এখনো খালি আছে। কোডের FIREBASE_CONFIG-এ আপনার Firebase তথ্য বসালে ক্লাউড সিঙ্ক চালু হবে।");
+    }
+    return;
+  }
+  if(typeof currentUserRole !== "undefined" && currentUserRole !== "admin"){
+    if(showAlert) alert("শুধুমাত্র অ্যাডমিন ক্লাউডে ডেটা সিঙ্ক করতে পারবেন।");
+    return;
+  }
+  try {
+    setCloudBadge("☁️ সিঙ্ক হচ্ছে...", "offline");
+    const payload = collectLocalState();
+    await setDoc(cloudDocRef, {
+      ...payload,
+      serverUpdatedAt: serverTimestamp()
+    }, { merge: true });
+    setCloudBadge("☁️ রিয়েল-টাইম সিঙ্ক সক্রিয়", "synced");
+    if(showAlert) alert("সব ডেটা সফলভাবে Firestore ক্লাউডে সিঙ্ক হয়েছে!");
+  } catch(err){
+    console.error("Cloud push error:", err);
+    setCloudBadge("⚠️ ক্লাউড সিঙ্ক ত্রুটি", "offline");
+    if(showAlert) alert("ক্লাউডে সিঙ্ক করতে সমস্যা হয়েছে: " + (err.message || err));
+  }
+}
+
+async function pullStateFromCloud(showAlert = false){
+  if(!isFirebaseReady() || !cloudDocRef){
+    if(showAlert){
+      alert("Firebase Config এখনো যুক্ত করা হয়নি। বর্তমানে লোকাল স্টোরেজ ও JSON ব্যাকআপ/রিস্টোর সক্রিয় আছে।");
+    }
+    return;
+  }
+  try {
+    setCloudBadge("🔄 রিস্টোর হচ্ছে...", "offline");
+    const snap = await getDoc(cloudDocRef);
+    if(snap.exists()){
+      applyCloudStateToLocal(snap.data());
+      setCloudBadge("☁️ রিয়েল-টাইম সিঙ্ক সক্রিয়", "synced");
+      if(showAlert) alert("ক্লাউড থেকে সর্বশেষ ডেটা সফলভাবে রিস্টোর হয়েছে!");
+    } else {
+      setCloudBadge("☁️ ক্লাউড খালি (সিঙ্ক প্রস্তুত)", "synced");
+      if(showAlert) alert("ক্লাউডে এখনো কোনো সংরক্ষিত ডকুমেন্ট পাওয়া যায়নি।");
+    }
+  } catch(err){
+    console.error("Cloud pull error:", err);
+    setCloudBadge("⚠️ রিস্টোর ত্রুটি", "offline");
+    if(showAlert) alert("ক্লাউড থেকে রিস্টোর করতে সমস্যা হয়েছে: " + (err.message || err));
+  }
+}
+
+// Wrap localStorage.setItem so any change automatically schedules a cloud push
+const originalSetItem = localStorage.setItem.bind(localStorage);
+localStorage.setItem = function(key, value){
+  originalSetItem(key, value);
+  if(isApplyingRemoteSnapshot) return;
+  if(Object.values(STORAGE_KEYS).includes(key) && isFirebaseReady() && cloudDocRef){
+    clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = setTimeout(() => {
+      pushStateToCloud(false);
+    }, 600);
+  }
+};
+
+window.syncAllToCloudNow = () => pushStateToCloud(true);
+window.restoreAllFromCloudNow = () => pullStateFromCloud(true);
+
+if(isFirebaseReady()){
+  try {
+    const app = initializeApp(FIREBASE_CONFIG);
+    db = getFirestore(app);
+    cloudDocRef = doc(db, CLOUD_DOC_PATH[0], CLOUD_DOC_PATH[1]);
+    setCloudBadge("☁️ কানেক্ট হচ্ছে...", "offline");
+
+    onSnapshot(cloudDocRef, (snap) => {
+      if(snap.exists()){
+        applyCloudStateToLocal(snap.data());
+        setCloudBadge("☁️ রিয়েল-টাইম সিঙ্ক সক্রিয়", "synced");
+      } else {
+        setCloudBadge("☁️ রিয়েল-টাইম সিঙ্ক প্রস্তুত", "synced");
+      }
+    }, (err) => {
+      console.error("Snapshot listener error:", err);
+      setCloudBadge("⚠️ অফলাইন / অনুমতি ত্রুটি", "offline");
+    });
+  } catch(err){
+    console.error("Firebase init error:", err);
+    setCloudBadge("⚠️ Firebase Init ত্রুটি", "offline");
+  }
+} else {
+  setCloudBadge("💾 লোকাল ও JSON মোড", "offline");
+}
+</script>
+</body></html>`);
   win.document.close();
-  win.print();
+  win.focus();
+  setTimeout(() => { win.print(); }, 200);
 }
 
 function getIncomeList(){
@@ -2179,7 +2393,7 @@ function renderExpenseTable(){
   }
 
   tbody.innerHTML = filtered.map((item) => {
-    const realIdx = allList.indexOf(item);
+    const realIdx = allList.findIndex(x => x === item);
     total += Number(item.amount) || 0;
     return `
       <tr>
@@ -2575,11 +2789,18 @@ function printAgreementTerms(){
 }
 
 function printReport(areaId, titleText){
-  const content = document.getElementById(areaId).innerHTML;
+  const targetEl = document.getElementById(areaId);
+  if(!targetEl) return;
+  const content = targetEl.innerHTML;
   const now = new Date();
   const reportDateStamp = `${String(now.getDate()).padStart(2,"0")}-${String(now.getMonth()+1).padStart(2,"0")}-${now.getFullYear()} ${now.toLocaleTimeString("bn-BD")}`;
   const win = window.open("", "_blank");
-  win.document.write(`
+  if(!win){
+    alert("পপ-আপ ব্লক করা আছে। অনুগ্রহ করে ব্রাউজারের পপ-আপ অনুমতি দিন।");
+    return;
+  }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>${titleText}</title>`
     <html><head><title>${titleText}</title>
     <style>
       @page{size:A4 portrait;margin:0.2in;}
@@ -2613,7 +2834,8 @@ function printReport(areaId, titleText){
     </body></html>
   `);
   win.document.close();
-  win.print();
+  win.focus();
+  setTimeout(() => { win.print(); }, 200);
 }
 
 function renderAllTables(){
