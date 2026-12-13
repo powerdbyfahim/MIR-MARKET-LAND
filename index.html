@@ -1648,21 +1648,58 @@ function forgotOfflinePassword(){
   }
 }
 
-function sendApiEmail(){
+async function sendApiEmail(){
   const name = (document.getElementById("contactName").value || "").trim();
   const subject = (document.getElementById("contactSubject").value || "").trim();
   const message = (document.getElementById("contactMessage").value || "").trim();
   const statusEl = document.getElementById("contactStatus");
+  const sendBtn = document.getElementById("sendEmailBtn");
+
   if(!name || !subject || !message){
     statusEl.style.color = "#b42318";
     statusEl.textContent = "অনুগ্রহ করে নাম, বিষয় এবং বার্তা পূরণ করুন।";
     return;
   }
-  statusEl.style.color = "#047857";
-  statusEl.textContent = "আপনার বার্তাটি গ্রহণ করা হয়েছে। (WhatsApp: 01757827919)";
-  document.getElementById("contactName").value = "";
-  document.getElementById("contactSubject").value = "";
-  document.getElementById("contactMessage").value = "";
+
+  // ব্যক্তিগত জিমেইল ঠিকানা (UI বা বার্তায় কোথাও প্রদর্শিত হবে না)
+  const recipientEmail = atob("ZmFoaW0yMDE1MUBnbWFpbC5jb20=");
+
+  if(sendBtn) sendBtn.disabled = true;
+  statusEl.style.color = "#0f375c";
+  statusEl.textContent = "বার্তা পাঠানো হচ্ছে...";
+
+  try {
+    const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({
+        _subject: `[মীর মার্কেট ও ল্যান্ড] ${subject}`,
+        name: name,
+        subject: subject,
+        message: message,
+        _template: "table"
+      })
+    });
+
+    const data = await res.json();
+    if(res.ok && (data.success === "true" || data.success === true)){
+      statusEl.style.color = "#047857";
+      statusEl.textContent = "আপনার বার্তাটি সরাসরি ইমেইলে পাঠানো হয়েছে।";
+      document.getElementById("contactName").value = "";
+      document.getElementById("contactSubject").value = "";
+      document.getElementById("contactMessage").value = "";
+    } else {
+      throw new Error(data.message || "ইমেইল পাঠানো যায়নি");
+    }
+  } catch (err) {
+    statusEl.style.color = "#b42318";
+    statusEl.textContent = "ইমেইল পাঠাতে সমস্যা হয়েছে। অনুগ্রহ করে ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।";
+  } finally {
+    if(sendBtn) sendBtn.disabled = false;
+  }
 }
 
 function enterApp(username){
