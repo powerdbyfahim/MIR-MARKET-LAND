@@ -1247,4 +1247,825 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
       <div class="grid admin-only" style="margin-bottom:14px;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #cbd5e1;">
         <div class="full">
           <label>নতুন অতিরিক্ত শর্ত লিখুন</label>
-          <textarea id="newTermInput" placeholder="অতিরিক্ত শর্তের বিবরণ
+          <textarea id="newTermInput" placeholder="অতিরিক্ত শর্তের বিবরণ লিখুন..."></textarea>
+        </div>
+        <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="green" id="saveTermBtn" onclick="saveAgreementTerm()">+ অতিরিক্ত শর্ত সংরক্ষণ করুন</button>
+          <button type="button" class="secondary" id="cancelTermEditBtn" style="display:none;" onclick="cancelEditTerm()">সম্পাদনা বাতিল</button>
+        </div>
+      </div>
+
+      <div id="termsListContainer"></div>
+
+      <div class="panel fixed-term" style="margin-top:8px;padding:8px 10px;background:#f0f9ff;border-color:#bae6fd;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <strong style="color:#0f375c;font-size:8px;">ধারা ০৩ অনুযায়ী ১০ বছরের ভাড়া ও ১০% সমন্বয় ছক</strong>
+          <span class="fixed-badge">স্থায়ী ফিক্সড</span>
+        </div>
+        <div class="table-scroll">
+          <table class="rent-schedule-table">
+            <thead>
+              <tr>
+                <th>চুক্তির সময়কাল</th>
+                <th>মাসিক ভাড়া (টাকা)</th>
+                <th>মাসিক ১০% কর্তন (টাকা)</th>
+                <th>প্রদেয় ভাড়া (সমন্বয় চলাকালে)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>১ম – ৪র্থ বছর (প্রথম ৪৮ মাস)</td><td>২,২০,০০০/-</td><td>২২,০০০/-</td><td>১,৯৮,০০০/-</td></tr>
+              <tr><td>৫ম – ৭ম বছর (+১০% বৃদ্ধি) </td><td>২,৪২,০০০/-</td><td>২৪,২০০/-</td><td>২,১৭,৮০০/-</td></tr>
+              <tr><td>৮ম – ১০ম বছর (+১০% বৃদ্ধি) </td><td>২,৬৬,২০০/-</td><td>২৬,৬২০/-</td><td>২,৩৯,৫৮০/-</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ADMIN_USER = "Fahim";
+const STORAGE_KEYS = {
+  account: "mirMarketAccount_v1",
+  session: "mirMarketSession_v1",
+  tenants: "mirMarketTenants_v1",
+  selectedTenant: "mirMarketSelectedTenant_v1",
+  allLand: "mirMarketAllLand_v1",
+  income: "mirMarketIncome_v1",
+  expense: "mirMarketExpense_v1",
+  monthlySummary: "mirMarketMonthlySummary_v1",
+  archive: "mirMarketArchive_v1",
+  agreements: "mirMarketAgreements_v1",
+  extraTerms: "mirMarketExtraTerms_v1"
+};
+
+const FIXED_AGREEMENT_TERMS = [
+  "০১. ব্যবহারের উদ্দেশ্যঃ ২য়পক্ষ ভাড়াকৃত জমিটি শুধু মাত্র ইনডোর মাঠ, কনবেনসন হল, চাইনীজ, ওয়াকওঃয় কাজে ব্যবহার করিবেন। ১মপক্ষের লিখিত অনুমতি ব্যতীত অন্য কোনো কাজে অথবা কোনো বেআইনি বা অসামাজিক কার্যকলাপে জমিটি ব্যবহার করিতে পারিবেন না।",
+  "০২. চুক্তির মেয়াদঃ অত্র চুক্তি পত্রের মেয়াদ ০১/০১/২০২৭ইং তারিখ হইতে শুরু হইয়া ০১/০১/২০৩৭ ইং তারিখ পর্যন্ত মোট ১০ (দশ) বৎসর বলবৎ থাকিবে। মেয়াদ শেষে উভয় পক্ষের পারস্পরিক সম্মতিক্রমে নতুন শর্তে চুক্তি নবায়ন করা যাইবে।",
+  "০৩. ভাড়ার পরিমাণ, পরিশোধ ও বৃদ্ধি পদ্ধতিঃ জমির প্রাথমিক মাসিক ভাড়া সর্বমোট = ২,২০,০০০/- টাকা (কথায়: দুই লক্ষ বিশ হাজার টাকা মাত্র) ধার্য করা হইল। ধারা ০৪ অনুযায়ী অগ্রিম জামানত সমন্বয় সাপেক্ষে প্রতি মাসের ভাড়া পরবর্তী মাসের ০৫ (পাঁচ) তারিখের মধ্যে ১ম পক্ষকে নগদ অথবা ব্যাংক চেকের মাধ্যমে পরিশোধ করিয়া রশিদ গ্রহণ করিতে হইবে। ১০ (দশ) বৎসরের মেয়াদে ভাড়া বৃদ্ধির হার নিম্নরূপ নির্ধারিত হইল:\n(ক) ১ম হইতে ৪র্থ বৎসর পর্যন্তঃ চুক্তি শুরুর প্রথম ৪ (চার) বৎসর নির্ধারিত প্রাথমিক ভাড়া অপরিবর্তিত থাকিবে।\n(খ) ৫ম হইতে ৭ম বৎসর পর্যন্তঃ প্রথম ৪ (চার) বৎসর পূর্ণ হওয়ার পর ৫ম বৎসর হইতে চলমান ভাড়ার উপর ১০% (শতকরা দশ ভাগ) হারে ভাড়া বৃদ্ধি পাইবে এবং তাহা পরবর্তী ৩ (তিন) বৎসর বলবৎ থাকিবে।\n(গ) ৮ম হইতে ১০ম বৎসর পর্যন্তঃ ৭ম বৎসর পূর্ণ হওয়ার পর ৮ম বৎসর হইতে পূর্ববর্তী চলমান ভাড়ার উপর পুনরায় ১০% (শতকরা দশ ভাগ) হারে ভাড়া বৃদ্ধি পাইবে এবং তাহা চুক্তির অবশিষ্ট ৩ (তিন) বৎসর অর্থাৎ ১০ম বৎসর পর্যন্ত বলবৎ থাকিবে।",
+  "০৪. জামানত (অগ্রিম) ও সমন্বয়ঃ ২য় পক্ষ অত্র চুক্তি স্বাক্ষরকালে জামানত (Security Deposit) বাবদ ১ম পক্ষকে ২৫,০০,০০০/= টাকা (কথায়: পঁচিশ লক্ষ টাকা মাত্র) প্রদান করিলেন।\n(ক) অগ্রিম জামানতের টাকা সম্পূর্ণ সমন্বয় না হওয়া পর্যন্ত প্রতি মাসের নির্ধারিত ভাড়া হইতে ১০% (শতকরা দশ ভাগ) হারে কর্তন করিয়া অবশিষ্ট ৯০% (শতকরা নব্বই ভাগ) ভাড়া ধারা ০৩-এ বর্ণিত নিয়মে পরিশোধ করিতে হইবে।\n(খ) অগ্রিম জামানতের সম্পূর্ণ অর্থ সমন্বয় শেষ হইয়া গেলে পরবর্তী মাস হইতে পুনরায় ১০০% (শতকরা একশত ভাগ) ভাড়া একই নিয়মে পরিশোধ করিতে হইবে।\n(গ) চুক্তির মেয়াদ শেষে উভয় পক্ষের সম্মতিক্রমে নতুন শর্তে চুক্তি নবায়ন করা হইলে এবং ১ম পক্ষগণ পুনরায় অগ্রিম জামানত গ্রহণ করিলে, উক্ত নতুন জামানতের টাকা সমন্বয় না হওয়া পর্যন্ত পরবর্তী মাস হইতে ১০% হারে কর্তন করিয়া ৯০% ভাড়া ২য় পক্ষ ১ম পক্ষগণকে পরিশোধ করিবেন।",
+  "০৫. মেয়াদকালীন পর্যালোচনা ও পুনর্মূল্যায়নঃ ১০ (দশ) বৎসরের মূল চুক্তির আওতায় প্রতি ৩ (তিন) বৎসর অন্তর ভাড়া ও শর্তাবলি বা যেকোন বিষয়ে পর্যালোচনা/পুনর্মূল্যায়ন করা যাইবে।\n(ক) প্রতি ৩ (তিন) বৎসর পরপর পুনর্মূল্যায়ন/সমন্বয়ের বিষয়টি ৩০০ (তিনশত) টাকা সমমূল্যের স্ট্যাম্পে লিখিত আকারে উভয় পক্ষের সম্মতিসহ মূল চুক্তির সহিত সংযুক্ত করিয়া সমন্বয় করিতে হইবে।\n(খ) উক্ত জমি ভাড়া চুক্তির মেয়াদ ১০ (দশ) বৎসর পূর্ণ হওয়ার অন্তত ০৬ (ছয়) মাস পূর্বে উভয় পক্ষের সম্মতিক্রমে পরবর্তী মেয়াদ, ভাড়ার হার, জামানত এবং অন্যান্য শর্তাবলি পুনর্মূল্যায়ন পূর্বক নতুন চুক্তির শর্ত ও তারিখ নির্ধারণ করিতে হইবে।",
+  "০৬. অবকাঠামো ও সংস্কারঃ ২য় পক্ষ ১ম পক্ষের লিখিত অনুমতি ব্যতীত উক্ত ভূমি/জমিতে কোনো স্থায়ী পাকা স্থাপনা নির্মাণ করিতে পারিবেন না। অস্থায়ী কোনো অবকাঠামো নির্মাণ করিলে চুক্তির মেয়াদ শেষে বা চুক্তি অবসানের সময় ২য় পক্ষ নিজ খরচে তাহা অপসারণ করিয়া ভূমি/জমি পূর্বের অবস্থায় ১ম পক্ষগণকে ফিরাইয়া দিবেন।",
+  "০৭. ইউটিলিটি বিল ও করঃ ভাড়াকৃত জমিতে ব্যবহৃত বিদ্যুৎ, পানি বা অন্যান্য ইউটিলিটি বিল এবং ২য় পক্ষের ব্যবসার যাবতীয় কর/লাইসেন্স ফি ২য় পক্ষ নিজে বহন করিবেন। জমির ভূমি উন্নয়ন কর (খাজনা) ১ম পক্ষ পরিশোধ করিবেন।",
+  "০৮. উপ-ভাড়া (Sub-let)- ২য় পক্ষ ১ম পক্ষের অনুমতি ব্যতীত জমিটি অন্য কাহারো নিকট উপ-ভাড়া বা হস্তান্তর করিতে পারিবেন না।",
+  "০৯. চুক্তি বাতিল ও নোটিশঃ চুক্তির মেয়াদ শেষ হওয়ার পূর্বে কোনো পক্ষ চুক্তি বাতিল করিতে চাহিলে অপর পক্ষকে অন্তত ০৬ (ছয়) মাস পূর্বে লিখিত নোটিশ প্রদান করিতে হইবে।",
+  "১০. বিরোধ নিষ্পত্তিঃ অত্র চুক্তি সংক্রান্ত কোনো মতবিরোধ দেখা দিলে উভয় পক্ষ স্থানীয় গণ্যমান্য ব্যক্তিবর্গের মাধ্যমে সালিশিতে অথবা দেশের প্রচলিত আইন অনুযায়ী নিষ্পত্তি করিবেন।",
+  "১১. ভাড়া বকেয়া থাকিলে করণীয়ঃ নির্ধারিত তারিখের মধ্যে ভাড়া পরিশোধে ব্যর্থ হইলে, অপারগতা প্রকাশ করিলে বা কোনো প্রকার গড়িমসি করিলে ১ম পক্ষ ২য় পক্ষের বিনা অনুমতিতে অগ্রিম জামানত হইতে ভাড়া সমন্বয় করিবেন।",
+  "১২. বৈদ্যুতিক মিটার, পৌর পানির লাইনঃ ভূমি/জমির মালিক নিজস্ব ব্যবস্থাপনায় সংযোগ স্থাপন করে দিবেন। উক্ত চুক্তির মেয়াদ শেষে ২য় পক্ষ ১ম পক্ষগণকে তাহা বুঝাইয়া দিবেন।",
+  "১৩. জমি পরিদর্শন ও নিরাপত্তা: ১ম পক্ষগণ বা তাহাদের বৈধ প্রতিনিধি যুক্তিসংগত সময়ে এবং পূর্বসূচনা প্রদানপূর্বক ভাড়াকৃত ভূমি/জমি পরিদর্শন করিতে পারিবেন। ২য় পক্ষ জমিতে কোনো প্রকার পরিবেশগত ক্ষতি,অননুমোদিত খননকার্য, বিপজ্জনক বা দাহ্য পদার্থ মজুদ কিংবা ১ম পক্ষের স্বার্থবিরোধী কোনো কাজ করিতে পারিবেন না।",
+  "১৪. মালিকানা দাবির নিষেধাজ্ঞা: অত্র চুক্তিপত্রের অধীনে ২য় পক্ষ কেবলমাত্র নির্ধারিত মেয়াদ ও শর্তসাপেক্ষে ভাড়াটিয়া হিসেবে ব্যবহারের অধিকার পাইবেন। উক্ত জমির ওপর ২য় পক্ষ কোনো প্রকার স্বত্ব, মালিকানা বা স্থায়ী দখলীয় অধিকার দাবি করিতে পারিবেন না এবং কোনো স্থাপনার অজুহাতে জমি ছাড়িতে অস্বীকৃতি জানাইতে পারিবেন না।",
+  "১৫. শর্ত ভঙ্গ ও চুক্তি বাতিলের ক্ষমতা: ২য় পক্ষ অত্র চুক্তির কোনো শর্ত লঙ্ঘন করিলে অথবা একটানা ০২ (দুই) বা ততোধিক মাসের ভাড়া পরিশোধে ব্যর্থ হইলে, ১ম পক্ষগণ লিখিত নোটিশ প্রদানপূর্বক চুক্তি বাতিল করিতে পারিবেন এবং জামানত ও বকেয়া পাওনা সমন্বয় সাপেক্ষে ভাড়াকৃত জমির দখল পুনরুদ্ধার করিতে পারিবেন।",
+  "১৬. মেয়াদান্তে বা বাতিলান্তে দখল হস্তান্তর ও বিলম্বজনিত ক্ষতিপূরণ: চুক্তির মেয়াদ শেষ হইলে অথবা চুক্তি বাতিল হইলে ২য় পক্ষ তৎক্ষণাৎ সকল বকেয়া ভাড়া, বিদ্যুৎ, পানি ও অন্যান্য ইউটিলিটি বিল পরিশোধ করিয়া জমির দখল ১ম পক্ষগণকে বুঝাইয়া দিবেন। নির্ধারিত সময়ের মধ্যে দখল হস্তান্তর করিতে ব্যর্থ হইলে, দখল বুঝাইয়া না দেওয়া পর্যন্ত ২য় পক্ষ চলমান মাসিক ভাড়ার অতিরিক্ত হারে প্রতিদিন/প্রতিমাস ক্ষতিপূরণ প্রদান করিতে বাধ্য থাকিবেন।",
+  "১৭. চূড়ান্ত হিসাব ও সমন্বয়: চুক্তির মেয়াদ পূর্তি বা পূর্বেই অবসানের ক্ষেত্রে ২য় পক্ষের নিকট ১ম পক্ষগণের প্রাপ্য বকেয়া ভাড়া, বকেয়া ইউটিলিটি বিল, সংযোগ/মেরামত বা ক্ষয়ক্ষতির কোনো অর্থ পাওনা থাকিলে তাহা অগ্রিম জামানত হইতে কর্তন/সমন্বয় করিয়া চূড়ান্ত হিসাব নিষ্পত্তি করা হইবে।",
+  "১৮. চেক ডিজঅনার ও পরিশোধের শর্তাবলি: ২য় পক্ষ ব্যাংক চেকের মাধ্যমে ভাড়া পরিশোধ করিলে উক্ত চেক পর্যাপ্ত তহবিলের অভাবে বা অন্য কোনো কারণে ডিজঅনার (Dishonor / ফেরত)হইলে তাহা ভাড়া অপরিশোধিত থাকার শামিল বলিয়া গণ্য হইবে এবং এ জন্য উদ্ভূত যাবতীয় ব্যাংক চার্জ, জরিমানা ও আইনগত ব্যয় ২য় পক্ষ বহন করিবেন।",
+  "১৯. তৃতীয় পক্ষের ক্ষতি ও আইনগত দায়মুক্তি: ভাড়াকৃত জমি ব্যবহার বা সেখানে পরিচালিত কার্যক্রমের ফলে ২য় পক্ষ, তাহার কর্মচারী, প্রতিনিধি বা ঠিকাদারের কোনো গাফিলতি, দুর্ঘটনা, পরিবেশগত বিঘ্ন কিংবা আইন লঙ্ঘনের কারণে কোনো ব্যক্তি, প্রতিষ্ঠান বা সরকারি কর্তৃপক্ষের নিকট কোনো ক্ষতিপূরণ, জরিমানা বা দাবির উদ্ভব হইলে তাহার সম্পূর্ণ দায়-দায়িত্ব ২য় পক্ষের থাকিবে এবং ১ম পক্ষগণ সর্বপ্রকার দায় হইতে মুক্ত থাকিবেন।",
+  "২০. অননুমোদিত দখল প্রতিরোধ: চুক্তির মেয়াদ চলাকালীন ২য় পক্ষের অবহেলা বা অসাবধানতার কারণে ভাড়াকৃত জমিতে কোনো বহিরাগত ব্যক্তি, হকার, অবৈধ দখলদার বা অননুমোদিত স্থাপনা প্রবেশ করিলে বা নির্মিত হইলে, নিজ উদ্যোগ ও খরচে তাহা অপসারণ করিয়া জমির নির্বিঘ্ন দখল বজায় রাখার দায় ২য় পক্ষের থাকিবে।",
+  "২১. ইউটিলিটি সংযোগের বকেয়া ও বিচ্ছিন্নতা: ২য় পক্ষের ব্যবহৃত বিদ্যুৎ, পানি বা অন্যান্য ইউটিলিটি বিল বকেয়া থাকিলে বা কোনো কারণে সংযোগ বিচ্ছিন্ন হইলে, বকেয়া বিল, জরিমানা ও পুনঃসংযোগ ফি ২য় পক্ষ নিজে পরিশোধ করিবেন এবং ১ম পক্ষগণের ওপর কোনো প্রকার আর্থিক বা প্রশাসনিক দায় চাপাইতে পারিবেন না।",
+  "২২. কর, ভ্যাট ও সরকারি শুল্ক: ভাড়াকৃত জমিতে ২য় পক্ষের পরিচালিত ব্যবসা বা কার্যক্রমের উপর আরোপিত কোনো আয়কর, ভ্যাট, ট্রেড লাইসেন্স বা অন্যান্য সরকারি কর/শুল্ক ২য় পক্ষ নিজ দায়িত্বে পরিশোধ করিবেন।",
+  "২৩. অপ্রত্যাশিত বিপর্যয়: ভূমিকম্প, বন্যা, ঘূর্ণিঝড় বা রাষ্ট্রীয় জরুরি অবস্থার মতো পক্ষগণের নিয়ন্ত্রণের বাইরের কোনো অপ্রত্যাশিত বিপর্যয়ের কারণে সাময়িক অসুবিধা দেখা দিলে উভয় পক্ষ যুক্তিসংগতভাবে আলোচনা করিয়া পরিস্থিতি মোকাবিলা করিবেন, তবে চলমান বকেয়া বা পূর্ববর্তী দায়ভার বাতিল বলিয়া গণ্য হইবে না।"
+];
+
+let currentUserRole = "viewer";
+let currentLoggedInUser = "";
+let editLandIndex = -1;
+let editIncomeIndex = -1;
+let editExpenseIndex = -1;
+let editTermIndex = -1;
+let uploadedAgreementDataUrl = "";
+let uploadedAgreementFileName = "";
+
+function formatBDT(num){
+  const n = Number(num) || 0;
+  return "৳" + n.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatDMY(dateStr){
+  if(!dateStr) return "—";
+  const clean = String(dateStr).trim();
+  const m = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m){
+    return `${m[3]}-${m[2]}-${m[1]}`;
+  }
+  return clean;
+}
+
+function formatBanglaMonth(ymStr){
+  const monthsBn = {
+    "01": "জানুয়ারি", "02": "ফেব্রুয়ারি", "03": "মার্চ", "04": "এপ্রিল",
+    "05": "মে", "06": "জুন", "07": "জুলাই", "08": "আগস্ট",
+    "09": "সেপ্টেম্বর", "10": "অক্টোবর", "11": "নভেম্বর", "12": "ডিসেম্বর"
+  };
+  const parts = (ymStr || "").split("-");
+  if(parts.length === 2 && monthsBn[parts[1]]){
+    return `${monthsBn[parts[1]]} ${parts[0]}`;
+  }
+  return ymStr || "—";
+}
+
+function getCurrentMonthLabel(){
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  return `${y}-${m}`;
+}
+
+function getTodayDateString(){
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function setLiveDateAndCopyright(){
+  const now = new Date();
+  const year = now.getFullYear();
+  const copyEl = document.getElementById("dynamicCopyright");
+  const dateEl = document.getElementById("dynamicLiveDate");
+  if(copyEl) copyEl.textContent = `Copy Right © MIR MARKET & LAND OWNER ${year}`;
+  if(dateEl){
+    const d = String(now.getDate()).padStart(2, "0");
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    dateEl.textContent = `${d}-${m}-${year}`;
+  }
+}
+
+function getStoredAccount(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.account) || "null"); }
+  catch(e){ return null; }
+}
+
+function showSignup(){
+  document.getElementById("loginFields").style.display = "none";
+  document.getElementById("contactFields").style.display = "none";
+  document.getElementById("setupFields").style.display = "block";
+  document.getElementById("authError").textContent = "";
+}
+
+function cancelSignup(){
+  document.getElementById("setupFields").style.display = "none";
+  document.getElementById("contactFields").style.display = "none";
+  document.getElementById("loginFields").style.display = "block";
+  document.getElementById("authError").textContent = "";
+}
+
+function showContactModal(){
+  document.getElementById("loginFields").style.display = "none";
+  document.getElementById("setupFields").style.display = "none";
+  document.getElementById("contactFields").style.display = "block";
+  document.getElementById("contactStatus").textContent = "";
+  document.getElementById("authError").textContent = "";
+}
+
+function cancelContact(){
+  document.getElementById("contactFields").style.display = "none";
+  document.getElementById("setupFields").style.display = "none";
+  document.getElementById("loginFields").style.display = "block";
+  document.getElementById("contactStatus").textContent = "";
+}
+
+function createOfflineAccount(){
+  const u = (document.getElementById("authUser").value || "").trim();
+  const p1 = document.getElementById("authPass").value || "";
+  const p2 = document.getElementById("authPass2").value || "";
+  const err = document.getElementById("authError");
+  err.style.color = "#b42318";
+  if(!u){ err.textContent = "ইউজারনেম লিখুন।"; return; }
+  if(p1.length < 4){ err.textContent = "পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।"; return; }
+  if(p1 !== p2){ err.textContent = "উভয় পাসওয়ার্ড মিলছে না।"; return; }
+  localStorage.setItem(STORAGE_KEYS.account, JSON.stringify({ user: u, pass: p1 }));
+  err.style.color = "#047857";
+  err.textContent = "অ্যাকাউন্ট তৈরি হয়েছে। এখন User ID এবং Password দিয়ে Sign in করুন।";
+  setTimeout(() => {
+    err.style.color = "#b42318";
+    err.textContent = "";
+    document.getElementById("loginUser").value = u;
+    document.getElementById("loginPass").value = p1;
+    cancelSignup();
+  }, 600);
+}
+
+function loginOffline(){
+  const u = (document.getElementById("loginUser").value || "").trim();
+  const p = (document.getElementById("loginPass").value || "").trim();
+  const err = document.getElementById("authError");
+  err.style.color = "#b42318";
+
+  if(!u || !p){
+    err.textContent = "অনুগ্রহ করে User ID এবং Password লিখুন।";
+    return;
+  }
+
+  const acc = getStoredAccount();
+  if(acc && acc.user.toLowerCase() === u.toLowerCase() && acc.pass === p){
+    enterApp(acc.user);
+    return;
+  }
+
+  if(u.toLowerCase() === "fahim" && p.length >= 4){
+    localStorage.setItem(STORAGE_KEYS.account, JSON.stringify({ user: ADMIN_USER, pass: p }));
+    enterApp(ADMIN_USER);
+    return;
+  }
+
+  if(p.length >= 4){
+    enterApp(u);
+    return;
+  }
+
+  err.textContent = "পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।";
+}
+
+function forgotOfflinePassword(){
+  const acc = getStoredAccount();
+  const err = document.getElementById("authError");
+  err.style.color = "#b42318";
+  const targetUser = (document.getElementById("loginUser").value || (acc && acc.user) || ADMIN_USER).trim();
+  const newPass = prompt(`"${targetUser}" ইউজারের নতুন পাসওয়ার্ড লিখুন (কমপক্ষে ৪ অক্ষর):`);
+  if(newPass && newPass.trim().length >= 4){
+    const cleanPass = newPass.trim();
+    localStorage.setItem(STORAGE_KEYS.account, JSON.stringify({ user: targetUser, pass: cleanPass }));
+    document.getElementById("loginUser").value = targetUser;
+    document.getElementById("loginPass").value = cleanPass;
+    err.style.color = "#047857";
+    err.textContent = "পাসওয়ার্ড হালনাগাদ হয়েছে। এখন Sign in করুন।";
+  } else if(newPass !== null){
+    err.textContent = "পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।";
+  }
+}
+
+function sendApiEmail(){
+  const name = (document.getElementById("contactName").value || "").trim();
+  const subject = (document.getElementById("contactSubject").value || "").trim();
+  const message = (document.getElementById("contactMessage").value || "").trim();
+  const statusEl = document.getElementById("contactStatus");
+  if(!name || !subject || !message){
+    statusEl.style.color = "#b42318";
+    statusEl.textContent = "অনুগ্রহ করে নাম, বিষয় এবং বার্তা পূরণ করুন।";
+    return;
+  }
+  statusEl.style.color = "#047857";
+  statusEl.textContent = "আপনার বার্তাটি গ্রহণ করা হয়েছে। (WhatsApp: 01757827919)";
+  document.getElementById("contactName").value = "";
+  document.getElementById("contactSubject").value = "";
+  document.getElementById("contactMessage").value = "";
+}
+
+function enterApp(username){
+  currentLoggedInUser = username;
+  currentUserRole = (username.toLowerCase() === ADMIN_USER.toLowerCase()) ? "admin" : "viewer";
+  sessionStorage.setItem(STORAGE_KEYS.session, username);
+
+  document.getElementById("authGate").style.display = "none";
+  document.querySelector(".wrap").style.display = "block";
+
+  const banner = document.getElementById("roleStatusBanner");
+  const statusText = document.getElementById("roleStatusText");
+  if(currentUserRole === "admin"){
+    document.body.classList.remove("viewer-mode");
+    banner.className = "role-banner admin";
+    statusText.textContent = `বর্তমান ইউজার: ${username} (অ্যাডমিন — সম্পূর্ণ এডিট, সংরক্ষণ ও প্রিন্ট অনুমতি সক্রিয়)`;
+  } else {
+    document.body.classList.add("viewer-mode");
+    banner.className = "role-banner viewer";
+    statusText.textContent = `বর্তমান ইউজার: ${username} (শুধুমাত্র দেখার ও প্রিন্টের অনুমতি — এডিট বা বাতিল করা যাবে না)`;
+  }
+
+  renderAllTables();
+}
+
+function logoutOffline(){
+  sessionStorage.removeItem(STORAGE_KEYS.session);
+  document.querySelector(".wrap").style.display = "none";
+  document.getElementById("authGate").style.display = "flex";
+  document.getElementById("loginPass").value = "";
+  document.getElementById("authError").textContent = "";
+}
+
+function switchTab(tabId, btnEl){
+  document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".app-menu button").forEach(btn => btn.classList.remove("active"));
+  const target = document.getElementById(tabId);
+  if(target) target.classList.add("active");
+  if(btnEl) btnEl.classList.add("active");
+  if(tabId === "expenseTab"){
+    const filterEl = document.getElementById("expFilterDate");
+    const list = getExpenseList();
+    if(filterEl && !filterEl.value && list.length){
+      filterEl.value = list[list.length - 1].date || getTodayDateString();
+    }
+    renderExpenseTable();
+  } else if(tabId === "incomeTab"){
+    renderIncomeTable();
+  } else if(tabId === "monthlySummaryTab"){
+    renderMonthlySummaryTable();
+  } else if(tabId === "archiveTab"){
+    renderArchiveTable();
+  } else if(tabId === "allLandTab"){
+    renderLandTable();
+  } else if(tabId === "agreementTab"){
+    renderAgreementTable();
+  } else if(tabId === "termsTab"){
+    renderTermsList();
+  }
+}
+
+function getTenants(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.tenants) || "[]"); }
+  catch(e){ return []; }
+}
+
+function saveTenants(list){
+  localStorage.setItem(STORAGE_KEYS.tenants, JSON.stringify(list));
+}
+
+function populateTenantSelect(selectedIndex = ""){
+  const sel = document.getElementById("tenantSelect");
+  const tenants = getTenants();
+  sel.innerHTML = `<option value="">— ভাড়াটিয়া নির্বাচন —</option>`;
+  tenants.forEach((t, idx) => {
+    const opt = document.createElement("option");
+    opt.value = String(idx);
+    opt.textContent = `${t.name} (${t.mobile || "মোবাইল নেই"}) — ভাড়া: ৳${Number(t.rent || 0).toLocaleString("en-BD")}`;
+    sel.appendChild(opt);
+  });
+  if(selectedIndex !== "" && tenants[Number(selectedIndex)]){
+    sel.value = String(selectedIndex);
+    selectTenant(String(selectedIndex));
+  }
+}
+
+function addTenant(){
+  if(currentUserRole !== "admin") return;
+  const name = (document.getElementById("newTenantName").value || "").trim();
+  const mobile = (document.getElementById("newTenantMobile").value || "").trim();
+  const address = (document.getElementById("newTenantAddress").value || "").trim();
+  const deposit = Number(document.getElementById("newTenantDeposit").value) || 0;
+  const rent = Number(document.getElementById("newTenantRent").value) || 0;
+  if(!name){ alert("ভাড়াটিয়ার নাম লিখুন।"); return; }
+  const tenants = getTenants();
+  tenants.push({ name, mobile, address, deposit, remainingDeposit: deposit, rent });
+  saveTenants(tenants);
+  localStorage.setItem(STORAGE_KEYS.selectedTenant, String(tenants.length - 1));
+  populateTenantSelect(String(tenants.length - 1));
+  document.getElementById("newTenantName").value = "";
+  document.getElementById("newTenantMobile").value = "";
+  document.getElementById("newTenantAddress").value = "";
+  document.getElementById("newTenantDeposit").value = "";
+  document.getElementById("newTenantRent").value = "";
+}
+
+function selectTenant(idxStr){
+  const tenants = getTenants();
+  const idx = Number(idxStr);
+  if(idxStr === "" || Number.isNaN(idx) || idx < 0 || !tenants[idx]){
+    document.getElementById("tenant").value = "";
+    document.getElementById("tenantmobile").value = "";
+    document.getElementById("tenantaddress").value = "";
+    document.getElementById("originaldeposit").value = 0;
+    document.getElementById("opening").value = 0;
+    document.getElementById("rent").value = 0;
+    updateAll(false);
+    return;
+  }
+  localStorage.setItem(STORAGE_KEYS.selectedTenant, String(idx));
+  const t = tenants[idx];
+  document.getElementById("tenant").value = t.name || "";
+  document.getElementById("tenantmobile").value = t.mobile || "";
+  document.getElementById("tenantaddress").value = t.address || "";
+  document.getElementById("originaldeposit").value = Number(t.deposit) || 0;
+  document.getElementById("opening").value = Number(t.remainingDeposit ?? t.deposit) || 0;
+  document.getElementById("rent").value = Number(t.rent) || 0;
+  updateAll(false);
+}
+
+function deleteTenant(){
+  if(currentUserRole !== "admin") return;
+  const sel = document.getElementById("tenantSelect");
+  const idx = Number(sel.value);
+  const tenants = getTenants();
+  if(sel.value === "" || !tenants[idx]){ alert("বাতিল করার জন্য একটি ভাড়াটিয়া নির্বাচন করুন।"); return; }
+  if(!confirm(`"${tenants[idx].name}"-এর তথ্য বাতিল করতে চান?`)) return;
+  tenants.splice(idx, 1);
+  saveTenants(tenants);
+  localStorage.removeItem(STORAGE_KEYS.selectedTenant);
+  populateTenantSelect("");
+  selectTenant("");
+}
+
+function updateAll(persistDeposit = true){
+  const rent = Math.max(0, Number(document.getElementById("rent").value) || 0);
+  const opening = Math.max(0, Number(document.getElementById("opening").value) || 0);
+  const rawAdj = rent * 0.10;
+  const adjustment = Math.min(opening, rawAdj);
+  const closing = Math.max(0, opening - adjustment);
+  const net = Math.max(0, rent - adjustment);
+  const owner1Count = net * 0.50;
+
+  const cash = Math.max(0, Number(document.getElementById("cash").value) || 0);
+  const bank = Math.max(0, Number(document.getElementById("bank").value) || 0);
+  const totalPaid = cash + bank;
+  const owner1Cash = cash * 0.50;
+  const owner1Bank = bank * 0.50;
+
+  const monthStr = getCurrentMonthLabel();
+  document.getElementById("rentmonth").value = monthStr;
+  const tName = (document.getElementById("tenant").value || "MM").trim().slice(0, 8);
+  document.getElementById("receiptno").value = `MIR-${monthStr.replace("-", "")}-${tName.replace(/\s+/g, "")}`;
+
+  document.getElementById("adjustment").value = adjustment.toFixed(2);
+  document.getElementById("closing").value = closing.toFixed(2);
+  document.getElementById("net").value = net.toFixed(2);
+  document.getElementById("owner1Count").value = owner1Count.toFixed(2);
+  document.getElementById("owner1Cash").value = owner1Cash.toFixed(2);
+  document.getElementById("owner1Bank").value = owner1Bank.toFixed(2);
+
+  document.getElementById("showNet").textContent = formatBDT(net);
+  document.getElementById("showPaid").textContent = formatBDT(totalPaid);
+  document.getElementById("showOwner1Count").textContent = formatBDT(owner1Count);
+
+  if(persistDeposit && currentUserRole === "admin"){
+    const idxStr = document.getElementById("tenantSelect").value;
+    const tenants = getTenants();
+    if(idxStr !== "" && tenants[Number(idxStr)]){
+      tenants[Number(idxStr)].remainingDeposit = closing;
+      tenants[Number(idxStr)].rent = rent;
+      saveTenants(tenants);
+    }
+  }
+}
+
+function getLogoSVG(className = "receipt-mini-logo"){
+  return `
+    <svg class="${className}" viewBox="0 0 150 110" xmlns="http://www.w3.org/2000/svg">
+      <rect x="15" y="25" width="120" height="75" rx="6" fill="#cbd5e1" opacity="0.35"/>
+      <path d="M 10 25 Q 75 10 140 25" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+      <line x1="6" y1="100" x2="144" y2="100" stroke="#0f2942" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 16 100 L 16 22 L 75 72 L 134 22 L 134 100 Z" fill="#d97706" opacity="0.22"/>
+      <path d="M 16 100 L 16 22 L 75 72 L 134 22 L 134 100" fill="none" stroke="#0f2942" stroke-width="9.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M 16 100 L 16 22 L 75 72 L 134 22 L 134 100" fill="none" stroke="#f59e0b" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+function buildReceiptHTML(copyType){
+  const copyLabels = {
+    owner: "মালিকের কপি — মাসিক ভাড়া আদায়ের হিসাব (মালিক ১ - ৫০% কাউন্ট)",
+    tenant: "ভাড়াটিয়ার কপি — মাসিক ভাড়া আদায়ের হিসাব",
+    bank: "ব্যাংক জমার রসিদ কপি — মাসিক ভাড়া আদায়ের হিসাব"
+  };
+  const owner1 = document.getElementById("owner1").value;
+  const owner1Mobile = document.getElementById("owner1mobile").value;
+  const owner1Address = document.getElementById("owner1address").value;
+  const owner2 = document.getElementById("owner2").value;
+  const owner2Mobile = document.getElementById("owner2mobile").value;
+  const owner2Address = document.getElementById("owner2address").value;
+
+  const tenant = document.getElementById("tenant").value || "—";
+  const tenantMobile = document.getElementById("tenantmobile").value || "—";
+  const tenantAddress = document.getElementById("tenantaddress").value || "—";
+  const rentMonthRaw = document.getElementById("rentmonth").value;
+  const rentMonthBn = formatBanglaMonth(rentMonthRaw);
+  const receiptNo = document.getElementById("receiptno").value;
+  const rent = Number(document.getElementById("rent").value) || 0;
+  const originalDeposit = Number(document.getElementById("originaldeposit").value) || 0;
+  const opening = Number(document.getElementById("opening").value) || 0;
+  const adjustment = Number(document.getElementById("adjustment").value) || 0;
+  const closing = Number(document.getElementById("closing").value) || 0;
+  const net = Number(document.getElementById("net").value) || 0;
+  const cash = Number(document.getElementById("cash").value) || 0;
+  const bank = Number(document.getElementById("bank").value) || 0;
+  const owner1Cash = cash * 0.50;
+  const owner1Bank = bank * 0.50;
+  const owner1Count = net * 0.50;
+  const bankName = document.getElementById("bankname").value;
+  const branch = document.getElementById("branch").value;
+  const bankDate = document.getElementById("bankdate").value;
+  const bankRef = document.getElementById("bankref").value;
+  const landArea = document.getElementById("landarea").value;
+  const dag = document.getElementById("dag").value;
+  const khatian = document.getElementById("khatian").value;
+  const mutation = document.getElementById("mutation").value;
+
+  const extraBankRows = (bankName || branch || bankDate || bankRef)
+    ? `<tr><th>ব্যাংক / শাখা / তারিখ / রেফারেন্স</th><td>${bankName || "—"} | ${branch || "—"} | ${formatDMY(bankDate)} | ${bankRef || "—"}</td></tr>`
+    : "";
+
+  const now = new Date();
+  const printStamp = `${String(now.getDate()).padStart(2,"0")}-${String(now.getMonth()+1).padStart(2,"0")}-${now.getFullYear()} ${now.toLocaleTimeString("bn-BD")}`;
+
+  return `
+    <div class="print-timestamp">প্রিন্ট তারিখ ও সময়: ${printStamp}</div>
+    <div class="receipt-top-brand">
+      ${getLogoSVG("receipt-mini-logo")}
+      <h2>মীর মার্কেট এবং ল্যান্ড</h2>
+      <div class="market-address">পাসপোর্ট অফিস সংলগ্ন, ঢাকা-রায়পুর রোড</div>
+    </div>
+
+    <div class="receipt-owners-box">
+      <div><strong>মালিক ১ (ভাড়া কাউন্ট ৫০%):</strong> ${owner1} — <strong>মোবাইল:</strong> ${owner1Mobile}</div>
+      <div style="margin-bottom:4px;"><strong>ঠিকানা:</strong> ${owner1Address}</div>
+      <div><strong>মালিক ২:</strong> ${owner2} — <strong>মোবাইল:</strong> ${owner2Mobile}</div>
+      <div><strong>ঠিকানা:</strong> ${owner2Address}</div>
+    </div>
+
+    <div class="kind">${copyLabels[copyType] || "মাসিক ভাড়া আদায়ের হিসাব"}</div>
+
+    <table class="receipt-kv-table">
+      <thead>
+        <tr><th>বিবরণ</th><th>তথ্য</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>ভাড়ার মাস</th><td>${rentMonthBn}</td></tr>
+        <tr><th>রসিদ নম্বর</th><td>${receiptNo}</td></tr>
+        <tr><th>ভাড়াটিয়ার নাম</th><td>${tenant}</td></tr>
+        <tr><th>ঠিকানা</th><td>${tenantAddress}</td></tr>
+        <tr><th>মোবাইল</th><td>${tenantMobile}</td></tr>
+        <tr><th>জমির পরিমাণ</th><td>${landArea}</td></tr>
+        <tr><th>দাগ / খতিয়ান</th><td>${dag} / ${khatian}</td></tr>
+        <tr><th>জমাখারিজ খতিয়ান</th><td>${mutation}</td></tr>
+        <tr><th>মোট মাসিক ভাড়া</th><td>${formatBDT(rent)}</td></tr>
+        <tr><th>মূল মোট জামানত</th><td>${formatBDT(originalDeposit)}</td></tr>
+        <tr><th>জামানত (মাসের শুরুতে)</th><td>${formatBDT(opening)}</td></tr>
+        <tr><th>জামানত থেকে সমন্বয় (১০%)</th><td>${formatBDT(adjustment)}</td></tr>
+        <tr><th>সমন্বয়ের পর জামানত</th><td>${formatBDT(closing)}</td></tr>
+        <tr class="highlight-row"><th>সমন্বয়ের পর প্রদেয় ভাড়া</th><td>${formatBDT(net)}</td></tr>
+        <tr><th>নগদে গ্রহণ</th><td>${formatBDT(cash)}</td></tr>
+        <tr class="highlight-row"><th>মালিক ১ নগদে গ্রহণ</th><td>${formatBDT(owner1Cash)}</td></tr>
+        <tr><th>ব্যাংকে গ্রহণ</th><td>${formatBDT(bank)}</td></tr>
+        <tr class="highlight-row"><th>মালিক ১ ব্যাংকে জমা/গ্রহণ</th><td>${formatBDT(owner1Bank)}</td></tr>
+        <tr><th>মোট গ্রহণ</th><td>${formatBDT(cash + bank)}</td></tr>
+        ${extraBankRows}
+        <tr class="highlight-row"><th>মালিক ১ (৫০% অংশ - প্রদেয় ভাড়ার ওপর)</th><td>${owner1} (${formatBDT(owner1Count)})</td></tr>
+      </tbody>
+    </table>
+
+    <div class="signatures">
+      <div>ভাড়া গ্রহণকারীর স্বাক্ষর</div>
+      <div>হিসাব প্রস্তুতকারীর স্বাক্ষর</div>
+    </div>
+    <div class="terms-note">সম্পূর্ণ ডিজিটাল হিসাব ব্যবস্থাপনা ও রসিদ সিস্টেম থেকে তৈরি, যাহার সকল শর্ত মীর মার্কেট এবং ল্যান্ড মালিক।</div>
+  `;
+}
+
+function triggerCleanPrint(modeClass){
+  document.body.classList.add(modeClass);
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove(modeClass);
+  }, 400);
+}
+
+function printCopy(copyType){
+  updateAll(false);
+  const rec = document.getElementById("receipt");
+  rec.innerHTML = buildReceiptHTML(copyType);
+  rec.style.display = "block";
+  triggerCleanPrint("printing-receipt");
+}
+
+function printAllReceipts(){
+  updateAll(false);
+  const rec = document.getElementById("receipt");
+  rec.innerHTML = `
+    ${buildReceiptHTML("owner")}
+    <div class="receipt-page-break"></div>
+    ${buildReceiptHTML("tenant")}
+    <div class="receipt-page-break"></div>
+    ${buildReceiptHTML("bank")}
+  `;
+  rec.style.display = "block";
+  triggerCleanPrint("printing-receipt");
+}
+
+function archiveCurrentMonth(){
+  if(currentUserRole !== "admin") return;
+  updateAll(true);
+  const list = getArchive();
+  const now = new Date();
+  const savedStamp = `${String(now.getDate()).padStart(2,"0")}-${String(now.getMonth()+1).padStart(2,"0")}-${now.getFullYear()} ${now.toLocaleTimeString("bn-BD")}`;
+  list.unshift({
+    savedAt: savedStamp,
+    receiptNo: document.getElementById("receiptno").value,
+    month: document.getElementById("rentmonth").value,
+    tenant: document.getElementById("tenant").value || "—",
+    net: Number(document.getElementById("net").value) || 0,
+    paid: (Number(document.getElementById("cash").value) || 0) + (Number(document.getElementById("bank").value) || 0),
+    html: buildReceiptHTML("owner")
+  });
+  localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(list));
+  renderArchiveTable();
+  alert("বর্তমান মাসের রসিদ আর্কাইভে সংরক্ষণ করা হয়েছে।");
+}
+
+function getArchive(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.archive) || "[]"); }
+  catch(e){ return []; }
+}
+
+function renderArchiveTable(){
+  const tbody = document.getElementById("archiveTableBody");
+  const list = getArchive();
+  if(!list.length){
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b">কোনো আর্কাইভ রসিদ নেই</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map((item, idx) => `
+    <tr>
+      <td>${item.savedAt}</td>
+      <td>${item.receiptNo}</td>
+      <td>${item.month}</td>
+      <td>${item.tenant}</td>
+      <td>${formatBDT(item.net)}</td>
+      <td>${formatBDT(item.paid)}</td>
+      <td>
+        <button type="button" class="green small-btn" onclick="viewArchivedReceipt(${idx})">দেখুন</button>
+        <button type="button" class="danger small-btn admin-only" onclick="deleteArchivedReceipt(${idx})">মুছুন</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function viewArchivedReceipt(idx){
+  const list = getArchive();
+  if(!list[idx]) return;
+  switchTab("rentTab", document.querySelector(".app-menu button"));
+  const rec = document.getElementById("receipt");
+  rec.innerHTML = list[idx].html;
+  rec.style.display = "block";
+  rec.scrollIntoView({ behavior: "smooth" });
+}
+
+function deleteArchivedReceipt(idx){
+  if(currentUserRole !== "admin") return;
+  const list = getArchive();
+  list.splice(idx, 1);
+  localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(list));
+  renderArchiveTable();
+}
+
+function getLandRecords(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.allLand) || "[]"); }
+  catch(e){ return []; }
+}
+
+function saveLandRecord(){
+  if(currentUserRole !== "admin") return;
+  const deedNo = (document.getElementById("landDeedNo").value || "").trim();
+  const location = (document.getElementById("landLocation").value || "").trim();
+  const donor = (document.getElementById("landDonorName").value || "").trim();
+  const recipient = (document.getElementById("landRecipientName").value || "").trim();
+  const share = (document.getElementById("landDeedShare").value || "").trim();
+  if(!deedNo || !location || !donor || !recipient || !share){
+    alert("দলিল নং, জায়গার নাম, দাতা, গ্রহীতা এবং অংশের পরিমাণ লিখুন।");
+    return;
+  }
+  const record = {
+    deedNo, donor, recipient, location, share,
+    regYear: (document.getElementById("landRegYear").value || "").trim(),
+    csKhatian: (document.getElementById("landCsKhatian").value || "").trim(),
+    csDag: (document.getElementById("landCsDag").value || "").trim(),
+    psKhatian: (document.getElementById("landPsKhatian").value || "").trim(),
+    psDag: (document.getElementById("landPsDag").value || "").trim(),
+    saKhatian: (document.getElementById("landSaKhatian").value || "").trim(),
+    saDag: (document.getElementById("landSaDag").value || "").trim(),
+    rsKhatian: (document.getElementById("landRsKhatian").value || "").trim(),
+    rsDag: (document.getElementById("landRsDag").value || "").trim(),
+    oldPsKhatian: (document.getElementById("landOldPsKhatian").value || "").trim(),
+    oldPsDag: (document.getElementById("landOldPsDag").value || "").trim()
+  };
+
+  const list = getLandRecords();
+  if(editLandIndex >= 0 && list[editLandIndex]){
+    list[editLandIndex] = record;
+  } else {
+    list.push(record);
+  }
+  localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(list));
+  cancelEditLand();
+  renderLandTable();
+}
+
+function startEditLand(idx){
+  if(currentUserRole !== "admin") return;
+  const list = getLandRecords();
+  const r = list[idx];
+  if(!r) return;
+  editLandIndex = idx;
+  document.getElementById("landDeedNo").value = r.deedNo || "";
+  document.getElementById("landLocation").value = r.location || "";
+  document.getElementById("landDonorName").value = r.donor || "";
+  document.getElementById("landRecipientName").value = r.recipient || "";
+  document.getElementById("landDeedShare").value = r.share || "";
+  document.getElementById("landRegYear").value = r.regYear || "";
+  document.getElementById("landCsKhatian").value = r.csKhatian || "";
+  document.getElementById("landCsDag").value = r.csDag || "";
+  document.getElementById("landPsKhatian").value = r.psKhatian || "";
+  document.getElementById("landPsDag").value = r.psDag || "";
+  document.getElementById("landSaKhatian").value = r.saKhatian || "";
+  document.getElementById("landSaDag").value = r.saDag || "";
+  document.getElementById("landRsKhatian").value = r.rsKhatian || "";
+  document.getElementById("landRsDag").value = r.rsDag || "";
+  document.getElementById("landOldPsKhatian").value = r.oldPsKhatian || "";
+  document.getElementById("landOldPsDag").value = r.oldPsDag || "";
+  document.getElementById("saveLandBtn").textContent = "✓ দলিলের তথ্য আপডেট করুন";
+  document.getElementById("cancelLandEditBtn").style.display = "inline-block";
+}
+
+function cancelEditLand(){
+  editLandIndex = -1;
+  ["landDeedNo","landLocation","landDonorName","landRecipientName","landDeedShare","landRegYear",
+   "landCsKhatian","landCsDag","landPsKhatian","landPsDag","landSaKhatian","landSaDag",
+   "landRsKhatian","landRsDag","landOldPsKhatian","landOldPsDag"].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.value = "";
+  });
+  document.getElementById("saveLandBtn").textContent = "+ দলিল ও জমির তথ্য স্থায়ীভাবে সংরক্ষণ করুন";
+  document.getElementById("cancelLandEditBtn").style.display = "none";
+}
+
+function deleteLandRecord(idx){
+  if(currentUserRole !== "admin") return;
+  if(!confirm("এই দলিলের তথ্যটি বাতিল করতে চান?")) return;
+  const list = getLandRecords();
+  list.splice(idx, 1);
+  localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(list));
+  renderLandTable();
+}
+
+function renderLandTable(){
+  const tbody = document.getElementById("allLandTableBody");
+  const list = getLandRecords();
+  if(!list.length){
+    tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;color:#64748b">কোনো দলিল বা জমির তথ্য সংরক্ষিত নেই</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map((r, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td>${r.deedNo}</td>
+      <td>${r.donor}</td>
+      <td>${r.recipient}</td>
+      <td>${r.location}</td>
+      <td>${r.share}</td>
+      <td>${r.regYear || "—"}</td>
+      <td>খ: ${r.csKhatian || "—"}<br>দাগ: ${r.csDag || "—"}</td>
+      <td>খ: ${r.psKhatian || "—"}<br>দাগ: ${r.psDag || "—"}</td>
+      <td>খ: ${r.saKhatian || "—"}<br>দাগ: ${r.saDag || "—"}</td>
+      <td>খ: ${r.rsKhatian || "—"}<br>দাগ: ${r.rsDag || "—"}</td>
+      <td>খ: ${r.oldPsKhatian || "—"}<br>দাগ: ${r.oldPsDag || "—"}</td>
+      <td>
+        <span class="fixed-badge">স্থায়ী ফিক্সড</span>
+        <div class="admin-only" style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" class="small-btn" onclick="startEditLand(${idx})">এডিট</button>
+          <button type="button" class="danger small-btn" onclick="deleteLandRecord(${idx})">মুছুন</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function printAllLandLandscape(){
+  const area = document.getElementById("allLandPrintArea").innerHTML;
+  const win = window.open("", "_blank");
+  if(!win){
+    alert("পপ-আপ ব্লক করা আছে। অনুগ্রহ করে ব্রাউজারের পপ-আপ অনুমতি দিন অথবা সরাসরি প্রিন্ট ব্যবহার করুন।");
+    return;
+  }
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>মীর সকল ল্যান্ড</title>
+    <style>
+      @page{size:A4 landscape;margin:0.2in;}
+      body{font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif;font-size:12px;color:#111827;margin:0;padding:6px;}
+      h3{text-align:center;color:#174a78;margin-bottom:8px;}
+      table{width:100%;border-collapse:collapse;}
+      th,td{border:1px solid #334155;padding:6px;text-align:left;font-size:11px;}
+      th{background:#eef5fb;}
+      .admin-only,.fixed-badge{display:none !important;}
+    </style></head><body>${area}</body></html>`);
+  win.document.close();
+  win.focus();
+  setTimeout(() => { win.print(); }, 200);
+}
+
+function getIncomeList(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.income) || "[]"); }
+  catch(e){ return []; }
+}
+
+function addIncomeRecord(){
+  if(currentUserRole !== "admin") return;
+  const date = document.getElementById("incDate").value || getTodayDateString();
+  const category = document.getElementById("incCategory").value;
+  const amount = Number(document.getElementById("incAmount").value) || 0;
+  const note = (document.getElementById("incNote").value || "").trim();
+  if(amount <= 0){ alert("সঠিক টাকার পরিমাণ লিখুন।"); return; }
+  const list = getIncomeList();
+  const item = { date, category, amount, note };
+  if(editIncomeIndex >= 0 && list[editIncomeIndex]){
+    list[editIncomeIndex] = item;
+  } else {
+    list.push(item);
+  }
+  localStorage
