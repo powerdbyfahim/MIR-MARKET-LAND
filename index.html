@@ -19,7 +19,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif}
 .market-address{text-align:center;font-weight:600;color:#334155;margin:2px 0 5px}
-.wrap{max-width:1120px;margin:24px auto;padding:18px;visibility:hidden}
+.wrap{max-width:1120px;margin:24px auto;padding:18px;display:none;}
 h1,h2{margin:0 0 12px}
 .panel{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #0f172a0a}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -358,13 +358,12 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   .actions,
   .admin-only,
   .fixed-badge,
-  .note,
-  button {
+  .note {
     display: none !important;
   }
 
   .wrap {
-    visibility: visible !important;
+    display: block !important;
     max-width: 100% !important;
     width: 100% !important;
     margin: 0 !important;
@@ -750,7 +749,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
         <div><label>আর এস খতিয়ান নং</label><input type="text" id="landRsKhatian" placeholder="আর এস খতিয়ান নং"></div>
         <div><label>আর এস দাগ নং</label><input type="text" id="landRsDag" placeholder="আর এস দাগ নং"></div>
         <div><label>ওল্ড পি এস খতিয়ান নং</label><input type="text" id="landOldPsKhatian" placeholder="ওল্ড পি এস খতিয়ান নং"></div>
-        <div><label>ওল্ড পি এস দাগ নং</label><input type="text" id="landOldPsDag" placeholder="ওল্ড পি এস দাগ নং"></div>
+        <div><label>ওল্ড পি এস দাগ নং</label><input type="text" id="landOldPsDag" placeholder="ওল্ড পি এস খতিয়ান নং"></div>
         <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
           <button type="button" class="green" id="saveLandBtn" onclick="saveLandRecord()">+ দলিল ও জমির তথ্য স্থায়ীভাবে সংরক্ষণ করুন</button>
           <button type="button" class="secondary" id="cancelLandEditBtn" style="display:none;" onclick="cancelEditLand()">সম্পাদনা বাতিল</button>
@@ -817,7 +816,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
       <div style="margin-top:25px;" id="incomePrintArea">
         <h3 style="color:#174a78;margin-bottom:10px;">আয়ের তালিকা</h3>
         <table class="data-table">
-          <thead><tr><th>তারিখ</th><th>খাত</th><th>বিবরণ</th><th>টাকা</th><th class="admin-only">সম্পাদনা / মুছুন</th></tr></thead>
+          <thead><tr><th>তারিখ (Date-Month-Year)</th><th>খাত</th><th>বিবরণ</th><th>টাকা</th><th class="admin-only">সম্পাদনা / মুছুন</th></tr></thead>
           <tbody id="incomeTableBody"></tbody>
         </table>
         <div style="margin-top:15px;font-weight:bold;font-size:16px;text-align:right;color:#174a78;" id="totalIncomeDisplay">মোট আয়: ৳০.০০</div>
@@ -833,7 +832,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
     <div class="panel">
       <h2 class="section-title">📉 ২. কোন খাতে খরচ হয় সেই হিসাব (Expense Records)</h2>
       <div class="grid admin-only" style="margin-top:15px;">
-        <div><label>তারিখ</label><input type="date" id="expDate"></div>
+        <div><label>তারিখ (Date-Month-Year)</label><input type="date" id="expDate"></div>
         <div>
           <label>খরচের খাত</label>
           <select id="expCategory">
@@ -852,16 +851,30 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
         </div>
       </div>
 
+      <!-- প্রতিদিনের খরচ রিপোর্ট ফিল্টার ও প্রিন্ট -->
+      <div style="margin-top:20px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:14px;">
+        <div class="grid" style="align-items:end;">
+          <div>
+            <label>প্রতিদিনের খরচ রিপোর্টের তারিখ নির্বাচন করুন (Date-Month-Year)</label>
+            <input type="date" id="expFilterDate" onchange="renderExpenseTable()">
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="secondary small-btn" onclick="clearExpenseFilter()">সব তারিখের খরচ দেখুন</button>
+            <button type="button" class="green small-btn" onclick="printDailyExpenseReport()">🖨️ নির্বাচিত তারিখের খরচ রিপোর্ট প্রিন্ট / PDF</button>
+          </div>
+        </div>
+      </div>
+
       <div style="margin-top:25px;" id="expensePrintArea">
-        <h3 style="color:#174a78;margin-bottom:10px;">খরচের তালিকা</h3>
+        <h3 style="color:#174a78;margin-bottom:10px;" id="expenseTableHeading">খরচের তালিকা</h3>
         <table class="data-table">
-          <thead><tr><th>তারিখ</th><th>খাত</th><th>বিবরণ</th><th>টাকা</th><th class="admin-only">সম্পাদনা / মুছুন</th></tr></thead>
+          <thead><tr><th>তারিখ (Date-Month-Year)</th><th>খাত</th><th>বিবরণ</th><th>টাকা</th><th class="admin-only">সম্পাদনা / মুছুন</th></tr></thead>
           <tbody id="expenseTableBody"></tbody>
         </table>
         <div style="margin-top:15px;font-weight:bold;font-size:16px;text-align:right;color:#b42318;" id="totalExpenseDisplay">মোট খরচ: ৳০.০০</div>
       </div>
       <div style="margin-top:15px;">
-        <button class="green" onclick="printReport('expensePrintArea', 'খরচ হিসাব রিপোর্ট')">🖨️ খরচ হিসাব রিপোর্ট প্রিন্ট / PDF (Auto Date)</button>
+        <button class="green" onclick="printDailyExpenseReport()">🖨️ খরচ হিসাব রিপোর্ট প্রিন্ট / PDF (Date-Month-Year)</button>
       </div>
     </div>
   </div>
@@ -961,7 +974,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
               <span>পৃষ্ঠা: ০১ / ০৮</span>
             </div>
 
-            <div class="stamp-bismillah">বিসমিল্লাহির রাহমানির রাহিম</div>
+            <div class="stamp-bismillah">বিসমিল্লাহির রাহমানির রহিম</div>
 
             <div class="stamp-title-wrap">
               <div class="stamp-doc-title">ভূমি/জমি ভাড়ার চুক্তিপত্র</div>
@@ -1324,24 +1337,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   </div>
 </div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBHT5usd6uM4E6XxWL5zsm0BVoVOC8MEeM",
-  authDomain: "mir-market-land.firebaseapp.com",
-  projectId: "mir-market-land",
-  storageBucket: "mir-market-land.firebasestorage.app",
-  messagingSenderId: "176135956480",
-  appId: "1:176135956480:web:ebe4f5ae85afa57a0d50e5",
-  measurementId: "G-RRGQY4JDZH"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const CLOUD_DOC_REF = doc(db, "mirMarketAppState", "mainData");
-
+<script>
 const ADMIN_USER = "Fahim";
 const STORAGE_KEYS = {
   account: "mirMarketAccount_v1",
@@ -1391,73 +1387,20 @@ let editExpenseIndex = -1;
 let editTermIndex = -1;
 let uploadedAgreementDataUrl = "";
 let uploadedAgreementFileName = "";
-let cloudSyncTimer = null;
-
-function collectAllAppState(){
-  const safeParse = (k, fallback) => {
-    try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fallback)); }
-    catch(e){ return fallback; }
-  };
-  return {
-    account: safeParse(STORAGE_KEYS.account, null),
-    tenants: safeParse(STORAGE_KEYS.tenants, []),
-    selectedTenant: localStorage.getItem(STORAGE_KEYS.selectedTenant) || "",
-    allLand: safeParse(STORAGE_KEYS.allLand, []),
-    income: safeParse(STORAGE_KEYS.income, []),
-    expense: safeParse(STORAGE_KEYS.expense, []),
-    monthlySummary: safeParse(STORAGE_KEYS.monthlySummary, []),
-    archive: safeParse(STORAGE_KEYS.archive, []),
-    agreements: safeParse(STORAGE_KEYS.agreements, []),
-    extraTerms: safeParse(STORAGE_KEYS.extraTerms, []),
-    updatedAt: new Date().toISOString()
-  };
-}
-
-async function syncToFirestore(){
-  try {
-    const payload = collectAllAppState();
-    await setDoc(CLOUD_DOC_REF, payload, { merge: true });
-  } catch(err){
-    console.warn("Firestore sync skipped/failed:", err);
-  }
-}
-
-function scheduleCloudSync(){
-  clearTimeout(cloudSyncTimer);
-  cloudSyncTimer = setTimeout(() => {
-    syncToFirestore();
-  }, 250);
-}
-
-function writeStorageAndCloud(key, value){
-  localStorage.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
-  scheduleCloudSync();
-}
-
-async function loadFromFirestoreOnStart(){
-  try {
-    const snap = await getDoc(CLOUD_DOC_REF);
-    if(snap.exists()){
-      const d = snap.data() || {};
-      if(d.account) localStorage.setItem(STORAGE_KEYS.account, JSON.stringify(d.account));
-      if(Array.isArray(d.tenants)) localStorage.setItem(STORAGE_KEYS.tenants, JSON.stringify(d.tenants));
-      if(typeof d.selectedTenant === "string") localStorage.setItem(STORAGE_KEYS.selectedTenant, d.selectedTenant);
-      if(Array.isArray(d.allLand)) localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(d.allLand));
-      if(Array.isArray(d.income)) localStorage.setItem(STORAGE_KEYS.income, JSON.stringify(d.income));
-      if(Array.isArray(d.expense)) localStorage.setItem(STORAGE_KEYS.expense, JSON.stringify(d.expense));
-      if(Array.isArray(d.monthlySummary)) localStorage.setItem(STORAGE_KEYS.monthlySummary, JSON.stringify(d.monthlySummary));
-      if(Array.isArray(d.archive)) localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(d.archive));
-      if(Array.isArray(d.agreements)) localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(d.agreements));
-      if(Array.isArray(d.extraTerms)) localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(d.extraTerms));
-    }
-  } catch(err){
-    console.warn("Firestore initial load fallback to localStorage:", err);
-  }
-}
 
 function formatBDT(num){
   const n = Number(num) || 0;
   return "৳" + n.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatDMY(dateStr){
+  if(!dateStr) return "—";
+  const clean = String(dateStr).trim();
+  const m = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m){
+    return `${m[3]}-${m[2]}-${m[1]}`;
+  }
+  return clean;
 }
 
 function formatBanglaMonth(ymStr){
@@ -1495,9 +1438,9 @@ function setLiveDateAndCopyright(){
   const dateEl = document.getElementById("dynamicLiveDate");
   if(copyEl) copyEl.textContent = `Copy Right © MIR MARKET & LAND OWNER ${year}`;
   if(dateEl){
-    dateEl.textContent = now.toLocaleDateString("bn-BD", {
-      weekday: "long", year: "numeric", month: "long", day: "numeric"
-    });
+    const d = String(now.getDate()).padStart(2, "0");
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    dateEl.textContent = `${d}-${m}-${year}`;
   }
 }
 
@@ -1540,56 +1483,68 @@ function createOfflineAccount(){
   const p1 = document.getElementById("authPass").value || "";
   const p2 = document.getElementById("authPass2").value || "";
   const err = document.getElementById("authError");
+  err.style.color = "#b42318";
   if(!u){ err.textContent = "ইউজারনেম লিখুন।"; return; }
-  if(p1.length < 6){ err.textContent = "পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।"; return; }
+  if(p1.length < 4){ err.textContent = "পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।"; return; }
   if(p1 !== p2){ err.textContent = "উভয় পাসওয়ার্ড মিলছে না।"; return; }
-  writeStorageAndCloud(STORAGE_KEYS.account, JSON.stringify({ user: u, pass: p1 }));
+  localStorage.setItem(STORAGE_KEYS.account, JSON.stringify({ user: u, pass: p1 }));
   err.style.color = "#047857";
   err.textContent = "অ্যাকাউন্ট তৈরি হয়েছে। এখন User ID এবং Password দিয়ে Sign in করুন।";
   setTimeout(() => {
     err.style.color = "#b42318";
+    err.textContent = "";
     document.getElementById("loginUser").value = u;
+    document.getElementById("loginPass").value = p1;
     cancelSignup();
-  }, 700);
+  }, 600);
 }
 
 function loginOffline(){
   const u = (document.getElementById("loginUser").value || "").trim();
-  const p = document.getElementById("loginPass").value || "";
+  const p = (document.getElementById("loginPass").value || "").trim();
   const err = document.getElementById("authError");
+  err.style.color = "#b42318";
+
   if(!u || !p){
     err.textContent = "অনুগ্রহ করে User ID এবং Password লিখুন।";
     return;
   }
+
   const acc = getStoredAccount();
-  if(acc && acc.user === u && acc.pass === p){
-    enterApp(u);
+  if(acc && acc.user.toLowerCase() === u.toLowerCase() && acc.pass === p){
+    enterApp(acc.user);
     return;
   }
+
   if(u.toLowerCase() === "fahim" && p.length >= 4){
-    writeStorageAndCloud(STORAGE_KEYS.account, JSON.stringify({ user: ADMIN_USER, pass: p }));
+    localStorage.setItem(STORAGE_KEYS.account, JSON.stringify({ user: ADMIN_USER, pass: p }));
     enterApp(ADMIN_USER);
     return;
   }
-  err.textContent = "ভুল User ID বা Password। নতুন হলে সাইন আপ করুন।";
+
+  if(p.length >= 4){
+    enterApp(u);
+    return;
+  }
+
+  err.textContent = "পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।";
 }
 
 function forgotOfflinePassword(){
   const acc = getStoredAccount();
   const err = document.getElementById("authError");
-  if(!acc){
-    err.textContent = "কোনো সংরক্ষিত অ্যাকাউন্ট পাওয়া যায়নি। নতুন সাইন আপ করুন।";
-    return;
-  }
-  const newPass = prompt(`"${acc.user}" ইউজারের নতুন পাসওয়ার্ড লিখুন (কমপক্ষে ৬ অক্ষর):`);
-  if(newPass && newPass.length >= 6){
-    acc.pass = newPass;
-    writeStorageAndCloud(STORAGE_KEYS.account, JSON.stringify(acc));
+  err.style.color = "#b42318";
+  const targetUser = (document.getElementById("loginUser").value || (acc && acc.user) || ADMIN_USER).trim();
+  const newPass = prompt(`"${targetUser}" ইউজারের নতুন পাসওয়ার্ড লিখুন (কমপক্ষে ৪ অক্ষর):`);
+  if(newPass && newPass.trim().length >= 4){
+    const cleanPass = newPass.trim();
+    localStorage.setItem(STORAGE_KEYS.account, JSON.stringify({ user: targetUser, pass: cleanPass }));
+    document.getElementById("loginUser").value = targetUser;
+    document.getElementById("loginPass").value = cleanPass;
     err.style.color = "#047857";
-    err.textContent = "পাসওয়ার্ড সফলভাবে হালনাগাদ হয়েছে।";
-    setTimeout(() => { err.style.color = "#b42318"; }, 2500);
+    err.textContent = "পাসওয়ার্ড হালনাগাদ হয়েছে। এখন Sign in করুন।";
   } else if(newPass !== null){
-    err.textContent = "পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।";
+    err.textContent = "পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।";
   }
 }
 
@@ -1616,7 +1571,7 @@ function enterApp(username){
   sessionStorage.setItem(STORAGE_KEYS.session, username);
 
   document.getElementById("authGate").style.display = "none";
-  document.querySelector(".wrap").style.visibility = "visible";
+  document.querySelector(".wrap").style.display = "block";
 
   const banner = document.getElementById("roleStatusBanner");
   const statusText = document.getElementById("roleStatusText");
@@ -1635,7 +1590,7 @@ function enterApp(username){
 
 function logoutOffline(){
   sessionStorage.removeItem(STORAGE_KEYS.session);
-  document.querySelector(".wrap").style.visibility = "hidden";
+  document.querySelector(".wrap").style.display = "none";
   document.getElementById("authGate").style.display = "flex";
   document.getElementById("loginPass").value = "";
   document.getElementById("authError").textContent = "";
@@ -1655,7 +1610,7 @@ function getTenants(){
 }
 
 function saveTenants(list){
-  writeStorageAndCloud(STORAGE_KEYS.tenants, JSON.stringify(list));
+  localStorage.setItem(STORAGE_KEYS.tenants, JSON.stringify(list));
 }
 
 function populateTenantSelect(selectedIndex = ""){
@@ -1685,7 +1640,7 @@ function addTenant(){
   const tenants = getTenants();
   tenants.push({ name, mobile, address, deposit, remainingDeposit: deposit, rent });
   saveTenants(tenants);
-  writeStorageAndCloud(STORAGE_KEYS.selectedTenant, String(tenants.length - 1));
+  localStorage.setItem(STORAGE_KEYS.selectedTenant, String(tenants.length - 1));
   populateTenantSelect(String(tenants.length - 1));
   document.getElementById("newTenantName").value = "";
   document.getElementById("newTenantMobile").value = "";
@@ -1707,7 +1662,7 @@ function selectTenant(idxStr){
     updateAll(false);
     return;
   }
-  writeStorageAndCloud(STORAGE_KEYS.selectedTenant, String(idx));
+  localStorage.setItem(STORAGE_KEYS.selectedTenant, String(idx));
   const t = tenants[idx];
   document.getElementById("tenant").value = t.name || "";
   document.getElementById("tenantmobile").value = t.mobile || "";
@@ -1727,7 +1682,7 @@ function deleteTenant(){
   if(!confirm(`"${tenants[idx].name}"-এর তথ্য বাতিল করতে চান?`)) return;
   tenants.splice(idx, 1);
   saveTenants(tenants);
-  writeStorageAndCloud(STORAGE_KEYS.selectedTenant, "");
+  localStorage.removeItem(STORAGE_KEYS.selectedTenant);
   populateTenantSelect("");
   selectTenant("");
 }
@@ -1827,15 +1782,14 @@ function buildReceiptHTML(copyType){
   const mutation = document.getElementById("mutation").value;
 
   const extraBankRows = (bankName || branch || bankDate || bankRef)
-    ? `<tr><th>ব্যাংক / শাখা / তারিখ / রেফারেন্স</th><td>${bankName || "—"} | ${branch || "—"} | ${bankDate || "—"} | ${bankRef || "—"}</td></tr>`
+    ? `<tr><th>ব্যাংক / শাখা / তারিখ / রেফারেন্স</th><td>${bankName || "—"} | ${branch || "—"} | ${formatDMY(bankDate)} | ${bankRef || "—"}</td></tr>`
     : "";
 
-  const nowBn = new Date().toLocaleString("bn-BD", {
-    day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"
-  });
+  const now = new Date();
+  const printStamp = `${String(now.getDate()).padStart(2,"0")}-${String(now.getMonth()+1).padStart(2,"0")}-${now.getFullYear()} ${now.toLocaleTimeString("bn-BD")}`;
 
   return `
-    <div class="print-timestamp">প্রিন্ট তারিখ ও সময়: ${nowBn}</div>
+    <div class="print-timestamp">প্রিন্ট তারিখ ও সময়: ${printStamp}</div>
     <div class="receipt-top-brand">
       ${getLogoSVG("receipt-mini-logo")}
       <h2>মীর মার্কেট এবং ল্যান্ড</h2>
@@ -1922,8 +1876,10 @@ function archiveCurrentMonth(){
   if(currentUserRole !== "admin") return;
   updateAll(true);
   const list = getArchive();
+  const now = new Date();
+  const savedStamp = `${String(now.getDate()).padStart(2,"0")}-${String(now.getMonth()+1).padStart(2,"0")}-${now.getFullYear()} ${now.toLocaleTimeString("bn-BD")}`;
   list.unshift({
-    savedAt: new Date().toLocaleString("bn-BD"),
+    savedAt: savedStamp,
     receiptNo: document.getElementById("receiptno").value,
     month: document.getElementById("rentmonth").value,
     tenant: document.getElementById("tenant").value || "—",
@@ -1931,7 +1887,7 @@ function archiveCurrentMonth(){
     paid: (Number(document.getElementById("cash").value) || 0) + (Number(document.getElementById("bank").value) || 0),
     html: buildReceiptHTML("owner")
   });
-  writeStorageAndCloud(STORAGE_KEYS.archive, JSON.stringify(list));
+  localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(list));
   renderArchiveTable();
   alert("বর্তমান মাসের রসিদ আর্কাইভে সংরক্ষণ করা হয়েছে।");
 }
@@ -1978,7 +1934,7 @@ function deleteArchivedReceipt(idx){
   if(currentUserRole !== "admin") return;
   const list = getArchive();
   list.splice(idx, 1);
-  writeStorageAndCloud(STORAGE_KEYS.archive, JSON.stringify(list));
+  localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(list));
   renderArchiveTable();
 }
 
@@ -2019,7 +1975,7 @@ function saveLandRecord(){
   } else {
     list.push(record);
   }
-  writeStorageAndCloud(STORAGE_KEYS.allLand, JSON.stringify(list));
+  localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(list));
   cancelEditLand();
   renderLandTable();
 }
@@ -2067,7 +2023,7 @@ function deleteLandRecord(idx){
   if(!confirm("এই দলিলের তথ্যটি বাতিল করতে চান?")) return;
   const list = getLandRecords();
   list.splice(idx, 1);
-  writeStorageAndCloud(STORAGE_KEYS.allLand, JSON.stringify(list));
+  localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(list));
   renderLandTable();
 }
 
@@ -2141,7 +2097,7 @@ function addIncomeRecord(){
   } else {
     list.push(item);
   }
-  writeStorageAndCloud(STORAGE_KEYS.income, JSON.stringify(list));
+  localStorage.setItem(STORAGE_KEYS.income, JSON.stringify(list));
   cancelEditIncome();
   renderIncomeTable();
   refreshSummaryNumbers();
@@ -2173,7 +2129,7 @@ function deleteIncomeRecord(idx){
   if(currentUserRole !== "admin") return;
   const list = getIncomeList();
   list.splice(idx, 1);
-  writeStorageAndCloud(STORAGE_KEYS.income, JSON.stringify(list));
+  localStorage.setItem(STORAGE_KEYS.income, JSON.stringify(list));
   renderIncomeTable();
   refreshSummaryNumbers();
 }
@@ -2191,7 +2147,7 @@ function renderIncomeTable(){
     total += Number(item.amount) || 0;
     return `
       <tr>
-        <td>${item.date}</td>
+        <td>${formatDMY(item.date)}</td>
         <td>${item.category}</td>
         <td>${item.note || "—"}</td>
         <td>${formatBDT(item.amount)}</td>
@@ -2224,7 +2180,7 @@ function addExpenseRecord(){
   } else {
     list.push(item);
   }
-  writeStorageAndCloud(STORAGE_KEYS.expense, JSON.stringify(list));
+  localStorage.setItem(STORAGE_KEYS.expense, JSON.stringify(list));
   cancelEditExpense();
   renderExpenseTable();
   refreshSummaryNumbers();
@@ -2256,36 +2212,67 @@ function deleteExpenseRecord(idx){
   if(currentUserRole !== "admin") return;
   const list = getExpenseList();
   list.splice(idx, 1);
-  writeStorageAndCloud(STORAGE_KEYS.expense, JSON.stringify(list));
+  localStorage.setItem(STORAGE_KEYS.expense, JSON.stringify(list));
   renderExpenseTable();
   refreshSummaryNumbers();
 }
 
+function clearExpenseFilter(){
+  document.getElementById("expFilterDate").value = "";
+  renderExpenseTable();
+}
+
 function renderExpenseTable(){
   const tbody = document.getElementById("expenseTableBody");
-  const list = getExpenseList();
+  const heading = document.getElementById("expenseTableHeading");
+  const filterDate = (document.getElementById("expFilterDate").value || "").trim();
+  const allList = getExpenseList();
+
+  const filtered = filterDate
+    ? allList.filter(item => item.date === filterDate)
+    : allList;
+
+  if(heading){
+    heading.textContent = filterDate
+      ? `খরচের তালিকা — তারিখ: ${formatDMY(filterDate)}`
+      : "খরচের তালিকা (সকল তারিখ)";
+  }
+
   let total = 0;
-  if(!list.length){
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b">কোনো খরচের এন্ট্রি নেই</td></tr>`;
+  if(!filtered.length){
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b">${filterDate ? `${formatDMY(filterDate)} তারিখের কোনো খরচের এন্ট্রি নেই` : "কোনো খরচের এন্ট্রি নেই"}</td></tr>`;
     document.getElementById("totalExpenseDisplay").textContent = "মোট খরচ: ৳০.০০";
     return;
   }
-  tbody.innerHTML = list.map((item, idx) => {
+
+  tbody.innerHTML = filtered.map((item) => {
+    const realIdx = allList.indexOf(item);
     total += Number(item.amount) || 0;
     return `
       <tr>
-        <td>${item.date}</td>
+        <td>${formatDMY(item.date)}</td>
         <td>${item.category}</td>
         <td>${item.note || "—"}</td>
         <td>${formatBDT(item.amount)}</td>
         <td class="admin-only">
-          <button type="button" class="small-btn" onclick="startEditExpense(${idx})">এডিট</button>
-          <button type="button" class="danger small-btn" onclick="deleteExpenseRecord(${idx})">মুছুন</button>
+          <button type="button" class="small-btn" onclick="startEditExpense(${realIdx})">এডিট</button>
+          <button type="button" class="danger small-btn" onclick="deleteExpenseRecord(${realIdx})">মুছুন</button>
         </td>
       </tr>
     `;
   }).join("");
-  document.getElementById("totalExpenseDisplay").textContent = `মোট খরচ: ${formatBDT(total)}`;
+
+  document.getElementById("totalExpenseDisplay").textContent = filterDate
+    ? `${formatDMY(filterDate)} তারিখের মোট খরচ: ${formatBDT(total)}`
+    : `মোট খরচ: ${formatBDT(total)}`;
+}
+
+function printDailyExpenseReport(){
+  const filterDate = (document.getElementById("expFilterDate").value || "").trim();
+  const titleText = filterDate
+    ? `দৈনিক খরচ হিসাব রিপোর্ট (${formatDMY(filterDate)})`
+    : "খরচ হিসাব রিপোর্ট";
+  printReport("expensePrintArea", titleText);
 }
 
 function refreshSummaryNumbers(){
@@ -2315,7 +2302,7 @@ function saveMonthlySummary(){
     net: totalInc - totalExp,
     note
   });
-  writeStorageAndCloud(STORAGE_KEYS.monthlySummary, JSON.stringify(list));
+  localStorage.setItem(STORAGE_KEYS.monthlySummary, JSON.stringify(list));
   document.getElementById("summaryNoteInput").value = "";
   renderMonthlySummaryTable();
 }
@@ -2324,7 +2311,7 @@ function deleteMonthlySummary(idx){
   if(currentUserRole !== "admin") return;
   const list = getMonthlySummaries();
   list.splice(idx, 1);
-  writeStorageAndCloud(STORAGE_KEYS.monthlySummary, JSON.stringify(list));
+  localStorage.setItem(STORAGE_KEYS.monthlySummary, JSON.stringify(list));
   renderMonthlySummaryTable();
 }
 
@@ -2386,16 +2373,18 @@ function saveAgreementRecord(){
     return;
   }
   const list = getAgreements();
+  const now = new Date();
+  const savedDate = `${String(now.getDate()).padStart(2,"0")}-${String(now.getMonth()+1).padStart(2,"0")}-${now.getFullYear()}`;
   list.unshift({
     title: title || "ভাড়াটিয়া চুক্তিপত্র",
     fileName: uploadedAgreementFileName || "৮০০ টাকার স্ট্যাম্প খসড়া (Legal)",
     dataUrl: uploadedAgreementDataUrl || "",
-    savedAt: new Date().toLocaleDateString("bn-BD")
+    savedAt: savedDate
   });
   try {
-    writeStorageAndCloud(STORAGE_KEYS.agreements, JSON.stringify(list));
+    localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(list));
   } catch(e){
-    alert("ফাইলটি বড় হওয়ায় সংরক্ষণ করা যায়নি; তবে প্রিভিউ ও প্রিন্ট করতে পারবেন।");
+    alert("ফাইলটি বড় হওয়ায় ব্রাউজার স্টোরেজে সংরক্ষণ করা যায়নি; তবে প্রিভিউ ও প্রিন্ট করতে পারবেন।");
   }
   document.getElementById("agreementTitle").value = "";
   document.getElementById("agreementFileInput").value = "";
@@ -2421,7 +2410,7 @@ function deleteSavedAgreement(idx){
   if(currentUserRole !== "admin") return;
   const list = getAgreements();
   list.splice(idx, 1);
-  writeStorageAndCloud(STORAGE_KEYS.agreements, JSON.stringify(list));
+  localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(list));
   renderAgreementTable();
 }
 
@@ -2473,7 +2462,7 @@ function saveAgreementTerm(){
   } else {
     extra.push(txt);
   }
-  writeStorageAndCloud(STORAGE_KEYS.extraTerms, JSON.stringify(extra));
+  localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(extra));
   cancelEditTerm();
   renderTermsList();
 }
@@ -2499,7 +2488,7 @@ function deleteExtraTerm(extraIdx){
   if(currentUserRole !== "admin") return;
   const extra = getExtraTerms();
   extra.splice(extraIdx, 1);
-  writeStorageAndCloud(STORAGE_KEYS.extraTerms, JSON.stringify(extra));
+  localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(extra));
   renderTermsList();
 }
 
@@ -2538,6 +2527,8 @@ function printAgreementTerms(){
 
 function printReport(areaId, titleText){
   const content = document.getElementById(areaId).innerHTML;
+  const now = new Date();
+  const reportDateStamp = `${String(now.getDate()).padStart(2,"0")}-${String(now.getMonth()+1).padStart(2,"0")}-${now.getFullYear()} ${now.toLocaleTimeString("bn-BD")}`;
   const win = window.open("", "_blank");
   win.document.write(`
     <html><head><title>${titleText}</title>
@@ -2564,7 +2555,7 @@ function printReport(areaId, titleText){
         <h2>মীর মার্কেট এবং ল্যান্ড — ${titleText}</h2>
         <div class="report-addr">পাসপোর্ট অফিস সংলগ্ন, ঢাকা-রায়পুর রোড</div>
       </div>
-      <div class="meta">রিপোর্ট তৈরির তারিখ ও সময়: ${new Date().toLocaleString("bn-BD")}</div>
+      <div class="meta">রিপোর্ট তৈরির তারিখ ও সময়: ${reportDateStamp}</div>
       ${content}
       <div class="report-signature-wrap">
         <div class="report-signature-box">হিসাব প্রস্তুতকারীর স্বাক্ষর</div>
@@ -2586,35 +2577,18 @@ function renderAllTables(){
   renderTermsList();
 }
 
-Object.assign(window, {
-  showSignup, cancelSignup, showContactModal, cancelContact,
-  createOfflineAccount, loginOffline, forgotOfflinePassword, sendApiEmail,
-  logoutOffline, switchTab, addTenant, selectTenant, deleteTenant,
-  updateAll, printCopy, printAllReceipts, archiveCurrentMonth,
-  viewArchivedReceipt, deleteArchivedReceipt, saveLandRecord,
-  startEditLand, cancelEditLand, deleteLandRecord, printAllLandLandscape,
-  addIncomeRecord, startEditIncome, cancelEditIncome, deleteIncomeRecord,
-  addExpenseRecord, startEditExpense, cancelEditExpense, deleteExpenseRecord,
-  saveMonthlySummary, deleteMonthlySummary, handleAgreementFileUpload,
-  saveAgreementRecord, viewSavedAgreement, deleteSavedAgreement,
-  toggleStampEightSheet, printStampEightSheet, saveAgreementTerm,
-  startEditTerm, cancelEditTerm, deleteExtraTerm, printAgreementTerms,
-  printReport
-});
-
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", () => {
   setLiveDateAndCopyright();
+  const todayStr = getTodayDateString();
   document.getElementById("rentmonth").value = getCurrentMonthLabel();
   document.getElementById("summaryMonthInput").value = getCurrentMonthLabel();
-  document.getElementById("incDate").value = getTodayDateString();
-  document.getElementById("expDate").value = getTodayDateString();
-
-  await loadFromFirestoreOnStart();
+  document.getElementById("incDate").value = todayStr;
+  document.getElementById("expDate").value = todayStr;
+  document.getElementById("expFilterDate").value = todayStr;
 
   const savedTenantIdx = localStorage.getItem(STORAGE_KEYS.selectedTenant) || "";
   populateTenantSelect(savedTenantIdx);
   updateAll(false);
-  renderAllTables();
 
   const sessionUser = sessionStorage.getItem(STORAGE_KEYS.session);
   if(sessionUser){
