@@ -1493,12 +1493,33 @@ function formatBDT(num){
   return "৳" + n.toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function parseDateToTimestamp(dateStr){
+  if(!dateStr) return 0;
+  const s = String(dateStr).trim();
+  // YYYY-MM-DD
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(m){
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
+  }
+  // DD-MM-YYYY or DD/MM/YYYY
+  m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if(m){
+    return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
+  }
+  const parsed = Date.parse(s);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
 function formatDMY(dateStr){
   if(!dateStr) return "—";
   const clean = String(dateStr).trim();
-  const m = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  let m = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if(m){
-    return `${m[3]}-${m[2]}-${m[1]}`;
+    return `${String(m[3]).padStart(2,"0")}-${String(m[2]).padStart(2,"0")}-${m[1]}`;
+  }
+  m = clean.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if(m){
+    return `${String(m[1]).padStart(2,"0")}-${String(m[2]).padStart(2,"0")}-${m[3]}`;
   }
   return clean;
 }
@@ -2341,9 +2362,9 @@ function renderIncomeTable(){
     return;
   }
   const sortedList = list.map((item, idx) => ({ item, idx })).sort((a, b) => {
-    const da = String(a.item.date || "");
-    const db = String(b.item.date || "");
-    if(da !== db) return da.localeCompare(db);
+    const ta = parseDateToTimestamp(a.item.date);
+    const tb = parseDateToTimestamp(b.item.date);
+    if(ta !== tb) return ta - tb;
     return a.idx - b.idx;
   });
   tbody.innerHTML = sortedList.map(({ item, idx }) => {
@@ -2436,9 +2457,9 @@ function renderExpenseTable(){
 
   const indexedList = allList.map((item, realIdx) => ({ item, realIdx }));
   indexedList.sort((a, b) => {
-    const da = String(a.item.date || "");
-    const db = String(b.item.date || "");
-    if(da !== db) return da.localeCompare(db);
+    const ta = parseDateToTimestamp(a.item.date);
+    const tb = parseDateToTimestamp(b.item.date);
+    if(ta !== tb) return ta - tb;
     return a.realIdx - b.realIdx;
   });
 
