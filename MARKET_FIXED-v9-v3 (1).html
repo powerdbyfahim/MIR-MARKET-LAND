@@ -1684,16 +1684,51 @@ async function sendApiEmail(){
       })
     });
 
-    const data = await res.json();
-    if(res.ok && (data.success === "true" || data.success === true)){
+    let data = {};
+    try { data = await res.json(); } catch (_) {}
+
+    if(res.ok && (data.success === "true" || data.success === true || data.message)){
       statusEl.style.color = "#047857";
-      statusEl.textContent = "আপনার বার্তাটি সরাসরি ইমেইলে পাঠানো হয়েছে।";
+      statusEl.textContent = "আপনার বার্তাটি সরাসরি ইমেইলে পাঠানো হয়েছে। (প্রথমবার হলে ইনবক্স/Spam-এ কনফার্মেশন লিংক চেক করুন)";
       document.getElementById("contactName").value = "";
       document.getElementById("contactSubject").value = "";
       document.getElementById("contactMessage").value = "";
-    } else {
-      throw new Error(data.message || "ইমেইল পাঠানো যায়নি");
+      return;
     }
+
+    // AJAX ব্লক বা CORS/ফিল্টার হলে FormSubmit-এর ফর্ম-পোস্ট পদ্ধতিতে ব্যাকআপ পাঠানো
+    const formEl = document.createElement("form");
+    formEl.method = "POST";
+    formEl.action = `https://formsubmit.co/${encodeURIComponent(recipientEmail)}`;
+    formEl.target = "_blank";
+    formEl.style.display = "none";
+
+    const fields = {
+      _subject: `[মীর মার্কেট ও ল্যান্ড] ${subject}`,
+      _template: "table",
+      _captcha: "false",
+      name: name,
+      subject: subject,
+      message: message
+    };
+
+    Object.entries(fields).forEach(([k, v]) => {
+      const inp = document.createElement("input");
+      inp.type = "hidden";
+      inp.name = k;
+      inp.value = v;
+      formEl.appendChild(inp);
+    });
+
+    document.body.appendChild(formEl);
+    formEl.submit();
+    document.body.removeChild(formEl);
+
+    statusEl.style.color = "#047857";
+    statusEl.textContent = "বার্তাটি ইমেইল সার্ভিসে পাঠানো হয়েছে। (ইনবক্স ও Spam ফোল্ডার চেক করুন)";
+    document.getElementById("contactName").value = "";
+    document.getElementById("contactSubject").value = "";
+    document.getElementById("contactMessage").value = "";
   } catch (err) {
     statusEl.style.color = "#b42318";
     statusEl.textContent = "ইমেইল পাঠাতে সমস্যা হয়েছে। অনুগ্রহ করে ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।";
@@ -2305,7 +2340,13 @@ function renderIncomeTable(){
     document.getElementById("totalIncomeDisplay").textContent = "মোট আয়: ৳০.০০";
     return;
   }
-  tbody.innerHTML = list.map((item, idx) => {
+  const sortedList = list.map((item, idx) => ({ item, idx })).sort((a, b) => {
+    const da = String(a.item.date || "");
+    const db = String(b.item.date || "");
+    if(da !== db) return da.localeCompare(db);
+    return a.idx - b.idx;
+  });
+  tbody.innerHTML = sortedList.map(({ item, idx }) => {
     total += Number(item.amount) || 0;
     return `
       <tr>
@@ -2393,9 +2434,17 @@ function renderExpenseTable(){
   const filterDate = (document.getElementById("expFilterDate").value || "").trim();
   const allList = getExpenseList();
 
+  const indexedList = allList.map((item, realIdx) => ({ item, realIdx }));
+  indexedList.sort((a, b) => {
+    const da = String(a.item.date || "");
+    const db = String(b.item.date || "");
+    if(da !== db) return da.localeCompare(db);
+    return a.realIdx - b.realIdx;
+  });
+
   const filtered = filterDate
-    ? allList.filter(item => item.date === filterDate)
-    : allList;
+    ? indexedList.filter(entry => entry.item.date === filterDate)
+    : indexedList;
 
   if(heading){
     heading.textContent = filterDate
@@ -2410,8 +2459,7 @@ function renderExpenseTable(){
     return;
   }
 
-  tbody.innerHTML = filtered.map((item) => {
-    const realIdx = allList.findIndex(x => x === item);
+  tbody.innerHTML = filtered.map(({ item, realIdx }) => {
     total += Number(item.amount) || 0;
     return `
       <tr>
