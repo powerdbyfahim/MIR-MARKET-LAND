@@ -763,6 +763,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
     <button type="button" onclick="switchTab('archiveTab', this)">📁 পূর্বের রসিদ সংরক্ষণ (Archive)</button>
     <button type="button" onclick="switchTab('agreementTab', this)">📜 ভাড়াটিয়া চুক্তিপত্র</button>
     <button type="button" onclick="switchTab('termsTab', this)">📋 ভাড়াটিয়া চুক্তির শর্তসমূহ</button>
+    <button type="button" class="admin-only" onclick="switchTab('activityLogsTab', this)">👁️ ভিজিট ও আইডি লগ</button>
   </div>
 
   <!-- গ্লোবাল লাইভ ওভারভিউ বার (সব ট্যাব থেকে তাৎক্ষণিক দৃশ্যমান) -->
@@ -1427,6 +1428,38 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   </div>
 </div>
 
+  <!--- TAB 8: ভিজিট ও আইডি তৈরির লাইভ লগ (শুধুমাত্র অ্যাডমিন) --->
+  <div id="activityLogsTab" class="tab-content admin-only">
+    <div class="panel">
+      <div class="section-header-row">
+        <h2 class="section-title">👁️ ভিজিট ও আইডি তৈরির লাইভ লগ (Admin Only)</h2>
+        <div class="header-action-group">
+          <button type="button" class="secondary small-btn" onclick="renderActivityLogsTable()">🔄 লগ রিফ্রেশ</button>
+          <button type="button" class="danger small-btn" onclick="clearActivityLogs()">🗑️ লগ মুছুন</button>
+        </div>
+      </div>
+      <p class="note">কে কখন সাইট ভিজিট করেছে, নতুন আইডি (Sign Up) তৈরি করেছে বা লগইন করেছে—তার লাইভ রেকর্ড এখানে দেখা যায় (Firebase Firestore সক্রিয় থাকলে সব ডিভাইস থেকে সিঙ্ক হয়)।</p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ক্রমিক</th>
+              <th>সময় ও তারিখ</th>
+              <th>ধরন</th>
+              <th>User ID / নাম</th>
+              <th>রোল</th>
+              <th>ডিভাইস / ব্রাউজার তথ্য</th>
+            </tr>
+          </thead>
+          <tbody id="activityLogsTableBody">
+            <tr><td colspan="6" style="text-align:center;color:#64748b">কোনো ভিজিট বা আইডি লগ পাওয়া যায়নি</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 const ADMIN_USER = "Fahim";
 const STORAGE_KEYS = {
@@ -1441,7 +1474,8 @@ const STORAGE_KEYS = {
   archive: "mirMarketArchive_v1",
   agreements: "mirMarketAgreements_v1",
   extraTerms: "mirMarketExtraTerms_v1",
-  preparerSignature: "mirMarketPreparerSignature_v1"
+  preparerSignature: "mirMarketPreparerSignature_v1",
+  activityLogs: "mirMarketActivityLogs_v1"
 };
 
 const FIXED_AGREEMENT_TERMS = [
@@ -1565,6 +1599,79 @@ function setLiveDateAndCopyright(){
   }
 }
 
+
+function getActivityLogs(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.activityLogs) || "[]"); }
+  catch(e){ return []; }
+}
+
+function saveActivityLogs(list){
+  try { localStorage.setItem(STORAGE_KEYS.activityLogs, JSON.stringify(list.slice(0, 200))); }
+  catch(e){}
+}
+
+function formatNowStamp(){
+  const now = new Date();
+  const d = String(now.getDate()).padStart(2, "0");
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const y = now.getFullYear();
+  return `${d}-${m}-${y} ${now.toLocaleTimeString("bn-BD")}`;
+}
+
+function recordActivityEvent(eventType, username, role){
+  const ua = navigator.userAgent || "Unknown Device";
+  const shortUa = ua.length > 75 ? ua.slice(0, 75) + "..." : ua;
+  const entry = {
+    id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+    time: formatNowStamp(),
+    isoTime: new Date().toISOString(),
+    eventType: eventType,
+    user: username || "অজ্ঞাত",
+    role: role || "viewer",
+    device: shortUa,
+    pageUrl: window.location.href || ""
+  };
+  const current = getActivityLogs();
+  current.unshift(entry);
+  saveActivityLogs(current);
+  renderActivityLogsTable();
+  if(typeof window.pushActivityEventToCloud === "function"){
+    window.pushActivityEventToCloud(entry);
+  }
+}
+
+function renderActivityLogsTable(){
+  const tbody = document.getElementById("activityLogsTableBody");
+  if(!tbody) return;
+  const logs = getActivityLogs();
+  if(!logs.length){
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b">কোনো ভিজিট বা আইডি লগ পাওয়া যায়নি</td></tr>`;
+    return;
+  }
+  const typeBadge = (t) => {
+    if(t === "নতুন আইডি তৈরি (Sign Up)") return `<span class="fixed-badge" style="background:#047857;">নতুন আইডি (Sign Up)</span>`;
+    if(t === "লগইন / ভিজিট") return `<span class="fixed-badge" style="background:#0369a1;">লগইন / ভিজিট</span>`;
+    return `<span class="fixed-badge">${escapeHtml(t)}</span>`;
+  };
+  tbody.innerHTML = logs.map((row, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td>${escapeHtml(row.time)}</td>
+      <td>${typeBadge(row.eventType)}</td>
+      <td><strong>${escapeHtml(row.user)}</strong></td>
+      <td>${row.role === "admin" ? "অ্যাডমিন" : "দর্শক / Viewer"}</td>
+      <td style="font-size:12px;color:#475569;">${escapeHtml(row.device)}</td>
+    </tr>
+  `).join("");
+}
+
+function clearActivityLogs(){
+  if(currentUserRole !== "admin") return;
+  if(!confirm("সব ভিজিট ও আইডি লগ মুছে ফেলতে চান?")) return;
+  localStorage.removeItem(STORAGE_KEYS.activityLogs);
+  renderActivityLogsTable();
+}
+
 function getStoredAccount(){
   try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.account) || "null"); }
   catch(e){ return null; }
@@ -1609,6 +1716,7 @@ function createOfflineAccount(){
   if(p1.length < 4){ err.textContent = "পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।"; return; }
   if(p1 !== p2){ err.textContent = "উভয় পাসওয়ার্ড মিলছে না।"; return; }
   localStorage.setItem(STORAGE_KEYS.account, JSON.stringify({ user: u, pass: p1 }));
+  recordActivityEvent("নতুন আইডি তৈরি (Sign Up)", u, u.toLowerCase() === ADMIN_USER.toLowerCase() ? "admin" : "viewer");
   err.style.color = "#047857";
   err.textContent = "অ্যাকাউন্ট তৈরি হয়েছে। এখন User ID এবং Password দিয়ে Sign in করুন।";
   setTimeout(() => {
@@ -1778,6 +1886,7 @@ function enterApp(username){
     statusText.textContent = `বর্তমান ইউজার: ${username} (শুধুমাত্র দেখার ও প্রিন্টের অনুমতি — এডিট বা বাতিল করা যাবে না)`;
   }
 
+  recordActivityEvent("লগইন / ভিজিট", username, currentUserRole);
   renderAllTables();
 }
 
@@ -1814,6 +1923,8 @@ function switchTab(tabId, btnEl){
     renderAgreementTable();
   } else if(tabId === "termsTab"){
     renderTermsList();
+  } else if(tabId === "activityLogsTab"){
+    renderActivityLogsTable();
   }
   updateGlobalLiveStrip();
 }
@@ -2960,6 +3071,7 @@ function refreshEverywhere(){
   renderArchiveTable();
   renderAgreementTable();
   renderTermsList();
+  renderActivityLogsTable();
   updateGlobalLiveStrip();
 }
 
@@ -3135,7 +3247,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getFirestore, doc, setDoc, getDoc, onSnapshot, serverTimestamp
+  getFirestore, doc, collection, addDoc, setDoc, getDoc, getDocs, query, orderBy, limit, onSnapshot, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // আপনার Firebase প্রজেক্টের কনফিগ এখানে বসান (যেমন: mir-market-land)
@@ -3181,6 +3293,7 @@ function collectLocalState(){
     archive: safeParse(STORAGE_KEYS.archive, []),
     agreements: safeParse(STORAGE_KEYS.agreements, []),
     extraTerms: safeParse(STORAGE_KEYS.extraTerms, []),
+    activityLogs: safeParse(STORAGE_KEYS.activityLogs, []),
     preparerSignature: localStorage.getItem(STORAGE_KEYS.preparerSignature) || "",
     updatedAt: new Date().toISOString()
   };
@@ -3199,6 +3312,7 @@ function applyCloudStateToLocal(data){
     if(Array.isArray(data.archive)) localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(data.archive));
     if(Array.isArray(data.agreements)) localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(data.agreements));
     if(Array.isArray(data.extraTerms)) localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(data.extraTerms));
+    if(Array.isArray(data.activityLogs)) localStorage.setItem(STORAGE_KEYS.activityLogs, JSON.stringify(data.activityLogs));
     if(typeof data.preparerSignature === "string") {
       setPreparerSignature(data.preparerSignature);
       if(typeof renderPreparerSignaturePreview === "function") renderPreparerSignaturePreview();
@@ -3281,6 +3395,17 @@ localStorage.setItem = function(key, value){
 
 window.syncAllToCloudNow = () => pushStateToCloud(true);
 window.restoreAllFromCloudNow = () => pullStateFromCloud(true);
+window.pushActivityEventToCloud = async function(entry){
+  if(!isFirebaseReady() || !db || !entry) return;
+  try {
+    await addDoc(collection(db, "mirMarketActivityLogs"), {
+      ...entry,
+      serverCreatedAt: serverTimestamp()
+    });
+  } catch(e){
+    console.warn("Activity event cloud push skipped/failed:", e);
+  }
+};
 
 if(isFirebaseReady()){
   try {
@@ -3300,6 +3425,22 @@ if(isFirebaseReady()){
       console.error("Snapshot listener error:", err);
       setCloudBadge("⚠️ অফলাইন / অনুমতি ত্রুটি", "offline");
     });
+    try {
+      const qLogs = query(collection(db, "mirMarketActivityLogs"), orderBy("isoTime", "desc"), limit(150));
+      onSnapshot(qLogs, (qSnap) => {
+        const remoteLogs = [];
+        qSnap.forEach((d) => {
+          const item = d.data();
+          if(item) remoteLogs.push(item);
+        });
+        if(remoteLogs.length){
+          isApplyingRemoteSnapshot = true;
+          localStorage.setItem(STORAGE_KEYS.activityLogs, JSON.stringify(remoteLogs));
+          setTimeout(() => { isApplyingRemoteSnapshot = false; }, 150);
+          if(typeof renderActivityLogsTable === "function") renderActivityLogsTable();
+        }
+      }, () => {});
+    } catch(_e){}
   } catch(err){
     console.error("Firebase init error:", err);
     setCloudBadge("⚠️ Firebase Init ত্রুটি", "offline");
