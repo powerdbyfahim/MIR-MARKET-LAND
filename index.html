@@ -717,7 +717,16 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
       <span id="cloudSyncStatus" class="cloud-status-pill offline">☁️ লোকাল মোড (Firebase Config দিন)</span>
       <button type="button" class="green admin-only" style="padding:6px 11px;font-size:12px;" onclick="syncAllToCloudNow()">☁️ এখনই ক্লাউডে সিঙ্ক</button>
       <button type="button" class="amber admin-only" style="padding:6px 11px;font-size:12px;" onclick="restoreAllFromCloudNow()">🔄 ক্লাউড থেকে রিস্টোর</button>
+      <button type="button" class="admin-only" style="padding:6px 11px;font-size:12px;background:#0f766e;" onclick="changeAdminPasswordPrompt()">🔑 অ্যাডমিন পাসওয়ার্ড পরিবর্তন</button>
       <button type="button" class="danger" style="padding:6px 12px;font-size:12.5px;" onclick="logoutOffline()">লগআউট</button>
+    </div>
+  </div>
+
+  <div id="smartReminderBanner" class="admin-only" style="display:none;background:#fffbeb;border:1.5px solid #f59e0b;color:#78350f;padding:10px 14px;border-radius:10px;margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:13px;font-weight:700;">
+    <span id="smartReminderText"></span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="amber small-btn" onclick="exportAllFiveJson()">⬇️ এখনই ৫টি হিসাবের JSON ব্যাকআপ নিন</button>
+      <button type="button" class="green small-btn" onclick="switchTab('monthlySummaryTab', null)">📊 মাসিক ক্লোজিং দেখুন</button>
     </div>
   </div>
 
@@ -763,7 +772,9 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
     <button type="button" onclick="switchTab('archiveTab', this)">📁 পূর্বের রসিদ সংরক্ষণ (Archive)</button>
     <button type="button" onclick="switchTab('agreementTab', this)">📜 ভাড়াটিয়া চুক্তিপত্র</button>
     <button type="button" onclick="switchTab('termsTab', this)">📋 ভাড়াটিয়া চুক্তির শর্তসমূহ</button>
+    <button type="button" onclick="switchTab('tenantLedgerTab', this)">📒 ভাড়াটিয়ার বকেয়া ও লেজার</button>
     <button type="button" class="admin-only" onclick="switchTab('activityLogsTab', this)">👁️ ভিজিট ও আইডি লগ</button>
+    <button type="button" class="admin-only" onclick="switchTab('auditLogsTab', this)">🛡️ এডিট/ডিলিট অডিট লগ</button>
   </div>
 
   <!-- গ্লোবাল লাইভ ওভারভিউ বার (সব ট্যাব থেকে তাৎক্ষণিক দৃশ্যমান) -->
@@ -898,6 +909,8 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
       <button class="green" onclick="printCopy('bank')">ব্যাংক জমার রসিদ PDF</button>
       <button class="green" onclick="printAllReceipts()" style="background:#0284c7">📄 মালিক, ভাড়াটিয়া ও ব্যাংক কপি একত্রে প্রিন্ট (Print All)</button>
       <button class="green admin-only" onclick="archiveCurrentMonth()" style="background:#047857">📁 বর্তমান মাসের রসিদ আর্কাইভ ও সংরক্ষণ করুন</button>
+      <button type="button" style="background:#15803d;" onclick="shareRentSummaryWhatsApp()">📲 WhatsApp-এ রসিদের সারসংক্ষেপ শেয়ার</button>
+      <button type="button" class="secondary" onclick="copyRentSummaryText()">📋 রসিদের সারসংক্ষেপ কপি</button>
     </div>
 
     <div class="backup-box">
@@ -1012,8 +1025,28 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
         </div>
       </div>
 
-      <div style="margin-top:25px;" id="incomePrintArea">
-        <h3 style="color:#174a78;margin-bottom:10px;">আয়ের তালিকা</h3>
+      <div style="margin-top:18px;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px;">
+        <div class="grid" style="align-items:end;">
+          <div>
+            <label>আয়ের খাত অনুযায়ী ফিল্টার করুন</label>
+            <select id="incCategoryFilter" onchange="renderIncomeTable()">
+              <option value="">— সকল আয়ের খাত —</option>
+              <option value="দোকান/রুমে ভাড়া আদায়">দোকান/রুমে ভাড়া আদায়</option>
+              <option value="অগ্রিম জামানত গ্রহণ">অগ্রিম জামানত গ্রহণ</option>
+              <option value="জমি ভাড়া আদায়">জমি ভাড়া আদায়</option>
+              <option value="অন্যান্য উৎস থেকে আয়">অন্যান্য উৎস থেকে আয়</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="secondary small-btn" onclick="document.getElementById('incCategoryFilter').value='';renderIncomeTable();">সব খাত দেখুন</button>
+            <button type="button" style="background:#15803d;" class="small-btn" onclick="shareReportSummaryWhatsApp('income')">📲 আয়ের সারসংক্ষেপ WhatsApp</button>
+          </div>
+        </div>
+        <div id="incomeCategoryBreakdown" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;"></div>
+      </div>
+
+      <div style="margin-top:20px;" id="incomePrintArea">
+        <h3 style="color:#174a78;margin-bottom:10px;" id="incomeTableHeading">আয়ের তালিকা</h3>
         <table class="data-table">
           <thead><tr><th>তারিখ (Date-Month-Year)</th><th>খাত</th><th>বিবরণ</th><th>টাকা</th><th class="admin-only">সম্পাদনা / মুছুন</th></tr></thead>
           <tbody id="incomeTableBody"></tbody>
@@ -1067,11 +1100,24 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
             <label>প্রতিদিনের খরচ রিপোর্টের তারিখ নির্বাচন করুন (Date-Month-Year)</label>
             <input type="date" id="expFilterDate" onchange="renderExpenseTable()">
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="secondary small-btn" onclick="clearExpenseFilter()">সব তারিখের খরচ দেখুন</button>
-            <button type="button" class="green small-btn" onclick="printDailyExpenseReport()">🖨️ নির্বাচিত তারিখের খরচ রিপোর্ট প্রিন্ট / PDF</button>
+          <div>
+            <label>খরচের খাত অনুযায়ী ফিল্টার করুন</label>
+            <select id="expCategoryFilter" onchange="renderExpenseTable()">
+              <option value="">— সকল খরচের খাত —</option>
+              <option value="রক্ষণাবেক্ষণ ও মেরামত">রক্ষণাবেক্ষণ ও মেরামত</option>
+              <option value="ভূমি উন্নয়ন কর / খাজনা">ভূমি উন্নয়ন কর / খাজনা</option>
+              <option value="বিদ্যুৎ / পানি / ইউটিলিটি বিল">বিদ্যুৎ / পানি / ইউটিলিটি বিল</option>
+              <option value="স্ট্যাম্প / দলিল / আইনগত খরচ">স্ট্যাম্প / দলিল / আইনগত খরচ</option>
+              <option value="অন্যান্য খরচ">অন্যান্য খরচ</option>
+            </select>
+          </div>
+          <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="secondary small-btn" onclick="clearExpenseFilter()">সব তারিখ ও খাত দেখুন</button>
+            <button type="button" class="green small-btn" onclick="printDailyExpenseReport()">🖨️ নির্বাচিত খরচ রিপোর্ট প্রিন্ট / PDF</button>
+            <button type="button" style="background:#15803d;" class="small-btn" onclick="shareReportSummaryWhatsApp('expense')">📲 খরচের সারসংক্ষেপ WhatsApp</button>
           </div>
         </div>
+        <div id="expenseCategoryBreakdown" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;"></div>
       </div>
 
       <div style="margin-top:25px;" id="expensePrintArea">
@@ -1205,6 +1251,29 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
         </div>
       </div>
 
+      <div class="panel admin-only" style="margin-top:16px;background:#f0f9ff;border-color:#7dd3fc;">
+        <h3 class="section-title" style="font-size:16px;">✍️ স্ট্যাম্প পেপার অটো-ফিল ফর্ম (২য় পক্ষ / ভাড়াটিয়ার তথ্য ও সাক্ষী পূরণ করুন)</h3>
+        <p class="note" style="margin-bottom:10px;">নিচের ঘরগুলো পূরণ করলে ৮টি ১০০ টাকার স্ট্যাম্প পেপারের (পৃষ্ঠা ০১ ও ০৮) খালি জায়গায় স্বয়ংক্রিয়ভাবে বসে যাবে।</p>
+        <div class="grid">
+          <div><label>২য় পক্ষ (ভাড়াটিয়া)-এর নাম</label><input id="spTenantName" placeholder="ভাড়াটিয়ার পূর্ণ নাম" oninput="applyStampAutoFill()"></div>
+          <div><label>পিতা / স্বামীর নাম</label><input id="spFatherName" placeholder="পিতা বা স্বামীর নাম" oninput="applyStampAutoFill()"></div>
+          <div><label>মাতার নাম</label><input id="spMotherName" placeholder="মাতার নাম" oninput="applyStampAutoFill()"></div>
+          <div><label>জাতীয় পরিচয় পত্র (NID) নং</label><input id="spNid" placeholder="NID নম্বর" oninput="applyStampAutoFill()"></div>
+          <div><label>মোবাইল নং</label><input id="spMobile" placeholder="মোবাইল নম্বর" oninput="applyStampAutoFill()"></div>
+          <div><label>চুক্তি সম্পাদনের তারিখ</label><input id="spSignDate" placeholder="যেমন: ০১/০১/২০২৭" oninput="applyStampAutoFill()"></div>
+          <div><label>স্থায়ী ঠিকানা: গ্রাম/মহল্লা</label><input id="spVillage" placeholder="গ্রাম/মহল্লা" oninput="applyStampAutoFill()"></div>
+          <div><label>ডাকঘর</label><input id="spPost" placeholder="ডাকঘর" oninput="applyStampAutoFill()"></div>
+          <div><label>থানা/উপজেলা</label><input id="spThana" placeholder="থানা/উপজেলা" oninput="applyStampAutoFill()"></div>
+          <div><label>জেলা</label><input id="spDistrict" placeholder="জেলা" oninput="applyStampAutoFill()"></div>
+          <div class="full"><label>বর্তমান ঠিকানা</label><input id="spPresentAddr" placeholder="বর্তমান ঠিকানা (অথবা ঐ)" oninput="applyStampAutoFill()"></div>
+          <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="green small-btn" onclick="saveStampAutoFill()">💾 স্ট্যাম্প তথ্য সংরক্ষণ করুন</button>
+            <button type="button" class="secondary small-btn" onclick="fillStampFromSelectedTenant()">🔄 নির্বাচিত ভাড়াটিয়ার নাম/মোবাইল/ঠিকানা আনুন</button>
+            <button type="button" class="danger small-btn" onclick="clearStampAutoFill()">মুছে খালি লাইন রাখুন</button>
+          </div>
+        </div>
+      </div>
+
       <!-- ৮টি ১০০ টাকার স্ট্যাম্প পেপার (মোট ৮০০ টাকা সমমূল্য, Legal Size: 8.5in x 14in) -->
       <div id="stampEightSheetContainer">
         <section class="stamp-page">
@@ -1225,10 +1294,10 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
             </div>
             <div class="stamp-party-box">
               <div class="stamp-party-heading">২য়পক্ষ (ভাড়াটিয়া)</div>
-              <div>নামঃ ..................................................................... পিতা/স্বামীর নামঃ .....................................................</div>
-              <div>মাতার নামঃ .............................................................. স্থায়ী ঠিকানাঃ গ্রাম/মহল্লাঃ ...................., ডাকঘরঃ ...................., থানা/উপজেলাঃ ...................., জেলাঃ ....................।</div>
-              <div>বর্তমান ঠিকানাঃ .............................................................................................................................</div>
-              <div>জাতীয় পরিচয় পত্র (NID) নং- ........................................ মোবাইল নং- ..............................................</div>
+              <div>নামঃ <span id="stOutName">.....................................................................</span> পিতা/স্বামীর নামঃ <span id="stOutFather">.....................................................</span></div>
+              <div>মাতার নামঃ <span id="stOutMother">..............................................................</span> স্থায়ী ঠিকানাঃ গ্রাম/মহল্লাঃ <span id="stOutVillage">....................</span>, ডাকঘরঃ <span id="stOutPost">....................</span>, থানা/উপজেলাঃ <span id="stOutThana">....................</span>, জেলাঃ <span id="stOutDistrict">....................</span>।</div>
+              <div>বর্তমান ঠিকানাঃ <span id="stOutPresent">.............................................................................................................................</span></div>
+              <div>জাতীয় পরিচয় পত্র (NID) নং- <span id="stOutNid">........................................</span> মোবাইল নং- <span id="stOutMobile">..............................................</span></div>
             </div>
             <div class="stamp-clause">পরম করুণাময় মহান আল্লাহর নামে আরম্ভ করিতেছি যে, আমরা ১মপক্ষ গণ তফসিল বর্ণিত ভূমি/জমির বৈধ মালিক ও দখলকার। আমরা ১ম পক্ষগণ উক্ত ভূমি/জমি ভাড়া দিতে ইচ্ছুক হইলে আপনি ২য় পক্ষ উক্ত ভূমি/জমি ভাড়া নিতে অঙ্গীকার করিয়াছেন। আমরা ১ম পক্ষগণ নিম্ন বর্ণিত শর্তাবলিতে ভাড়াপ্রদান করিতে সম্মত হওয়ায় আপনি ২য় পক্ষ অদ্য উপস্থিত হইয়া অত্র চুক্তিপত্র স্বাক্ষর করিলেন।</div>
             <div class="stamp-clause">১মপক্ষগণ নিজ মালিকানাধীন ও দখলীয় তফসিল বর্ণিত ৩৬,০০০ স্কয়ার ফিট ভূমি/জমি ২য় পক্ষকে ভাড়া প্রদান করিতে সম্মত হইলেন এবং ২য় পক্ষ উক্ত জমি ভাড়া গ্রহণ করিলেন।</div>
@@ -1362,7 +1431,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
                 </div>
                 <div class="party-sign-card">
                   <strong class="card-title">২য় পক্ষের স্বাক্ষর (ভাড়াটিয়া)</strong>
-                  <div class="sign-row">নাম- ....................................................<br>তারিখ: ..........................................</div>
+                  <div class="sign-row">নাম- <span id="stOutSignName">....................................................</span><br>তারিখ: <span id="stOutSignDate">..........................................</span></div>
                 </div>
               </div>
             </div>
@@ -1428,24 +1497,87 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   </div>
 </div>
 
-  <!--- TAB 8: ভিজিট ও আইডি তৈরির লাইভ লগ (শুধুমাত্র অ্যাডমিন) --->
+  <!--- TAB 8: ভাড়াটিয়ার বকেয়া ও পরিশোধের লেজার --->
+  <div id="tenantLedgerTab" class="tab-content">
+    <div class="panel">
+      <div class="section-header-row">
+        <h2 class="section-title">📒 ভাড়াটিয়ার বকেয়া ও পরিশোধের লেজার (Tenant Ledger)</h2>
+        <div class="header-action-group">
+          <button type="button" class="green small-btn" onclick="printReport('tenantLedgerPrintArea', 'ভাড়াটিয়ার বকেয়া ও পরিশোধের লেজার')">🖨️ লেজার প্রিন্ট / PDF</button>
+          <button type="button" style="background:#15803d;" class="small-btn" onclick="shareTenantLedgerWhatsApp()">📲 WhatsApp-এ লেজার শেয়ার</button>
+        </div>
+      </div>
+      <p class="note">প্রত্যেক ভাড়াটিয়ার মোট নির্ধারিত জামানত, অবশিষ্ট জামানত, আর্কাইভকৃত রসিদ অনুযায়ী মোট প্রদেয় ভাড়া, মোট আদায় এবং বকেয়া (Due) হিসাব স্বয়ংক্রিয়ভাবে এখানে প্রদর্শিত হয়।</p>
+
+      <div class="grid" style="margin-bottom:14px;">
+        <div>
+          <label>নির্দিষ্ট ভাড়াটিয়া অনুযায়ী লেজার দেখুন</label>
+          <select id="ledgerTenantFilter" onchange="renderTenantLedger()">
+            <option value="">— সকল ভাড়াটিয়ার সারসংক্ষেপ —</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="tenantLedgerPrintArea">
+        <h3 style="color:#174a78;margin-bottom:8px;">১. ভাড়াটিয়াভিত্তিক জামানত ও বকেয়া সারসংক্ষেপ</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ক্রমিক</th>
+                <th>ভাড়াটিয়ার নাম</th>
+                <th>মোবাইল</th>
+                <th>মূল জামানত</th>
+                <th>অবশিষ্ট জামানত</th>
+                <th>মোট প্রদেয় (আর্কাইভ)</th>
+                <th>মোট পরিশোধিত</th>
+                <th>মোট বকেয়া (Due)</th>
+              </tr>
+            </thead>
+            <tbody id="tenantLedgerSummaryBody"></tbody>
+          </table>
+        </div>
+
+        <h3 style="color:#174a78;margin:18px 0 8px;">২. মাসভিত্তিক রসিদ ও পরিশোধের বিস্তারিত বিবরণ</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>রসিদ নং</th>
+                <th>মাস</th>
+                <th>ভাড়াটিয়া</th>
+                <th>প্রদেয় ভাড়া</th>
+                <th>পরিশোধিত (নগদ+ব্যাংক)</th>
+                <th>বকেয়া (Due)</th>
+                <th>সংরক্ষণের তারিখ</th>
+              </tr>
+            </thead>
+            <tbody id="tenantLedgerHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!--- TAB 9: ভিজিট ও আইডি তৈরির লাইভ লগ (শুধুমাত্র অ্যাডমিন) --->
   <div id="activityLogsTab" class="tab-content admin-only">
     <div class="panel">
       <div class="section-header-row">
-        <h2 class="section-title">👁️ ভিজিট ও আইডি তৈরির লাইভ লগ (Admin Only)</h2>
+        <h2 class="section-title">👁️ ভিজিট, ট্যাব ও আইডি তৈরির লাইভ লগ (Admin Only)</h2>
         <div class="header-action-group">
           <button type="button" class="secondary small-btn" onclick="renderActivityLogsTable()">🔄 লগ রিফ্রেশ</button>
           <button type="button" class="danger small-btn" onclick="clearActivityLogs()">🗑️ লগ মুছুন</button>
         </div>
       </div>
-      <p class="note">কে কখন সাইট ভিজিট করেছে, নতুন আইডি (Sign Up) তৈরি করেছে বা লগইন করেছে—তার লাইভ রেকর্ড এখানে দেখা যায় (Firebase Firestore সক্রিয় থাকলে সব ডিভাইস থেকে সিঙ্ক হয়)।</p>
+      <p class="note">কে কখন সাইট ভিজিট করেছে, নতুন আইডি (Sign Up) তৈরি করেছে, লগইন করেছে বা কোন ট্যাব দেখেছে—তার লাইভ রেকর্ড ও সারসংক্ষেপ কাউন্টার এখানে দেখা যায়।</p>
+      <div id="visitorSummaryCounters" class="summary" style="margin-bottom:14px;"></div>
       <div class="table-scroll">
         <table class="data-table">
           <thead>
             <tr>
               <th>ক্রমিক</th>
               <th>সময় ও তারিখ</th>
-              <th>ধরন</th>
+              <th>ধরন / অ্যাকশন</th>
               <th>User ID / নাম</th>
               <th>রোল</th>
               <th>ডিভাইস / ব্রাউজার তথ্য</th>
@@ -1453,6 +1585,37 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
           </thead>
           <tbody id="activityLogsTableBody">
             <tr><td colspan="6" style="text-align:center;color:#64748b">কোনো ভিজিট বা আইডি লগ পাওয়া যায়নি</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!--- TAB 10: এডিট ও ডিলিট অডিট লগ (শুধুমাত্র অ্যাডমিন) --->
+  <div id="auditLogsTab" class="tab-content admin-only">
+    <div class="panel">
+      <div class="section-header-row">
+        <h2 class="section-title">🛡️ এডিট ও ডিলিট অডিট হিস্ট্রি লগ (Admin Only)</h2>
+        <div class="header-action-group">
+          <button type="button" class="secondary small-btn" onclick="renderAuditLogsTable()">🔄 অডিট লগ রিফ্রেশ</button>
+          <button type="button" class="danger small-btn" onclick="clearAuditLogs()">🗑️ অডিট লগ মুছুন</button>
+        </div>
+      </div>
+      <p class="note">কে কখন কোন হিসাব (আয়, খরচ, জমি/দলিল, ভাড়াটিয়া, রসিদ বা চুক্তি) এডিট বা ডিলিট করেছে এবং আগে কী তথ্য ছিল—তার সম্পূর্ণ অডিট রেকর্ড এখানে সংরক্ষিত থাকে।</p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ক্রমিক</th>
+              <th>সময় ও তারিখ</th>
+              <th>ইউজার</th>
+              <th>সেকশন</th>
+              <th>অ্যাকশন</th>
+              <th>পূর্বের তথ্য → বর্তমান তথ্য</th>
+            </tr>
+          </thead>
+          <tbody id="auditLogsTableBody">
+            <tr><td colspan="6" style="text-align:center;color:#64748b">কোনো এডিট বা ডিলিট অডিট রেকর্ড নেই</td></tr>
           </tbody>
         </table>
       </div>
@@ -1475,7 +1638,10 @@ const STORAGE_KEYS = {
   agreements: "mirMarketAgreements_v1",
   extraTerms: "mirMarketExtraTerms_v1",
   preparerSignature: "mirMarketPreparerSignature_v1",
-  activityLogs: "mirMarketActivityLogs_v1"
+  activityLogs: "mirMarketActivityLogs_v1",
+  auditLogs: "mirMarketAuditLogs_v1",
+  stampSecondParty: "mirMarketStampSecondParty_v1",
+  lastBackupAt: "mirMarketLastBackupAt_v1"
 };
 
 const FIXED_AGREEMENT_TERMS = [
@@ -1644,6 +1810,17 @@ function renderActivityLogsTable(){
   const tbody = document.getElementById("activityLogsTableBody");
   if(!tbody) return;
   const logs = getActivityLogs();
+  const counterBox = document.getElementById("visitorSummaryCounters");
+  if(counterBox){
+    const totalSignups = logs.filter(l => l.eventType === "নতুন আইডি তৈরি (Sign Up)").length;
+    const totalLogins = logs.filter(l => l.eventType === "লগইন / ভিজিট").length;
+    const totalTabViews = logs.filter(l => (l.eventType || "").startsWith("ট্যাব ভিজিট")).length;
+    counterBox.innerHTML = `
+      <div class="metric"><small>মোট নতুন আইডি (Sign Up)</small><strong>${totalSignups} টি</strong></div>
+      <div class="metric"><small>মোট লগইন / সাইট ভিজিট</small><strong>${totalLogins} বার</strong></div>
+      <div class="metric"><small>মোট ট্যাব / পেজ ভিজিট</small><strong>${totalTabViews} বার</strong></div>
+    `;
+  }
   if(!logs.length){
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b">কোনো ভিজিট বা আইডি লগ পাওয়া যায়নি</td></tr>`;
     return;
@@ -1898,6 +2075,334 @@ function logoutOffline(){
   document.getElementById("authError").textContent = "";
 }
 
+
+/* ================= নতুন ফিচারসমূহ: অডিট লগ, ভাড়াটিয়া লেজার, স্ট্যাম্প অটো-ফিল, রিমাইন্ডার ও WhatsApp শেয়ার ================= */
+function getAuditLogs(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.auditLogs) || "[]"); }
+  catch(e){ return []; }
+}
+
+function recordAuditLog(section, action, detailText){
+  const list = getAuditLogs();
+  list.unshift({
+    time: formatNowStamp(),
+    isoTime: new Date().toISOString(),
+    user: currentLoggedInUser || ADMIN_USER,
+    section: section,
+    action: action,
+    details: detailText
+  });
+  try { localStorage.setItem(STORAGE_KEYS.auditLogs, JSON.stringify(list.slice(0, 250))); }
+  catch(e){}
+  renderAuditLogsTable();
+}
+
+function renderAuditLogsTable(){
+  const tbody = document.getElementById("auditLogsTableBody");
+  if(!tbody) return;
+  const list = getAuditLogs();
+  if(!list.length){
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b">কোনো এডিট বা ডিলিট অডিট রেকর্ড নেই</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map((r, idx) => {
+    const isDel = (r.action || "").includes("ডিলিট") || (r.action || "").includes("বাতিল");
+    const badgeColor = isDel ? "#b42318" : "#b45309";
+    return `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${escapeHtml(r.time)}</td>
+        <td><strong>${escapeHtml(r.user)}</strong></td>
+        <td>${escapeHtml(r.section)}</td>
+        <td><span class="fixed-badge" style="background:${badgeColor};">${escapeHtml(r.action)}</span></td>
+        <td style="font-size:12.5px;color:#1e293b;">${escapeHtml(r.details)}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function clearAuditLogs(){
+  if(currentUserRole !== "admin") return;
+  if(!confirm("সব এডিট/ডিলিট অডিট লগ মুছে ফেলতে চান?")) return;
+  localStorage.removeItem(STORAGE_KEYS.auditLogs);
+  renderAuditLogsTable();
+}
+
+function changeAdminPasswordPrompt(){
+  if(currentUserRole !== "admin") return;
+  const acc = getStoredAccount() || { user: ADMIN_USER, pass: "" };
+  const newPass = prompt(`অ্যাডমিন (${ADMIN_USER})-এর নতুন সুরক্ষিত পাসওয়ার্ড লিখুন (কমপক্ষে ৪ অক্ষর):`);
+  if(newPass === null) return;
+  const clean = newPass.trim();
+  if(clean.length < 4){
+    alert("পাসওয়ার্ড অন্তত ৪ অক্ষরের হতে হবে।");
+    return;
+  }
+  const confirmPass = prompt("নতুন পাসওয়ার্ডটি আবার লিখুন:");
+  if(confirmPass === null || confirmPass.trim() !== clean){
+    alert("উভয় পাসওয়ার্ড মিলছে না। পাসওয়ার্ড পরিবর্তন হয়নি।");
+    return;
+  }
+  localStorage.setItem(STORAGE_KEYS.account, JSON.stringify({ user: ADMIN_USER, pass: clean }));
+  recordAuditLog("নিরাপত্তা সেটিংস", "পাসওয়ার্ড পরিবর্তন", "অ্যাডমিন পাসওয়ার্ড হালনাগাদ করা হয়েছে");
+  alert("অ্যাডমিন পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে!");
+}
+
+function updateSmartReminders(){
+  const banner = document.getElementById("smartReminderBanner");
+  const textEl = document.getElementById("smartReminderText");
+  if(!banner || !textEl) return;
+  if(currentUserRole !== "admin"){
+    banner.style.display = "none";
+    return;
+  }
+  const msgs = [];
+  const curMonth = getCurrentMonthLabel();
+  const summaries = getMonthlySummaries();
+  const hasCurMonth = summaries.some(s => s.month === curMonth);
+  const todayDay = new Date().getDate();
+  if(!hasCurMonth && todayDay >= 25){
+    msgs.push(`চলতি মাসের (${formatBanglaMonth(curMonth)}) মাসিক আয়-ব্যয় এখনো সংরক্ষণ করা হয়নি।`);
+  }
+  const lastBackupIso = localStorage.getItem(STORAGE_KEYS.lastBackupAt) || "";
+  if(!lastBackupIso){
+    msgs.push("এখনো কোনো JSON ব্যাকআপ ডাউনলোড করা হয়নি। নিরাপদ রাখতে ব্যাকআপ নিন।");
+  } else {
+    const diffDays = Math.floor((Date.now() - Date.parse(lastBackupIso)) / (1000 * 60 * 60 * 24));
+    if(diffDays >= 7){
+      msgs.push(`সর্বশেষ JSON ব্যাকআপ নেওয়া হয়েছিল ${diffDays} দিন আগে। নতুন ব্যাকআপ নিন।`);
+    }
+  }
+  if(msgs.length){
+    textEl.textContent = "⏰ রিমাইন্ডার: " + msgs.join(" | ");
+    banner.style.display = "flex";
+  } else {
+    banner.style.display = "none";
+  }
+}
+
+/* ভাড়াটিয়ার বকেয়া ও পরিশোধের লেজার */
+function renderTenantLedger(){
+  const filterSel = document.getElementById("ledgerTenantFilter");
+  const sumBody = document.getElementById("tenantLedgerSummaryBody");
+  const histBody = document.getElementById("tenantLedgerHistoryBody");
+  if(!sumBody || !histBody) return;
+
+  const tenants = getTenants();
+  const archive = getArchive();
+  const selectedName = filterSel ? filterSel.value : "";
+
+  if(filterSel){
+    const prevVal = filterSel.value;
+    filterSel.innerHTML = `<option value="">— সকল ভাড়াটিয়ার সারসংক্ষেপ —</option>` +
+      tenants.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)} (${escapeHtml(t.mobile || "মোবাইল নেই")})</option>`).join("");
+    if(prevVal) filterSel.value = prevVal;
+  }
+
+  const targetTenants = selectedName ? tenants.filter(t => t.name === selectedName) : tenants;
+  if(!targetTenants.length){
+    sumBody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b">কোনো ভাড়াটিয়ার তথ্য পাওয়া যায়নি</td></tr>`;
+  } else {
+    sumBody.innerHTML = targetTenants.map((t, idx) => {
+      const tReceipts = archive.filter(a => (a.tenant || "").trim() === (t.name || "").trim());
+      const totalNet = tReceipts.reduce((s, r) => s + (Number(r.net) || 0), 0);
+      const totalPaid = tReceipts.reduce((s, r) => s + (Number(r.paid) || 0), 0);
+      const due = Math.max(0, totalNet - totalPaid);
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${escapeHtml(t.name)}</strong></td>
+          <td>${escapeHtml(t.mobile || "—")}</td>
+          <td>${formatBDT(t.deposit || 0)}</td>
+          <td>${formatBDT(t.remainingDeposit ?? t.deposit ?? 0)}</td>
+          <td>${formatBDT(totalNet)}</td>
+          <td style="color:#047857;font-weight:700;">${formatBDT(totalPaid)}</td>
+          <td style="color:${due > 0 ? '#b42318' : '#047857'};font-weight:800;">${formatBDT(due)}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  const filteredArchive = selectedName
+    ? archive.filter(a => (a.tenant || "").trim() === selectedName.trim())
+    : archive;
+
+  if(!filteredArchive.length){
+    histBody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b">আর্কাইভে কোনো রসিদ সংরক্ষিত নেই</td></tr>`;
+  } else {
+    histBody.innerHTML = filteredArchive.map(a => {
+      const due = Math.max(0, (Number(a.net) || 0) - (Number(a.paid) || 0));
+      return `
+        <tr>
+          <td>${escapeHtml(a.receiptNo)}</td>
+          <td>${escapeHtml(formatBanglaMonth(a.month))}</td>
+          <td>${escapeHtml(a.tenant)}</td>
+          <td>${formatBDT(a.net)}</td>
+          <td>${formatBDT(a.paid)}</td>
+          <td style="color:${due > 0 ? '#b42318' : '#047857'};font-weight:700;">${formatBDT(due)}</td>
+          <td>${escapeHtml(a.savedAt)}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+}
+
+/* স্ট্যাম্প পেপার অটো-ফিল ফাংশনসমূহ */
+function getStampAutoFillData(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.stampSecondParty) || "{}"); }
+  catch(e){ return {}; }
+}
+
+function applyStampAutoFill(){
+  const d = {
+    name: (document.getElementById("spTenantName")?.value || "").trim(),
+    father: (document.getElementById("spFatherName")?.value || "").trim(),
+    mother: (document.getElementById("spMotherName")?.value || "").trim(),
+    nid: (document.getElementById("spNid")?.value || "").trim(),
+    mobile: (document.getElementById("spMobile")?.value || "").trim(),
+    signDate: (document.getElementById("spSignDate")?.value || "").trim(),
+    village: (document.getElementById("spVillage")?.value || "").trim(),
+    post: (document.getElementById("spPost")?.value || "").trim(),
+    thana: (document.getElementById("spThana")?.value || "").trim(),
+    district: (document.getElementById("spDistrict")?.value || "").trim(),
+    present: (document.getElementById("spPresentAddr")?.value || "").trim()
+  };
+  const setOut = (id, val, dots) => {
+    const el = document.getElementById(id);
+    if(el) el.textContent = val || dots;
+  };
+  setOut("stOutName", d.name, ".....................................................................");
+  setOut("stOutFather", d.father, ".....................................................");
+  setOut("stOutMother", d.mother, "..............................................................");
+  setOut("stOutVillage", d.village, "....................");
+  setOut("stOutPost", d.post, "....................");
+  setOut("stOutThana", d.thana, "....................");
+  setOut("stOutDistrict", d.district, "....................");
+  setOut("stOutPresent", d.present, ".............................................................................................................................");
+  setOut("stOutNid", d.nid, "........................................");
+  setOut("stOutMobile", d.mobile, "..............................................");
+  setOut("stOutSignName", d.name, "....................................................");
+  setOut("stOutSignDate", d.signDate, "..........................................");
+  return d;
+}
+
+function saveStampAutoFill(){
+  if(currentUserRole !== "admin") return;
+  const d = applyStampAutoFill();
+  localStorage.setItem(STORAGE_KEYS.stampSecondParty, JSON.stringify(d));
+  recordAuditLog("ভাড়াটিয়া চুক্তিপত্র", "স্ট্যাম্প তথ্য সংরক্ষণ", `২য় পক্ষ: ${d.name || "খালি"}`);
+  alert("স্ট্যাম্প পেপারের ২য় পক্ষের তথ্য সংরক্ষণ করা হয়েছে!");
+}
+
+function loadStampAutoFill(){
+  const d = getStampAutoFillData();
+  const map = {
+    spTenantName: d.name, spFatherName: d.father, spMotherName: d.mother,
+    spNid: d.nid, spMobile: d.mobile, spSignDate: d.signDate,
+    spVillage: d.village, spPost: d.post, spThana: d.thana,
+    spDistrict: d.district, spPresentAddr: d.present
+  };
+  Object.entries(map).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if(el && val) el.value = val;
+  });
+  applyStampAutoFill();
+}
+
+function fillStampFromSelectedTenant(){
+  const name = (document.getElementById("tenant")?.value || "").trim();
+  const mobile = (document.getElementById("tenantmobile")?.value || "").trim();
+  const addr = (document.getElementById("tenantaddress")?.value || "").trim();
+  if(!name){
+    alert("প্রথমে 'মাসিক ভাড়া ও রসিদ' ট্যাব থেকে একজন ভাড়াটিয়া নির্বাচন করুন।");
+    return;
+  }
+  if(document.getElementById("spTenantName")) document.getElementById("spTenantName").value = name;
+  if(document.getElementById("spMobile")) document.getElementById("spMobile").value = mobile;
+  if(document.getElementById("spPresentAddr")) document.getElementById("spPresentAddr").value = addr;
+  applyStampAutoFill();
+}
+
+function clearStampAutoFill(){
+  if(currentUserRole !== "admin") return;
+  ["spTenantName","spFatherName","spMotherName","spNid","spMobile","spSignDate","spVillage","spPost","spThana","spDistrict","spPresentAddr"].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.value = "";
+  });
+  localStorage.removeItem(STORAGE_KEYS.stampSecondParty);
+  applyStampAutoFill();
+}
+
+/* WhatsApp ও ক্লিপবোর্ড শেয়ারিং ফাংশনসমূহ */
+function buildRentSummaryText(){
+  updateAll(false);
+  const monthBn = formatBanglaMonth(document.getElementById("rentmonth").value);
+  const receiptNo = document.getElementById("receiptno").value;
+  const tenant = document.getElementById("tenant").value || "—";
+  const rent = formatBDT(document.getElementById("rent").value);
+  const adj = formatBDT(document.getElementById("adjustment").value);
+  const net = formatBDT(document.getElementById("net").value);
+  const cash = Number(document.getElementById("cash").value) || 0;
+  const bank = Number(document.getElementById("bank").value) || 0;
+  const totalPaid = formatBDT(cash + bank);
+  const closing = formatBDT(document.getElementById("closing").value);
+  return `মীর মার্কেট এবং ল্যান্ড
+রসিদ নং: ${receiptNo}
+মাস: ${monthBn}
+ভাড়াটিয়া: ${tenant}
+মোট ভাড়া: ${rent}
+জামানত সমন্বয় (১০%): ${adj}
+প্রদেয় ভাড়া: ${net}
+মোট গ্রহণ (নগদ+ব্যাংক): ${totalPaid}
+অবশিষ্ট জামানত: ${closing}`;
+}
+
+function shareRentSummaryWhatsApp(){
+  const txt = buildRentSummaryText();
+  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+}
+
+function copyRentSummaryText(){
+  const txt = buildRentSummaryText();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(() => alert("রসিদের সারসংক্ষেপ কপি করা হয়েছে!"));
+  } else {
+    prompt("কপি করতে Ctrl+C চাপুন:", txt);
+  }
+}
+
+function shareReportSummaryWhatsApp(type){
+  if(type === "income"){
+    const total = getIncomeList().reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const txt = `মীর মার্কেট এবং ল্যান্ড — আয় হিসাব সারসংক্ষেপ
+তারিখ: ${formatDMY(getTodayDateString())}
+মোট এন্ট্রি: ${getIncomeList().length}টি
+সর্বমোট আয়: ${formatBDT(total)}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+  } else {
+    const total = getExpenseList().reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const txt = `মীর মার্কেট এবং ল্যান্ড — খরচ হিসাব সারসংক্ষেপ
+তারিখ: ${formatDMY(getTodayDateString())}
+মোট এন্ট্রি: ${getExpenseList().length}টি
+সর্বমোট খরচ: ${formatBDT(total)}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+  }
+}
+
+function shareTenantLedgerWhatsApp(){
+  const tenants = getTenants();
+  const archive = getArchive();
+  const lines = tenants.map(t => {
+    const tRecs = archive.filter(a => (a.tenant || "").trim() === (t.name || "").trim());
+    const net = tRecs.reduce((s, r) => s + (Number(r.net) || 0), 0);
+    const paid = tRecs.reduce((s, r) => s + (Number(r.paid) || 0), 0);
+    const due = Math.max(0, net - paid);
+    return `• ${t.name}: প্রদেয় ${formatBDT(net)}, আদায় ${formatBDT(paid)}, বকেয়া ${formatBDT(due)}`;
+  });
+  const txt = `মীর মার্কেট এবং ল্যান্ড — ভাড়াটিয়া লেজার\n${lines.length ? lines.join("\n") : "কোনো ভাড়াটিয়া নেই"}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+}
+
 function switchTab(tabId, btnEl){
   document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
   document.querySelectorAll(".app-menu button").forEach(btn => btn.classList.remove("active"));
@@ -1923,8 +2428,16 @@ function switchTab(tabId, btnEl){
     renderAgreementTable();
   } else if(tabId === "termsTab"){
     renderTermsList();
+  } else if(tabId === "tenantLedgerTab"){
+    renderTenantLedger();
   } else if(tabId === "activityLogsTab"){
     renderActivityLogsTable();
+  } else if(tabId === "auditLogsTab"){
+    renderAuditLogsTable();
+  }
+  if(tabId !== "activityLogsTab" && tabId !== "auditLogsTab" && currentLoggedInUser){
+    const tabLabel = btnEl ? (btnEl.textContent || tabId).trim() : tabId;
+    recordActivityEvent(`ট্যাব ভিজিট: ${tabLabel}`, currentLoggedInUser, currentUserRole);
   }
   updateGlobalLiveStrip();
 }
@@ -2006,8 +2519,10 @@ function deleteTenant(){
   const tenants = getTenants();
   if(sel.value === "" || !tenants[idx]){ alert("বাতিল করার জন্য একটি ভাড়াটিয়া নির্বাচন করুন।"); return; }
   if(!confirm(`"${tenants[idx].name}"-এর তথ্য বাতিল করতে চান?`)) return;
+  const removedT = tenants[idx];
   tenants.splice(idx, 1);
   saveTenants(tenants);
+  recordAuditLog("ভাড়াটিয়া ব্যবস্থাপনা", "ভাড়াটিয়া বাতিল", `${removedT.name} (${removedT.mobile || "—"})`);
   localStorage.removeItem(STORAGE_KEYS.selectedTenant);
   populateTenantSelect("");
   selectTenant("");
@@ -2260,8 +2775,10 @@ function viewArchivedReceipt(idx){
 function deleteArchivedReceipt(idx){
   if(currentUserRole !== "admin") return;
   const list = getArchive();
+  const delA = list[idx];
   list.splice(idx, 1);
   localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(list));
+  if(delA) recordAuditLog("আর্কাইভ রসিদ", "রসিদ ডিলিট", `রসিদ ${delA.receiptNo} (${delA.tenant}, ${formatBDT(delA.paid)})`);
   refreshEverywhere();
 }
 
@@ -2298,7 +2815,9 @@ function saveLandRecord(){
 
   const list = getLandRecords();
   if(editLandIndex >= 0 && list[editLandIndex]){
+    const prevL = list[editLandIndex];
     list[editLandIndex] = record;
+    recordAuditLog("মীর সকল ল্যান্ড", "দলিল এডিট", `দলিল ${prevL.deedNo} (${prevL.location}) → ${record.deedNo} (${record.location})`);
   } else {
     list.push(record);
   }
@@ -2349,8 +2868,10 @@ function deleteLandRecord(idx){
   if(currentUserRole !== "admin") return;
   if(!confirm("এই দলিলের তথ্যটি বাতিল করতে চান?")) return;
   const list = getLandRecords();
+  const delL = list[idx];
   list.splice(idx, 1);
   localStorage.setItem(STORAGE_KEYS.allLand, JSON.stringify(list));
+  if(delL) recordAuditLog("মীর সকল ল্যান্ড", "দলিল ডিলিট", `দলিল ${delL.deedNo} — ${delL.location} (${delL.share})`);
   refreshEverywhere();
 }
 
@@ -2424,7 +2945,9 @@ function addIncomeRecord(){
   const list = getIncomeList();
   const item = { date, category, amount, note };
   if(editIncomeIndex >= 0 && list[editIncomeIndex]){
+    const prevI = list[editIncomeIndex];
     list[editIncomeIndex] = item;
+    recordAuditLog("১. আয় হিসাব", "আয় এডিট", `${formatDMY(prevI.date)} ${prevI.category} (${formatBDT(prevI.amount)}) → ${formatDMY(item.date)} ${item.category} (${formatBDT(item.amount)})`);
   } else {
     list.push(item);
   }
@@ -2458,26 +2981,51 @@ function cancelEditIncome(){
 function deleteIncomeRecord(idx){
   if(currentUserRole !== "admin") return;
   const list = getIncomeList();
+  const delI = list[idx];
   list.splice(idx, 1);
   localStorage.setItem(STORAGE_KEYS.income, JSON.stringify(list));
+  if(delI) recordAuditLog("১. আয় হিসাব", "আয় ডিলিট", `${formatDMY(delI.date)} | ${delI.category} | ${formatBDT(delI.amount)}`);
   refreshEverywhere();
 }
 
 function renderIncomeTable(){
   const tbody = document.getElementById("incomeTableBody");
+  const heading = document.getElementById("incomeTableHeading");
+  const catFilter = (document.getElementById("incCategoryFilter")?.value || "").trim();
+  const breakdownEl = document.getElementById("incomeCategoryBreakdown");
   const list = getIncomeList();
+
+  if(breakdownEl){
+    const catTotals = {};
+    list.forEach(r => {
+      const c = r.category || "অন্যান্য";
+      catTotals[c] = (catTotals[c] || 0) + (Number(r.amount) || 0);
+    });
+    breakdownEl.innerHTML = Object.entries(catTotals).map(([c, amt]) =>
+      `<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:3px 9px;border-radius:999px;font-weight:700;">${escapeHtml(c)}: ${formatBDT(amt)}</span>`
+    ).join("");
+  }
+
+  if(heading){
+    heading.textContent = catFilter ? `আয়ের তালিকা — খাত: ${catFilter}` : "আয়ের তালিকা (সকল খাত)";
+  }
+
   let total = 0;
-  if(!list.length){
+  const sortedList = list.map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => !catFilter || item.category === catFilter)
+    .sort((a, b) => {
+      const ta = parseDateToTimestamp(a.item.date);
+      const tb = parseDateToTimestamp(b.item.date);
+      if(ta !== tb) return ta - tb;
+      return a.idx - b.idx;
+    });
+
+  if(!sortedList.length){
     tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b">কোনো আয়ের এন্ট্রি নেই</td></tr>`;
     document.getElementById("totalIncomeDisplay").textContent = "মোট আয়: ৳০.০০";
     return;
   }
-  const sortedList = list.map((item, idx) => ({ item, idx })).sort((a, b) => {
-    const ta = parseDateToTimestamp(a.item.date);
-    const tb = parseDateToTimestamp(b.item.date);
-    if(ta !== tb) return ta - tb;
-    return a.idx - b.idx;
-  });
+
   tbody.innerHTML = sortedList.map(({ item, idx }) => {
     total += Number(item.amount) || 0;
     return `
@@ -2493,7 +3041,9 @@ function renderIncomeTable(){
       </tr>
     `;
   }).join("");
-  document.getElementById("totalIncomeDisplay").textContent = `মোট আয়: ${formatBDT(total)}`;
+  document.getElementById("totalIncomeDisplay").textContent = catFilter
+    ? `${catFilter} খাতে মোট আয়: ${formatBDT(total)}`
+    : `মোট আয়: ${formatBDT(total)}`;
 }
 
 function getExpenseList(){
@@ -2511,7 +3061,9 @@ function addExpenseRecord(){
   const list = getExpenseList();
   const item = { date, category, amount, note };
   if(editExpenseIndex >= 0 && list[editExpenseIndex]){
+    const prevE = list[editExpenseIndex];
     list[editExpenseIndex] = item;
+    recordAuditLog("২. কোন খাতে খরচ", "খরচ এডিট", `${formatDMY(prevE.date)} ${prevE.category} (${formatBDT(prevE.amount)}) → ${formatDMY(item.date)} ${item.category} (${formatBDT(item.amount)})`);
   } else {
     list.push(item);
   }
@@ -2550,13 +3102,17 @@ function cancelEditExpense(){
 function deleteExpenseRecord(idx){
   if(currentUserRole !== "admin") return;
   const list = getExpenseList();
+  const delE = list[idx];
   list.splice(idx, 1);
   localStorage.setItem(STORAGE_KEYS.expense, JSON.stringify(list));
+  if(delE) recordAuditLog("২. কোন খাতে খরচ", "খরচ ডিলিট", `${formatDMY(delE.date)} | ${delE.category} | ${formatBDT(delE.amount)}`);
   refreshEverywhere();
 }
 
 function clearExpenseFilter(){
   document.getElementById("expFilterDate").value = "";
+  const catEl = document.getElementById("expCategoryFilter");
+  if(catEl) catEl.value = "";
   renderExpenseTable();
 }
 
@@ -2564,7 +3120,20 @@ function renderExpenseTable(){
   const tbody = document.getElementById("expenseTableBody");
   const heading = document.getElementById("expenseTableHeading");
   const filterDate = (document.getElementById("expFilterDate").value || "").trim();
+  const filterCat = (document.getElementById("expCategoryFilter")?.value || "").trim();
+  const breakdownEl = document.getElementById("expenseCategoryBreakdown");
   const allList = getExpenseList();
+
+  if(breakdownEl){
+    const catTotals = {};
+    allList.forEach(r => {
+      const c = r.category || "অন্যান্য";
+      catTotals[c] = (catTotals[c] || 0) + (Number(r.amount) || 0);
+    });
+    breakdownEl.innerHTML = Object.entries(catTotals).map(([c, amt]) =>
+      `<span style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:3px 9px;border-radius:999px;font-weight:700;">${escapeHtml(c)}: ${formatBDT(amt)}</span>`
+    ).join("");
+  }
 
   const indexedList = allList.map((item, realIdx) => ({ item, realIdx }));
   indexedList.sort((a, b) => {
@@ -2574,19 +3143,22 @@ function renderExpenseTable(){
     return a.realIdx - b.realIdx;
   });
 
-  const filtered = filterDate
-    ? indexedList.filter(entry => entry.item.date === filterDate)
-    : indexedList;
+  const filtered = indexedList.filter(entry => {
+    if(filterDate && entry.item.date !== filterDate) return false;
+    if(filterCat && entry.item.category !== filterCat) return false;
+    return true;
+  });
 
   if(heading){
-    heading.textContent = filterDate
-      ? `খরচের তালিকা — তারিখ: ${formatDMY(filterDate)}`
-      : "খরচের তালিকা (সকল তারিখ)";
+    const parts = [];
+    if(filterDate) parts.push(`তারিখ: ${formatDMY(filterDate)}`);
+    if(filterCat) parts.push(`খাত: ${filterCat}`);
+    heading.textContent = parts.length ? `খরচের তালিকা (${parts.join(" | ")})` : "খরচের তালিকা (সকল তারিখ ও খাত)";
   }
 
   let total = 0;
   if(!filtered.length){
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b">${filterDate ? `${formatDMY(filterDate)} তারিখের কোনো খরচের এন্ট্রি নেই` : "কোনো খরচের এন্ট্রি নেই"}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b">নির্বাচিত ফিল্টারে কোনো খরচের এন্ট্রি নেই</td></tr>`;
     document.getElementById("totalExpenseDisplay").textContent = "মোট খরচ: ৳০.০০";
     return;
   }
@@ -2607,8 +3179,8 @@ function renderExpenseTable(){
     `;
   }).join("");
 
-  document.getElementById("totalExpenseDisplay").textContent = filterDate
-    ? `${formatDMY(filterDate)} তারিখের মোট খরচ: ${formatBDT(total)}`
+  document.getElementById("totalExpenseDisplay").textContent = (filterDate || filterCat)
+    ? `নির্বাচিত ফিল্টারের মোট খরচ: ${formatBDT(total)}`
     : `মোট খরচ: ${formatBDT(total)}`;
 }
 
@@ -2693,6 +3265,8 @@ function downloadJsonObject(payload, filePrefix){
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+  localStorage.setItem(STORAGE_KEYS.lastBackupAt, new Date().toISOString());
+  updateSmartReminders();
 }
 
 function exportSectionJson(sectionKey, filePrefix){
@@ -2875,8 +3449,10 @@ function viewSavedAgreement(idx){
 function deleteSavedAgreement(idx){
   if(currentUserRole !== "admin") return;
   const list = getAgreements();
+  const delAg = list[idx];
   list.splice(idx, 1);
   localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(list));
+  if(delAg) recordAuditLog("ভাড়াটিয়া চুক্তিপত্র", "চুক্তি ডিলিট", `${delAg.title}`);
   refreshEverywhere();
 }
 
@@ -2924,7 +3500,9 @@ function saveAgreementTerm(){
   if(!txt){ alert("শর্তের বিবরণ লিখুন।"); return; }
   const extra = getExtraTerms();
   if(editTermIndex >= 0 && extra[editTermIndex] !== undefined){
+    const prevT = extra[editTermIndex];
     extra[editTermIndex] = txt;
+    recordAuditLog("চুক্তির শর্তসমূহ", "শর্ত এডিট", `${prevT.slice(0,40)}... → ${txt.slice(0,40)}...`);
   } else {
     extra.push(txt);
   }
@@ -2953,8 +3531,10 @@ function cancelEditTerm(){
 function deleteExtraTerm(extraIdx){
   if(currentUserRole !== "admin") return;
   const extra = getExtraTerms();
+  const delT = extra[extraIdx];
   extra.splice(extraIdx, 1);
   localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(extra));
+  if(delT) recordAuditLog("চুক্তির শর্তসমূহ", "শর্ত ডিলিট", `${delT.slice(0,60)}`);
   refreshEverywhere();
 }
 
@@ -3071,7 +3651,10 @@ function refreshEverywhere(){
   renderArchiveTable();
   renderAgreementTable();
   renderTermsList();
+  renderTenantLedger();
   renderActivityLogsTable();
+  renderAuditLogsTable();
+  updateSmartReminders();
   updateGlobalLiveStrip();
 }
 
@@ -3236,6 +3819,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   initSignaturePad("preparerSigCanvas");
   renderPreparerSignaturePreview();
+  loadStampAutoFill();
 
   const sessionUser = sessionStorage.getItem(STORAGE_KEYS.session);
   if(sessionUser){
@@ -3294,6 +3878,8 @@ function collectLocalState(){
     agreements: safeParse(STORAGE_KEYS.agreements, []),
     extraTerms: safeParse(STORAGE_KEYS.extraTerms, []),
     activityLogs: safeParse(STORAGE_KEYS.activityLogs, []),
+    auditLogs: safeParse(STORAGE_KEYS.auditLogs, []),
+    stampSecondParty: safeParse(STORAGE_KEYS.stampSecondParty, {}),
     preparerSignature: localStorage.getItem(STORAGE_KEYS.preparerSignature) || "",
     updatedAt: new Date().toISOString()
   };
@@ -3313,6 +3899,11 @@ function applyCloudStateToLocal(data){
     if(Array.isArray(data.agreements)) localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(data.agreements));
     if(Array.isArray(data.extraTerms)) localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(data.extraTerms));
     if(Array.isArray(data.activityLogs)) localStorage.setItem(STORAGE_KEYS.activityLogs, JSON.stringify(data.activityLogs));
+    if(Array.isArray(data.auditLogs)) localStorage.setItem(STORAGE_KEYS.auditLogs, JSON.stringify(data.auditLogs));
+    if(data.stampSecondParty && typeof data.stampSecondParty === "object"){
+      localStorage.setItem(STORAGE_KEYS.stampSecondParty, JSON.stringify(data.stampSecondParty));
+      if(typeof loadStampAutoFill === "function") loadStampAutoFill();
+    }
     if(typeof data.preparerSignature === "string") {
       setPreparerSignature(data.preparerSignature);
       if(typeof renderPreparerSignaturePreview === "function") renderPreparerSignaturePreview();
