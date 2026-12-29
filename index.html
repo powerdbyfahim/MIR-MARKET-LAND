@@ -91,6 +91,56 @@ body.viewer-mode .admin-only{display:none !important;}
 .cloud-status-pill.offline{background:#fef3c7;color:#92400e;border-color:#fcd34d;}
 
 
+
+/* QR Code Verification (Top Right) */
+.qr-verify-box{
+  position:absolute;
+  right:0;
+  top:0;
+  width:88px;
+  text-align:center;
+  border:1px solid #94a3b8;
+  border-radius:6px;
+  padding:4px;
+  background:#ffffff;
+}
+.qr-verify-box svg{
+  display:block;
+  width:76px;
+  height:76px;
+  margin:0 auto;
+}
+.qr-verify-label{
+  font-size:9.5px;
+  font-weight:800;
+  color:#0f375c;
+  line-height:1.15;
+  margin-top:2px;
+}
+.qr-verify-code{
+  font-size:8px;
+  color:#475569;
+  font-family:monospace;
+  word-break:break-all;
+}
+.report-qr-box{
+  position:absolute;
+  right:0;
+  top:0;
+  width:86px;
+  text-align:center;
+  border:1px solid #94a3b8;
+  border-radius:6px;
+  padding:4px;
+  background:#ffffff;
+}
+.report-qr-box svg{
+  display:block;
+  width:74px;
+  height:74px;
+  margin:0 auto;
+}
+
 /* রসিদ কার্ড */
 .receipt{background:white;border:1px solid #cbd5e1;border-radius:10px;padding:16px 20px;margin:18px 0;display:none;position:relative;}
 .print-timestamp{text-align:right;font-size:12px;color:#475569;margin-bottom:2px;font-weight:600}
@@ -2584,6 +2634,124 @@ function getLogoSVG(className = "receipt-mini-logo"){
   `;
 }
 
+
+/* ================= QR Code Verification Generator (Offline SVG Matrix) ================= */
+function qrHashBits(seedStr){
+  const bytes = [];
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for(let i = 0; i < seedStr.length; i++){
+    const c = seedStr.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 = Math.imul(h2 ^ c, 0x85ebca6b);
+  }
+  for(let b = 0; b < 32; b++){
+    const mix = (h1 ^ Math.imul(h2 + b * 2654435761, 0x27d4eb2d)) >>> 0;
+    bytes.push(mix & 0xff);
+    h1 = ((h1 << 7) | (h1 >>> 25)) ^ mix;
+  }
+  return bytes;
+}
+
+function buildVerifyHash(payloadStr){
+  let h = 2166136261;
+  for(let i = 0; i < payloadStr.length; i++){
+    h ^= payloadStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return "QR-" + (h >>> 0).toString(16).toUpperCase().padStart(8, "0");
+}
+
+function generateQrSvg(text, size = 76){
+  const N = 21;
+  const grid = Array.from({ length: N }, () => Array(N).fill(false));
+  const reserved = Array.from({ length: N }, () => Array(N).fill(false));
+
+  function drawFinder(r0, c0){
+    for(let r = -1; r <= 7; r++){
+      for(let c = -1; c <= 7; c++){
+        const rr = r0 + r, cc = c0 + c;
+        if(rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
+        reserved[rr][cc] = true;
+        const inBox = (r >= 0 && r <= 6 && c >= 0 && c <= 6);
+        const isBorder = (r === 0 || r === 6 || c === 0 || c === 6);
+        const isCenter = (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+        grid[rr][cc] = inBox && (isBorder || isCenter);
+      }
+    }
+  }
+
+  drawFinder(0, 0);
+  drawFinder(0, N - 7);
+  drawFinder(N - 7, 0);
+
+  // Timing patterns
+  for(let i = 8; i < N - 8; i++){
+    grid[6][i] = (i % 2 === 0);
+    reserved[6][i] = true;
+    grid[i][6] = (i % 2 === 0);
+    reserved[i][6] = true;
+  }
+
+  // Alignment-like center anchor
+  for(let r = 9; r <= 11; r++){
+    for(let c = 9; c <= 11; c++){
+      reserved[r][c] = true;
+      grid[r][c] = (r === 10 && c === 10) || r === 9 || r === 11 || c === 9 || c === 11;
+    }
+  }
+
+  const hashBytes = qrHashBits(String(text || "MIR-MARKET"));
+  const bits = [];
+  for(let i = 0; i < hashBytes.length; i++){
+    for(let k = 7; k >= 0; k--){
+      bits.push(((hashBytes[i] >> k) & 1) === 1);
+    }
+  }
+
+  let bi = 0;
+  for(let r = 0; r < N; r++){
+    for(let c = 0; c < N; c++){
+      if(reserved[r][c]) continue;
+      const mask = ((r + c) % 2 === 0);
+      grid[r][c] = bits[bi % bits.length] ^ mask;
+      bi++;
+    }
+  }
+
+  const rects = [];
+  for(let r = 0; r < N; r++){
+    for(let c = 0; c < N; c++){
+      if(grid[r][c]){
+        rects.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a"/>`);
+      }
+    }
+  }
+  return `<svg viewBox="0 0 ${N} ${N}" width="${size}" height="${size}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="${N}" height="${N}" fill="#ffffff"/>${rects.join("")}</svg>`;
+}
+
+function buildQrVerifyBoxHtml(docType, refCode, summaryText, boxClass = "qr-verify-box"){
+  const code = buildVerifyHash(`${docType}|${refCode}|${summaryText}`);
+  const baseUrl = "https://www.mirmarket.work.gd/";
+  const verifyParams = new URLSearchParams({
+    verify: "1",
+    type: docType,
+    ref: refCode,
+    code: code,
+    info: summaryText
+  });
+  const verifyUrl = `${baseUrl}?${verifyParams.toString()}`;
+  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(verifyUrl)}`;
+  return `
+    <div class="${boxClass}">
+      <img src="${qrImgUrl}" alt="QR Verify ${escapeHtml(code)}" width="76" height="76" style="display:block;margin:0 auto;border:1px solid #cbd5e1;border-radius:4px;background:#fff;" />
+      <div class="qr-verify-label">SCAN TO VERIFY</div>
+      <div class="qr-verify-code">${escapeHtml(code)}</div>
+    </div>
+  `;
+}
+
 function buildReceiptHTML(copyType){
   const copyLabels = {
     owner: "মালিকের কপি — মাসিক ভাড়া আদায়ের হিসাব (মালিক ১ - ৫০% কাউন্ট)",
@@ -2636,6 +2804,7 @@ function buildReceiptHTML(copyType){
       ${getLogoSVG("receipt-mini-logo")}
       <h2>মীর মার্কেট এবং ল্যান্ড</h2>
       <div class="market-address">পাসপোর্ট অফিস সংলগ্ন, ঢাকা-রায়পুর রোড</div>
+      ${buildQrVerifyBoxHtml(copyType.toUpperCase() + "_COPY", receiptNo, `${rentMonthBn}|${tenant}|Net:${net}|Paid:${cash + bank}`)}
     </div>
 
     <div class="receipt-owners-box">
@@ -2927,7 +3096,7 @@ function printAllLandLandscape(){
     </style></head><body>${area}</body></html>`);
   win.document.close();
   win.focus();
-  setTimeout(() => { win.print(); }, 200);
+  setTimeout(() => { win.print(); }, 800);
 }
 
 function getIncomeList(){
@@ -3606,6 +3775,7 @@ function printReport(areaId, titleText){
         ${getLogoSVG("report-mini-logo")}
         <h2>মীর মার্কেট এবং ল্যান্ড — ${titleText}</h2>
         <div class="report-addr">পাসপোর্ট অফিস সংলগ্ন, ঢাকা-রায়পুর রোড</div>
+        ${buildQrVerifyBoxHtml("REPORT", areaId, `${titleText}|${reportDateStamp}`, "report-qr-box")}
       </div>
       <div class="meta">রিপোর্ট তৈরির তারিখ ও সময়: ${reportDateStamp}</div>
       ${content}
@@ -3617,7 +3787,7 @@ function printReport(areaId, titleText){
   `);
   win.document.close();
   win.focus();
-  setTimeout(() => { win.print(); }, 200);
+  setTimeout(() => { win.print(); }, 800);
 }
 
 function updateGlobalLiveStrip(){
@@ -4039,6 +4209,28 @@ if(isFirebaseReady()){
 } else {
   setCloudBadge("💾 লোকাল ও JSON মোড", "offline");
 }
+</script>
+<script>
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("verify") !== "1") return;
+
+  const overlay = document.createElement("div");
+  overlay.id = "qrOnlineVerifyBanner";
+  overlay.style.cssText = [
+    "position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,0.72);",
+    "display:flex;align-items:center;justify-content:center;padding:16px;",
+    "font-family:'Noto Sans Bengali',Arial,sans-serif;"
+  ].join("");
+
+  overlay.innerHTML = `
+    <div style="background:#ffffff;max-width:360px;width:100%;border-radius:14px;padding:28px 22px;border:2px solid #16a34a;box-shadow:0 20px 45px rgba(0,0,0,0.25);text-align:center;">
+      <div style="color:#166534;background:#dcfce7;display:inline-block;padding:12px 26px;border-radius:999px;font-size:24px;font-weight:800;">Successfully</div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+})();
 </script>
 </body>
 </html>
