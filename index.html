@@ -104,7 +104,7 @@ body.viewer-mode .admin-only{display:none !important;}
   padding:4px;
   background:#ffffff;
 }
-.qr-verify-box svg{
+.qr-verify-box img,.qr-verify-box svg{
   display:block;
   width:76px;
   height:76px;
@@ -134,7 +134,7 @@ body.viewer-mode .admin-only{display:none !important;}
   padding:4px;
   background:#ffffff;
 }
-.report-qr-box svg{
+.report-qr-box img,.report-qr-box svg{
   display:block;
   width:74px;
   height:74px;
@@ -616,6 +616,34 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   }
   body.printing-stamp-eight .final-sign-layout{
     grid-template-columns:1.05fr 0.95fr !important;
+  }
+
+  .qr-verify-box,
+  .report-qr-box,
+  .print-qr-box {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: absolute !important;
+    right: 0 !important;
+    top: 0 !important;
+    background: #ffffff !important;
+    border: 1px solid #334155 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .qr-verify-box img,
+  .report-qr-box img,
+  .print-qr-box img,
+  .qr-verify-box svg,
+  .report-qr-box svg,
+  .print-qr-box svg {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 76px !important;
+    height: 76px !important;
+    margin: 0 auto !important;
   }
 }
 
@@ -1691,7 +1719,8 @@ const STORAGE_KEYS = {
   activityLogs: "mirMarketActivityLogs_v1",
   auditLogs: "mirMarketAuditLogs_v1",
   stampSecondParty: "mirMarketStampSecondParty_v1",
-  lastBackupAt: "mirMarketLastBackupAt_v1"
+  lastBackupAt: "mirMarketLastBackupAt_v1",
+  receiptSeq: "mirMarketReceiptSeq_v1"
 };
 
 const FIXED_AGREEMENT_TERMS = [
@@ -2579,6 +2608,28 @@ function deleteTenant(){
   refreshEverywhere();
 }
 
+function getCurrentReceiptSeq(){
+  let seq = parseInt(localStorage.getItem(STORAGE_KEYS.receiptSeq) || "1001", 10);
+  if(Number.isNaN(seq) || seq < 1001) seq = 1001;
+  try {
+    const archive = JSON.parse(localStorage.getItem(STORAGE_KEYS.archive) || "[]");
+    archive.forEach(item => {
+      const m = String(item && item.receiptNo || "").match(/^MIR-LAND-(\d+)/i);
+      if(m){
+        const num = parseInt(m[1], 10);
+        if(!Number.isNaN(num) && num >= seq) seq = num + 1;
+      }
+    });
+  } catch(e){}
+  return seq;
+}
+
+function incrementReceiptSeq(){
+  const next = getCurrentReceiptSeq() + 1;
+  localStorage.setItem(STORAGE_KEYS.receiptSeq, String(next));
+  return next;
+}
+
 function updateAll(persistDeposit = true){
   const rent = Math.max(0, Number(document.getElementById("rent").value) || 0);
   const opening = Math.max(0, Number(document.getElementById("opening").value) || 0);
@@ -2596,8 +2647,9 @@ function updateAll(persistDeposit = true){
 
   const monthStr = getCurrentMonthLabel();
   document.getElementById("rentmonth").value = monthStr;
-  const tName = (document.getElementById("tenant").value || "MM").trim().slice(0, 8);
-  document.getElementById("receiptno").value = `MIR-${monthStr.replace("-", "")}-${tName.replace(/\s+/g, "")}`;
+  const todayDMY = formatDMY(getTodayDateString());
+  const nextSeq = getCurrentReceiptSeq();
+  document.getElementById("receiptno").value = `MIR-LAND-${nextSeq}-${todayDMY}`;
 
   document.getElementById("adjustment").value = adjustment.toFixed(2);
   document.getElementById("closing").value = closing.toFixed(2);
@@ -2623,7 +2675,7 @@ function updateAll(persistDeposit = true){
 
 function getLogoSVG(className = "receipt-mini-logo"){
   return `
-    <svg class="${className}" viewBox="0 0 150 110" xmlns="http://www.w3.org/2000/svg">
+    <svg class="${className}" width="58" height="44" viewBox="0 0 150 110" xmlns="http://www.w3.org/2000/svg">
       <rect x="15" y="25" width="120" height="75" rx="6" fill="#cbd5e1" opacity="0.35"/>
       <path d="M 10 25 Q 75 10 140 25" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
       <line x1="6" y1="100" x2="144" y2="100" stroke="#0f2942" stroke-width="5" stroke-linecap="round"/>
@@ -2745,8 +2797,8 @@ function buildQrVerifyBoxHtml(docType, refCode, summaryText, boxClass = "qr-veri
   const verifyUrl = `${baseUrl}?${verifyParams.toString()}`;
   const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(verifyUrl)}`;
   return `
-    <div class="${boxClass}">
-      <img src="${qrImgUrl}" alt="QR Verify ${escapeHtml(code)}" width="76" height="76" style="display:block;margin:0 auto;border:1px solid #cbd5e1;border-radius:4px;background:#fff;" />
+    <div class="${boxClass} print-qr-box">
+      <img src="${qrImgUrl}" alt="QR Verify ${escapeHtml(code)}" width="76" height="76" crossorigin="anonymous" style="display:block;margin:0 auto;border:1px solid #cbd5e1;border-radius:4px;background:#fff;" />
       <div class="qr-verify-label">SCAN TO VERIFY</div>
       <div class="qr-verify-code">${escapeHtml(code)}</div>
     </div>
@@ -2856,10 +2908,28 @@ function buildReceiptHTML(copyType){
 
 function triggerCleanPrint(modeClass){
   document.body.classList.add(modeClass);
-  window.print();
-  setTimeout(() => {
-    document.body.classList.remove(modeClass);
-  }, 400);
+  const imgs = Array.from(document.querySelectorAll(".qr-verify-box img, .report-qr-box img, .print-qr-box img"));
+  const pending = imgs.filter(img => !img.complete);
+  const runPrint = () => {
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove(modeClass);
+    }, 500);
+  };
+  if(!pending.length){
+    runPrint();
+    return;
+  }
+  let done = 0;
+  const finishOne = () => {
+    done++;
+    if(done >= pending.length) runPrint();
+  };
+  pending.forEach(img => {
+    img.addEventListener("load", finishOne, { once: true });
+    img.addEventListener("error", finishOne, { once: true });
+  });
+  setTimeout(runPrint, 1200);
 }
 
 function printCopy(copyType){
@@ -2900,8 +2970,9 @@ function archiveCurrentMonth(){
     html: buildReceiptHTML("owner")
   });
   localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(list));
+  incrementReceiptSeq();
   refreshEverywhere();
-  alert("বর্তমান মাসের রসিদ আর্কাইভে সংরক্ষণ করা হয়েছে।");
+  alert("বর্তমান মাসের রসিদ আর্কাইভে সংরক্ষণ করা হয়েছে। পরবর্তী রসিদ নম্বর স্বয়ংক্রিয়ভাবে আপডেট হয়েছে।");
 }
 
 function getArchive(){
@@ -3757,8 +3828,12 @@ function printReport(areaId, titleText){
     <style>
       @page{size:A4 portrait;margin:0.2in;}
       body{font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif;font-size:13px;color:#111827;margin:0;padding:8px 12px;}
-      .report-top-brand{position:relative;text-align:center;margin-bottom:10px;min-height:46px;}
-      .report-mini-logo{position:absolute;left:0;top:2px;width:54px;height:40px;}
+      .report-top-brand{position:relative;text-align:center;margin-bottom:14px;min-height:84px;padding:0 96px;}
+      .report-mini-logo{position:absolute;left:0;top:2px;width:58px;height:44px;display:block;}
+      .report-qr-box{position:absolute;right:0;top:0;width:86px;text-align:center;border:1px solid #94a3b8;border-radius:6px;padding:4px;background:#ffffff;}
+      .report-qr-box img,.report-qr-box svg,.qr-svg-wrap svg{display:block;width:74px;height:74px;margin:0 auto;}
+      .qr-verify-label{font-size:9px;font-weight:800;color:#0f375c;line-height:1.15;margin-top:2px;}
+      .qr-verify-code{font-size:8px;color:#475569;font-family:monospace;word-break:break-all;}
       h2{text-align:center;color:#174a78;margin:0 0 2px;font-size:22px;font-weight:800;}
       .report-addr{text-align:center;font-weight:600;color:#475569;font-size:13px;}
       .meta{text-align:center;font-size:12px;color:#475569;margin:4px 0 14px;}
