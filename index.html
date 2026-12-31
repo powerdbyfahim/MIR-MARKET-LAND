@@ -4288,44 +4288,162 @@ if(isFirebaseReady()){
 </script>
 <script>
 (function () {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("verify") !== "1") return;
+  function showQrVerifyBanner() {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("verify") !== "1") return;
+    if (document.getElementById("qrOnlineVerifyBanner")) return;
 
-  const typeMap = {
-    OWNER_COPY: "মালিকের কপি",
-    TENANT_COPY: "ভাড়াটিয়ার কপি",
-    BANK_COPY: "ব্যাংক জমার কপি",
-    REPORT: "আয়/খরচ রিপোর্ট"
-  };
+    var typeMap = {
+      OWNER_COPY: "মালিকের কপি",
+      TENANT_COPY: "ভাড়াটিয়ার কপি",
+      BANK_COPY: "ব্যাংক জমার কপি",
+      REPORT: "আয়/খরচ রিপোর্ট"
+    };
 
-  const rawType = params.get("type") || "";
-  const docType = typeMap[rawType] || rawType || "ডকুমেন্ট";
-  const ref = params.get("ref") || "—";
-  const code = params.get("code") || "—";
-  const time = params.get("time") || "—";
+    var rawType = params.get("type") || "";
+    var docType = typeMap[rawType] || rawType || "ডকুমেন্ট";
+    var ref = params.get("ref") || "—";
+    var code = params.get("code") || "—";
+    var time = params.get("time") || "—";
 
-  const overlay = document.createElement("div");
-  overlay.id = "qrOnlineVerifyBanner";
-  overlay.style.cssText = [
-    "position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,0.72);",
-    "display:flex;align-items:center;justify-content:center;padding:16px;",
-    "font-family:'Noto Sans Bengali',Arial,sans-serif;"
-  ].join("");
+    var overlay = document.createElement("div");
+    overlay.id = "qrOnlineVerifyBanner";
+    overlay.setAttribute("style", [
+      "position:fixed",
+      "inset:0",
+      "z-index:2147483647",
+      "background:rgba(15,23,42,0.75)",
+      "display:flex",
+      "align-items:center",
+      "justify-content:center",
+      "padding:16px",
+      "font-family:'Noto Sans Bengali',Arial,sans-serif"
+    ].join(";"));
 
-  overlay.innerHTML = `
-    <div style="background:#ffffff;max-width:390px;width:100%;border-radius:14px;padding:26px 22px;border:2px solid #16a34a;box-shadow:0 20px 45px rgba(0,0,0,0.25);text-align:center;">
-      <div style="color:#166534;background:#dcfce7;display:inline-block;padding:9px 22px;border-radius:999px;font-size:21px;font-weight:800;margin-bottom:16px;">✓ Successfully Verified</div>
-      <div style="text-align:left;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.75;color:#0f172a;">
-        <div><strong>কপির ধরন:</strong> ${docType}</div>
-        <div><strong>রেফারেন্স/রসিদ নং:</strong> ${ref}</div>
-        <div><strong>ভেরিফিকেশন কোড:</strong> <span style="font-family:monospace;font-weight:700;color:#0f375c;">${code}</span></div>
-        <div><strong>প্রিন্ট সময়:</strong> ${time}</div>
-      </div>
-    </div>
-  `;
+    var card = document.createElement("div");
+    card.setAttribute("style", [
+      "position:relative",
+      "background:#ffffff",
+      "max-width:400px",
+      "width:100%",
+      "border-radius:14px",
+      "padding:24px 20px 20px",
+      "border:2px solid #16a34a",
+      "box-shadow:0 20px 45px rgba(0,0,0,0.28)",
+      "text-align:center"
+    ].join(";"));
 
-  document.body.appendChild(overlay);
-})();
-</script>
+    var topX = document.createElement("button");
+    topX.type = "button";
+    topX.textContent = "×";
+    topX.setAttribute("aria-label", "বন্ধ করুন");
+    topX.setAttribute("style", [
+      "position:absolute",
+      "top:10px",
+      "right:12px",
+      "width:32px",
+      "height:32px",
+      "border:1px solid #cbd5e1",
+      "border-radius:999px",
+      "background:#f1f5f9",
+      "color:#0f172a",
+      "font-size:20px",
+      "line-height:1",
+      "font-weight:700",
+      "cursor:pointer"
+    ].join(";"));
+
+    var badge = document.createElement("div");
+    badge.textContent = "✓ Successfully Verified";
+    badge.setAttribute("style", [
+      "color:#166534",
+      "background:#dcfce7",
+      "display:inline-block",
+      "padding:9px 22px",
+      "border-radius:999px",
+      "font-size:20px",
+      "font-weight:800",
+      "margin-bottom:16px"
+    ].join(";"));
+
+    var info = document.createElement("div");
+    info.setAttribute("style", [
+      "text-align:left",
+      "background:#f8fafc",
+      "border:1px solid #cbd5e1",
+      "border-radius:10px",
+      "padding:12px 14px",
+      "font-size:13.5px",
+      "line-height:1.8",
+      "color:#0f172a"
+    ].join(";"));
+    info.innerHTML =
+      "<div><strong>কপির ধরন:</strong> " + docType + "</div>" +
+      "<div><strong>রেফারেন্স/রসিদ নং:</strong> " + ref + "</div>" +
+      "<div><strong>ভেরিফিকেশন কোড:</strong> <span style=\"font-family:monospace;font-weight:700;color:#0f375c;\">" + code + "</span></div>" +
+      "<div><strong>প্রিন্ট সময়:</strong> " + time + "</div>";
+
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.id = "qrVerifyCloseBtn";
+    closeBtn.textContent = "বন্ধ করুন";
+    closeBtn.setAttribute("style", [
+      "display:block",
+      "margin-top:16px",
+      "width:100%",
+      "padding:12px 16px",
+      "border:0",
+      "border-radius:9px",
+      "background:#0f172a",
+      "color:#ffffff",
+      "font-size:15px",
+      "font-weight:700",
+      "cursor:pointer"
+    ].join(";"));
+
+    function closeBanner() {
+      if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      try {
+        var cleanUrl = new URL(window.location.href);
+        ["verify", "type", "ref", "code", "time"].forEach(function (k) {
+          cleanUrl.searchParams.delete(k);
+        });
+        window.history.replaceState({}, "", cleanUrl.toString());
+      } catch (e) {}
+    }
+
+    topX.addEventListener("click", closeBanner);
+    closeBtn.addEventListener("click", closeBanner);
+    overlay.addEventListener("click", function (e) {
+      if (e.target === overlay) closeBanner();
+    });
+
+    var topBar = document.createElement("div");
+    topBar.setAttribute("style", "display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;");
+    var topTitle = document.createElement("span");
+    topTitle.textContent = "QR ভেরিফিকেশন";
+    topTitle.setAttribute("style", "font-size:13px;font-weight:700;color:#334155;");
+    var topCloseBtn = document.createElement("button");
+    topCloseBtn.type = "button";
+    topCloseBtn.id = "qrVerifyTopCloseBtn";
+    topCloseBtn.textContent = "বন্ধ করুন ×";
+    topCloseBtn.setAttribute("style", "padding:5px 10px;border:0;border-radius:6px;background:#dc2626;color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;");
+    topCloseBtn.addEventListener("click", closeBanner);
+    topBar.appendChild(topTitle);
+    topBar.appendChild(topCloseBtn);
+    card.appendChild(topBar);
+    card.appendChild(badge);
+    card.appendChild(info);
+    card.appendChild(closeBtn);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", showQrVerifyBanner);
+  } else {
+    showQrVerifyBanner();
+  }
+})();</script>
 </body>
 </html>
