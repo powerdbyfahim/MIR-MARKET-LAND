@@ -7,7 +7,7 @@
 <style>
 @page {
   size: A4 portrait;
-  margin: 0.2in;
+  margin: 0.2in 0.2in 0.55in 0.2in;
 }
 
 @page stamp_legal {
@@ -87,8 +87,8 @@ body.viewer-mode .admin-only{display:none !important;}
   padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;
   background:#e0f2fe;color:#0f375c;border:1px solid #7dd3fc;
 }
-.cloud-status-pill.synced{background:#dcfce7;color:#166534;border-color:#86efac;}
-.cloud-status-pill.offline{background:#fef3c7;color:#92400e;border-color:#fcd34d;}
+.cloud-status-pill.synced{background:#dcfce7;color:#166534;border:1px solid #86efac;}
+.cloud-status-pill.offline{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;}
 
 
 
@@ -158,7 +158,7 @@ body.viewer-mode .admin-only{display:none !important;}
 }
 .receipt table.receipt-kv-table{width:100%;border-collapse:collapse;margin:6px 0}
 .receipt table.receipt-kv-table td,.receipt table.receipt-kv-table th{
-  border:1px solid #94a3b8 !important;padding:5.5px 10px;text-align:left;font-size:13px;line-height:1.35;
+  border:1px solid #94a3b8 !important;padding:3.5px 8px;text-align:left;font-size:12px;line-height:1.25;
 }
 .receipt table.receipt-kv-table th{
   width:46%;background:#e0f2fe !important;color:#0f375c !important;font-weight:700;
@@ -170,7 +170,7 @@ body.viewer-mode .admin-only{display:none !important;}
 .receipt table.receipt-kv-table tr.highlight-row td{
   font-weight:800;
 }
-.receipt .signatures{display:flex;justify-content:space-between;gap:40px;margin-top:34px;margin-bottom:10px;}
+.receipt .signatures{display:flex;justify-content:space-between;gap:40px;margin-top:18px;margin-bottom:6px;}
 .receipt .signatures div{border-top:1.2px solid #334155;width:44%;text-align:center;padding-top:5px;font-weight:700;color:#1e293b;font-size:13px}
 .receipt .terms-note{text-align:center;font-size:11.5px;color:#475569;font-weight:600;padding-top:4px;}
 
@@ -262,14 +262,22 @@ table.data-table th{background:#eef5fb;color:var(--blue)}
   background:#fff;
 }
 
-/* চুক্তির শর্তসমূহ — Font size 8px */
+/* চুক্তির শর্তসমূহ — Full Page Setup & Font size 8px */
 #termsTab,
 #termsTab .term-card,
 #termsTab .term-card-text,
 #termsTab .rent-schedule-table,
 #termsTab .rent-schedule-table th,
-#termsTab .rent-schedule-table td{
+#termsTab .rent-schedule-table td,
+#termsTab .terms-end-note{
   font-size: 8px !important;
+}
+#termsTab .panel{
+  width: 100%;
+  min-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .term-card{
@@ -527,13 +535,18 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   body.printing-receipt #receipt {
     display: block !important;
     margin: 0 !important;
-    padding: 4px 10px !important;
+    padding: 2px 6px 26px 6px !important;
     border: 0 !important;
     box-shadow: none !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
   body.printing-receipt .receipt-page-break {
     page-break-before: always;
     break-before: page;
+  }
+  body.printing-receipt .receipt .terms-note {
+    display: none !important;
   }
 
   body.printing-terms .tab-content:not(#termsTab) {
@@ -542,21 +555,62 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   body.printing-terms #termsTab {
     display: block !important;
   }
+  .terms-print-header {
+    display: none;
+  }
+  body.printing-terms .terms-print-header {
+    display: block !important;
+    text-align: center;
+    margin-bottom: 4px;
+    padding-bottom: 3px;
+    border-bottom: 1.5px solid #174a78;
+  }
+  body.printing-terms .terms-print-header .terms-print-sub {
+    display: none !important;
+  }
+  body.printing-terms .print-page-footer{
+      margin-top:16px;
+      padding:8px 12px;
+      border-top:1px solid #cbd5e1;
+      font-size:11.5px;
+      color:#334155;
+      text-align:center;
+      background:#f8fafc;
+      font-weight:600;
+      clear:both;
+    }
+  body.printing-terms .terms-print-header h2 {
+    margin: 0 0 2px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f375c;
+  }
+  body.printing-terms .terms-print-header .terms-print-sub {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #334155;
+  }
   body.printing-terms #termsTab .section-header-row,
   body.printing-terms #termsTab .term-card-actions {
     display: none !important;
   }
-  body.printing-terms #termsTab .panel:not(.fixed-term) {
+  @page {
+    size: A4 portrait;
+    margin: 0.2in;
+  }
+  body.printing-terms #termsTab .panel {
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
-    min-height: calc(11.69in - 0.45in) !important;
-    max-height: calc(11.69in - 0.45in) !important;
-    overflow: hidden !important;
+    min-height: 10.9in !important;
+    height: auto !important;
+    padding: 4px 6px 26px 6px !important;
+    overflow: visible !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
-    page-break-after: avoid !important;
-    break-after: avoid !important;
+  }
+  body.printing-terms #termsTab .note {
+    display: none !important;
   }
   body.printing-terms #termsListContainer {
     flex: 1 1 auto !important;
@@ -569,15 +623,17 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
     border: 0 !important;
     border-bottom: 1px dotted #cbd5e1 !important;
     border-radius: 0 !important;
-    padding: 1px 0 !important;
+    padding: 1.5px 0 !important;
     margin-bottom: 0 !important;
   }
   body.printing-terms #termsTab .term-card-text {
     font-size: 8px !important;
-    line-height: 1.24 !important;
+    line-height: 1.32 !important;
   }
   body.printing-terms #termsTab .panel.fixed-term {
-    margin-top: 3px !important;
+    display: block !important;
+    min-height: 0 !important;
+    margin-top: 4px !important;
     padding: 3px 4px !important;
     background: #ffffff !important;
     border: 1px solid #64748b !important;
@@ -585,8 +641,18 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   body.printing-terms #termsTab .rent-schedule-table th,
   body.printing-terms #termsTab .rent-schedule-table td {
     font-size: 8px !important;
-    line-height: 1.2 !important;
+    line-height: 1.25 !important;
     padding: 2px 5px !important;
+  }
+  body.printing-terms #termsTab .terms-end-note {
+    display: block !important;
+    margin-top: 5px !important;
+    padding: 4px 6px !important;
+    border-top: 1.5px solid #0f375c !important;
+    background: #ffffff !important;
+    font-size: 8px !important;
+    font-weight: 800 !important;
+    color: #0f375c !important;
   }
 
   body.printing-stamp-eight .wrap > :not(#agreementTab){
@@ -689,6 +755,32 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   }
   @media (max-width: 480px){
     .global-live-strip{ grid-template-columns:1fr; }
+  }
+
+
+  /* Print Page Bottom Footer */
+  .print-page-footer {
+    display: none;
+  }
+  @media print {
+    .print-page-footer {
+      display: block !important;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #1e293b;
+      background: #ffffff;
+      border-top: 1px solid #94a3b8;
+      padding: 4px 8px;
+      z-index: 9999;
+    }
+    body.printing-stamp-eight .print-page-footer {
+      display: none !important;
+    }
   }
 
 </style>
@@ -1028,7 +1120,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
         <div><label>আর এস খতিয়ান নং</label><input type="text" id="landRsKhatian" placeholder="আর এস খতিয়ান নং"></div>
         <div><label>আর এস দাগ নং</label><input type="text" id="landRsDag" placeholder="আর এস দাগ নং"></div>
         <div><label>ওল্ড পি এস খতিয়ান নং</label><input type="text" id="landOldPsKhatian" placeholder="ওল্ড পি এস খতিয়ান নং"></div>
-        <div><label>ওল্ড পি এস দাগ নং</label><input type="text" id="landOldPsDag" placeholder="ওল্ড পি এস খতিয়ান নং"></div>
+        <div><label>ওল্ড পি এস দাগ নং</label><input type="text" id="landOldPsDag" placeholder="ওল্ড পি এস দাগ নং"></div>
         <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
           <button type="button" class="green" id="saveLandBtn" onclick="saveLandRecord()">+ দলিল ও জমির তথ্য স্থায়ীভাবে সংরক্ষণ করুন</button>
           <button type="button" class="secondary" id="cancelLandEditBtn" style="display:none;" onclick="cancelEditLand()">সম্পাদনা বাতিল</button>
@@ -1533,6 +1625,10 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
           <button type="button" class="green small-btn" onclick="printAgreementTerms()">🖨️ চুক্তির শর্তসমূহ ১ পৃষ্ঠায় প্রিন্ট / PDF (8px, A4, 0.2" মার্জিন)</button>
         </div>
       </div>
+      <div class="terms-print-header" id="termsPrintHeader">
+        <h2>ভাড়াটিয়া চুক্তির শর্তসমূহ</h2>
+        <div class="terms-print-sub">সম্পূর্ণ ডিজিটাল হিসাব ব্যবস্থাপনা ও রসিদ সিস্টেম থেকে তৈরি, যাহার সকল শর্ত মীর মার্কেট এবং ল্যান্ড মালিক।</div>
+      </div>
       <p class="note">০১ থেকে ২৩ নম্বর শর্ত ও ধারা ০৩-এর ভাড়া বৃদ্ধির ছক স্থায়ীভাবে ফিক্সড করা হয়েছে। (শুধুমাত্র অ্যাডমিন অতিরিক্ত শর্ত যোগ বা সম্পাদনা করতে পারবেন।)</p>
 
       <div class="grid admin-only" style="margin-bottom:14px;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #cbd5e1;">
@@ -1570,6 +1666,9 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
             </tbody>
           </table>
         </div>
+      </div>
+      <div class="terms-end-note" style="margin-top:8px;padding:6px 10px;border-top:1.5px solid #174a78;background:#f8fafc;text-align:center;font-size:8px;font-weight:800;color:#0f375c;">
+        সম্পূর্ণ ডিজিটাল হিসাব ব্যবস্থাপনা ও রসিদ সিস্টেম থেকে তৈরি, যাহার সকল শর্ত মীর মার্কেট এবং ল্যান্ড মালিক।
       </div>
     </div>
   </div>
@@ -1775,12 +1874,10 @@ function formatBDT(num){
 function parseDateToTimestamp(dateStr){
   if(!dateStr) return 0;
   const s = String(dateStr).trim();
-  // YYYY-MM-DD
   let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if(m){
     return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
   }
-  // DD-MM-YYYY or DD/MM/YYYY
   m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
   if(m){
     return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
@@ -1857,8 +1954,8 @@ function saveActivityLogs(list){
 
 function formatNowStamp(){
   const now = new Date();
-  const d = String(now.getDate()).padStart(2, "0");
-  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2,"0");
+  const m = String(now.getMonth()+1).padStart(2,"0");
   const y = now.getFullYear();
   return `${d}-${m}-${y} ${now.toLocaleTimeString("bn-BD")}`;
 }
@@ -2046,7 +2143,6 @@ async function sendApiEmail(){
     return;
   }
 
-  // ব্যক্তিগত জিমেইল ঠিকানা (UI বা বার্তায় কোথাও প্রদর্শিত হবে না)
   const recipientEmail = atob("ZmFoaW0yMDE1MUBnbWFpbC5jb20=");
 
   if(sendBtn) sendBtn.disabled = true;
@@ -2081,7 +2177,6 @@ async function sendApiEmail(){
       return;
     }
 
-    // AJAX ব্লক বা CORS/ফিল্টার হলে FormSubmit-এর ফর্ম-পোস্ট পদ্ধতিতে ব্যাকআপ পাঠানো
     const formEl = document.createElement("form");
     formEl.method = "POST";
     formEl.action = `https://formsubmit.co/${encodeURIComponent(recipientEmail)}`;
@@ -2738,7 +2833,6 @@ function generateQrSvg(text, size = 76){
   drawFinder(0, N - 7);
   drawFinder(N - 7, 0);
 
-  // Timing patterns
   for(let i = 8; i < N - 8; i++){
     grid[6][i] = (i % 2 === 0);
     reserved[6][i] = true;
@@ -2746,7 +2840,6 @@ function generateQrSvg(text, size = 76){
     reserved[i][6] = true;
   }
 
-  // Alignment-like center anchor
   for(let r = 9; r <= 11; r++){
     for(let c = 9; c <= 11; c++){
       reserved[r][c] = true;
@@ -3165,7 +3258,8 @@ function printAllLandLandscape(){
       th,td{border:1px solid #334155;padding:6px;text-align:left;font-size:11px;}
       th{background:#eef5fb;}
       .admin-only,.fixed-badge{display:none !important;}
-    </style></head><body>${area}</body></html>`);
+    </style></head><body>${area}<div class="print-page-footer">সম্পূর্ণ ডিজিটাল হিসাব ব্যবস্থাপনা ও রসিদ সিস্টেম থেকে তৈরি, যাহার সকল শর্ত মীর মার্কেট এবং ল্যান্ড মালিক।</div>
+</body></html>`);
   win.document.close();
   win.focus();
   setTimeout(() => { win.print(); }, 800);
@@ -3309,7 +3403,6 @@ function addExpenseRecord(){
     list.push(item);
   }
   localStorage.setItem(STORAGE_KEYS.expense, JSON.stringify(list));
-  // খরচ এন্ট্রি দেওয়ার সাথে সাথে ফিল্টার তারিখে ওই এন্ট্রির তারিখ সেট করা হবে যাতে নতুন এন্ট্রি সাথে সাথে তালিকায় দেখা যায়
   const filterDateEl = document.getElementById("expFilterDate");
   if(filterDateEl){
     filterDateEl.value = date;
@@ -3493,7 +3586,7 @@ function renderMonthlySummaryTable(){
   `).join("");
 }
 
-/* JSON Export & Import (মাসিক ভাড়া রসিদ, মীর সকল ল্যান্ড, আয় হিসাব, কোন খাতে খরচ, মাসিক আয়-ব্যয়) */
+/* JSON Export & Import */
 function downloadJsonObject(payload, filePrefix){
   const jsonStr = JSON.stringify(payload, null, 2);
   const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
@@ -3826,7 +3919,7 @@ function printReport(areaId, titleText){
   win.document.open();
   win.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>${titleText}</title>
     <style>
-      @page{size:A4 portrait;margin:0.2in;}
+      @page{size:A4 portrait;margin:0.2in 0.2in 0.45in 0.2in;}
       body{font-family:"Noto Sans Bengali","SolaimanLipi",Arial,sans-serif;font-size:13px;color:#111827;margin:0;padding:8px 12px;}
       .report-top-brand{position:relative;text-align:center;margin-bottom:14px;min-height:84px;padding:0 96px;}
       .report-mini-logo{position:absolute;left:0;top:2px;width:58px;height:44px;display:block;}
@@ -3858,7 +3951,7 @@ function printReport(areaId, titleText){
       <div class="report-signature-wrap">
         <div class="report-signature-box">${getPreparerSignatureHtml()}হিসাব প্রস্তুতকারীর স্বাক্ষর</div>
       </div>
-      <div class="report-terms-note">সম্পূর্ণ ডিজিটাল হিসাব ব্যবস্থাপনা ও রসিদ সিস্টেম থেকে তৈরি, যাহার সকল শর্ত মীর মার্কেট এবং ল্যান্ড মালিক।</div>
+      <div class="report-terms-note" style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:5px 8px;border-top:1px solid #94a3b8;">সম্পূর্ণ ডিজিটাল হিসাব ব্যবস্থাপনা ও রসিদ সিস্টেম থেকে তৈরি, যাহার সকল শর্ত মীর মার্কেট এবং ল্যান্ড মালিক।</div>
     </body></html>
   `);
   win.document.close();
@@ -4080,7 +4173,6 @@ import {
   getFirestore, doc, collection, addDoc, setDoc, getDoc, getDocs, query, orderBy, limit, onSnapshot, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// আপনার Firebase প্রজেক্টের কনফিগ এখানে বসান (যেমন: mir-market-land)
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBHT5usD6uM4E6XxWL5zsm0BVoVOC8MEeM",
   authDomain: "mir-market-land.firebaseapp.com",
@@ -4123,15 +4215,13 @@ function collectLocalState(){
     archive: safeParse(STORAGE_KEYS.archive, []),
     agreements: safeParse(STORAGE_KEYS.agreements, []),
     extraTerms: safeParse(STORAGE_KEYS.extraTerms, []),
-    activityLogs: safeParse(STORAGE_KEYS.activityLogs, []),
     auditLogs: safeParse(STORAGE_KEYS.auditLogs, []),
     stampSecondParty: safeParse(STORAGE_KEYS.stampSecondParty, {}),
-    preparerSignature: localStorage.getItem(STORAGE_KEYS.preparerSignature) || "",
-    updatedAt: new Date().toISOString()
+    receiptSeq: Number(localStorage.getItem(STORAGE_KEYS.receiptSeq) || 1001)
   };
 }
 
-function applyCloudStateToLocal(data){
+function applyRemoteStateToLocal(data){
   if(!data || typeof data !== "object") return;
   isApplyingRemoteSnapshot = true;
   try {
@@ -4144,37 +4234,67 @@ function applyCloudStateToLocal(data){
     if(Array.isArray(data.archive)) localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(data.archive));
     if(Array.isArray(data.agreements)) localStorage.setItem(STORAGE_KEYS.agreements, JSON.stringify(data.agreements));
     if(Array.isArray(data.extraTerms)) localStorage.setItem(STORAGE_KEYS.extraTerms, JSON.stringify(data.extraTerms));
-    if(Array.isArray(data.activityLogs)) localStorage.setItem(STORAGE_KEYS.activityLogs, JSON.stringify(data.activityLogs));
     if(Array.isArray(data.auditLogs)) localStorage.setItem(STORAGE_KEYS.auditLogs, JSON.stringify(data.auditLogs));
-    if(data.stampSecondParty && typeof data.stampSecondParty === "object"){
-      localStorage.setItem(STORAGE_KEYS.stampSecondParty, JSON.stringify(data.stampSecondParty));
-      if(typeof loadStampAutoFill === "function") loadStampAutoFill();
-    }
-    if(typeof data.preparerSignature === "string") {
-      setPreparerSignature(data.preparerSignature);
-      if(typeof renderPreparerSignaturePreview === "function") renderPreparerSignaturePreview();
-    }
+    if(data.stampSecondParty && typeof data.stampSecondParty === "object") localStorage.setItem(STORAGE_KEYS.stampSecondParty, JSON.stringify(data.stampSecondParty));
+    if(data.receiptSeq) localStorage.setItem(STORAGE_KEYS.receiptSeq, String(data.receiptSeq));
 
-    if(typeof populateTenantSelect === "function"){
-      populateTenantSelect(localStorage.getItem(STORAGE_KEYS.selectedTenant) || "");
-    }
-    if(typeof renderAllTables === "function"){
-      renderAllTables();
-    }
+    const savedTenantIdx = localStorage.getItem(STORAGE_KEYS.selectedTenant) || "";
+    if(typeof populateTenantSelect === "function") populateTenantSelect(savedTenantIdx);
+    if(typeof loadStampAutoFill === "function") loadStampAutoFill();
+    if(typeof renderAllTables === "function") renderAllTables();
   } finally {
-    setTimeout(() => { isApplyingRemoteSnapshot = false; }, 150);
+    setTimeout(() => { isApplyingRemoteSnapshot = false; }, 250);
   }
 }
 
-async function pushStateToCloud(showAlert = false){
-  if(!isFirebaseReady() || !cloudDocRef) {
-    if(showAlert){
-      alert("Firebase Config (apiKey, appId ইত্যাদি) এখনো খালি আছে। কোডের FIREBASE_CONFIG-এ আপনার Firebase তথ্য বসালে ক্লাউড সিঙ্ক চালু হবে।");
+async function pushActivityEventToCloud(entry){
+  if(!db || !entry) return;
+  try {
+    await addDoc(collection(db, "mirMarketActivityLogs"), {
+      ...entry,
+      createdAt: serverTimestamp()
+    });
+  } catch (err) {
+    console.warn("Activity log cloud push skipped:", err.message || err);
+  }
+}
+
+async function pullActivityLogsFromCloud(){
+  if(!db) return;
+  try {
+    const q = query(collection(db, "mirMarketActivityLogs"), orderBy("isoTime", "desc"), limit(150));
+    const snap = await getDocs(q);
+    const cloudLogs = [];
+    snap.forEach(d => cloudLogs.push(d.data()));
+    if(cloudLogs.length){
+      const localLogs = (typeof getActivityLogs === "function") ? getActivityLogs() : [];
+      const seen = new Set();
+      const merged = [];
+      [...cloudLogs, ...localLogs].forEach(item => {
+        const key = item.id || `${item.isoTime}_${item.eventType}_${item.user}`;
+        if(!seen.has(key)){
+          seen.add(key);
+          merged.push(item);
+        }
+      });
+      merged.sort((a, b) => String(b.isoTime || "").localeCompare(String(a.isoTime || "")));
+      if(typeof saveActivityLogs === "function") saveActivityLogs(merged);
+      if(typeof renderActivityLogsTable === "function") renderActivityLogsTable();
     }
+  } catch (err) {
+    console.warn("Activity log cloud pull skipped:", err.message || err);
+  }
+}
+
+window.pushActivityEventToCloud = pushActivityEventToCloud;
+
+async function syncAllToCloudNow(silent = false){
+  if(!cloudDocRef){
+    if(!silent) alert("Firebase কনফিগারেশন পাওয়া যায়নি।");
     return;
   }
-  if(typeof currentUserRole !== "undefined" && currentUserRole !== "admin"){
-    if(showAlert) alert("শুধুমাত্র অ্যাডমিন ক্লাউডে ডেটা সিঙ্ক করতে পারবেন।");
+  if(currentUserRole !== "admin"){
+    if(!silent) alert("শুধুমাত্র অ্যাডমিন ক্লাউডে সিঙ্ক করতে পারবেন।");
     return;
   }
   try {
@@ -4182,268 +4302,121 @@ async function pushStateToCloud(showAlert = false){
     const payload = collectLocalState();
     await setDoc(cloudDocRef, {
       ...payload,
-      serverUpdatedAt: serverTimestamp()
+      updatedBy: currentLoggedInUser || ADMIN_USER,
+      updatedAt: serverTimestamp()
     }, { merge: true });
-    setCloudBadge("☁️ রিয়েল-টাইম সিঙ্ক সক্রিয়", "synced");
-    if(showAlert) alert("সব ডেটা সফলভাবে Firestore ক্লাউডে সিঙ্ক হয়েছে!");
-  } catch(err){
-    console.error("Cloud push error:", err);
-    setCloudBadge("⚠️ ক্লাউড সিঙ্ক ত্রুটি", "offline");
-    if(showAlert) alert("ক্লাউডে সিঙ্ক করতে সমস্যা হয়েছে: " + (err.message || err));
+    setCloudBadge("☁️ ক্লাউড সিঙ্কড (Live)", "synced");
+    if(!silent) alert("সব হিসাব ও তথ্য সফলভাবে Firebase ক্লাউডে সংরক্ষণ হয়েছে!");
+  } catch (err){
+    console.error("Cloud sync error:", err);
+    setCloudBadge("☁️ সিঙ্ক ত্রুটি (লোকাল সেভড)", "offline");
+    if(!silent) alert("ক্লাউডে সিঙ্ক করতে সমস্যা হয়েছে: " + (err.message || err));
   }
 }
 
-async function pullStateFromCloud(showAlert = false){
-  if(!isFirebaseReady() || !cloudDocRef){
-    if(showAlert){
-      alert("Firebase Config এখনো যুক্ত করা হয়নি। বর্তমানে লোকাল স্টোরেজ ও JSON ব্যাকআপ/রিস্টোর সক্রিয় আছে।");
-    }
+async function restoreAllFromCloudNow(silent = false){
+  if(!cloudDocRef){
+    if(!silent) alert("Firebase কনফিগারেশন পাওয়া যায়নি।");
     return;
   }
   try {
-    setCloudBadge("🔄 রিস্টোর হচ্ছে...", "offline");
+    setCloudBadge("🔄 লোড হচ্ছে...", "offline");
     const snap = await getDoc(cloudDocRef);
-    if(snap.exists()){
-      applyCloudStateToLocal(snap.data());
-      setCloudBadge("☁️ রিয়েল-টাইম সিঙ্ক সক্রিয়", "synced");
-      if(showAlert) alert("ক্লাউড থেকে সর্বশেষ ডেটা সফলভাবে রিস্টোর হয়েছে!");
-    } else {
-      setCloudBadge("☁️ ক্লাউড খালি (সিঙ্ক প্রস্তুত)", "synced");
-      if(showAlert) alert("ক্লাউডে এখনো কোনো সংরক্ষিত ডকুমেন্ট পাওয়া যায়নি।");
+    if(!snap.exists()){
+      setCloudBadge("☁️ ক্লাউড খালি (লোকাল মোড)", "offline");
+      if(!silent) alert("ক্লাউডে এখনো কোনো ব্যাকআপ ডেটা নেই।");
+      return;
     }
-  } catch(err){
-    console.error("Cloud pull error:", err);
-    setCloudBadge("⚠️ রিস্টোর ত্রুটি", "offline");
-    if(showAlert) alert("ক্লাউড থেকে রিস্টোর করতে সমস্যা হয়েছে: " + (err.message || err));
+    applyRemoteStateToLocal(snap.data());
+    setCloudBadge("☁️ ক্লাউড সিঙ্কড (Live)", "synced");
+    if(!silent) alert("ক্লাউড থেকে সর্বশেষ তথ্য সফলভাবে রিস্টোর হয়েছে!");
+  } catch (err){
+    console.error("Cloud restore error:", err);
+    setCloudBadge("☁️ রিস্টোর ত্রুটি", "offline");
+    if(!silent) alert("ক্লাউড থেকে রিস্টোর করতে সমস্যা হয়েছে: " + (err.message || err));
   }
 }
 
-const originalSetItem = localStorage.setItem.bind(localStorage);
-localStorage.setItem = function(key, value){
-  originalSetItem(key, value);
+window.syncAllToCloudNow = syncAllToCloudNow;
+window.restoreAllFromCloudNow = restoreAllFromCloudNow;
+
+function scheduleAutoCloudSync(){
   if(isApplyingRemoteSnapshot) return;
-  if(Object.values(STORAGE_KEYS).includes(key) && isFirebaseReady() && cloudDocRef){
-    clearTimeout(syncDebounceTimer);
-    syncDebounceTimer = setTimeout(() => {
-      pushStateToCloud(false);
-    }, 600);
-  }
-};
+  if(currentUserRole !== "admin") return;
+  if(!cloudDocRef) return;
+  clearTimeout(syncDebounceTimer);
+  syncDebounceTimer = setTimeout(() => {
+    syncAllToCloudNow(true);
+  }, 1200);
+}
 
-window.syncAllToCloudNow = () => pushStateToCloud(true);
-window.restoreAllFromCloudNow = () => pullStateFromCloud(true);
-window.pushActivityEventToCloud = async function(entry){
-  if(!isFirebaseReady() || !db || !entry) return;
-  try {
-    await addDoc(collection(db, "mirMarketActivityLogs"), {
-      ...entry,
-      serverCreatedAt: serverTimestamp()
-    });
-  } catch(e){
-    console.warn("Activity event cloud push skipped/failed:", e);
-  }
-};
+function hookLocalStorageForCloudSync(){
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  const trackedKeys = new Set(Object.values(STORAGE_KEYS));
+  trackedKeys.delete(STORAGE_KEYS.session);
+  trackedKeys.delete(STORAGE_KEYS.activityLogs);
 
-if(isFirebaseReady()){
+  localStorage.setItem = function(key, value){
+    origSetItem(key, value);
+    if(trackedKeys.has(key)){
+      scheduleAutoCloudSync();
+    }
+  };
+}
+
+function initFirebaseSync(){
+  hookLocalStorageForCloudSync();
+  if(!isFirebaseReady()){
+    setCloudBadge("☁️ লোকাল মোড (Config দিন)", "offline");
+    return;
+  }
   try {
     const app = initializeApp(FIREBASE_CONFIG);
     db = getFirestore(app);
     cloudDocRef = doc(db, CLOUD_DOC_PATH[0], CLOUD_DOC_PATH[1]);
     setCloudBadge("☁️ কানেক্ট হচ্ছে...", "offline");
 
+    pullActivityLogsFromCloud();
+    onSnapshot(collection(db, "mirMarketActivityLogs"), () => {
+      pullActivityLogsFromCloud();
+    }, () => {});
+
     onSnapshot(cloudDocRef, (snap) => {
       if(snap.exists()){
-        applyCloudStateToLocal(snap.data());
-        setCloudBadge("☁️ রিয়েল-টাইম সিঙ্ক সক্রিয়", "synced");
+        const remoteData = snap.data();
+        const localJson = JSON.stringify(collectLocalState());
+        const remoteComparable = {
+          tenants: remoteData.tenants || [],
+          selectedTenant: remoteData.selectedTenant || "",
+          allLand: remoteData.allLand || [],
+          income: remoteData.income || [],
+          expense: remoteData.expense || [],
+          monthlySummary: remoteData.monthlySummary || [],
+          archive: remoteData.archive || [],
+          agreements: remoteData.agreements || [],
+          extraTerms: remoteData.extraTerms || [],
+          auditLogs: remoteData.auditLogs || [],
+          stampSecondParty: remoteData.stampSecondParty || {},
+          receiptSeq: Number(remoteData.receiptSeq || 1001)
+        };
+        if(JSON.stringify(remoteComparable) !== localJson){
+          applyRemoteStateToLocal(remoteComparable);
+        }
+        setCloudBadge("☁️ ক্লাউড সিঙ্কড (Live)", "synced");
       } else {
-        setCloudBadge("☁️ রিয়েল-টাইম সিঙ্ক প্রস্তুত", "synced");
+        setCloudBadge("☁️ ক্লাউড প্রস্তুত", "synced");
       }
     }, (err) => {
-      console.error("Snapshot listener error:", err);
-      setCloudBadge("⚠️ অফলাইন / অনুমতি ত্রুটি", "offline");
+      console.warn("Firestore snapshot error:", err);
+      setCloudBadge("☁️ লোকাল মোড (Rules চেক করুন)", "offline");
     });
-    try {
-      const qLogs = query(collection(db, "mirMarketActivityLogs"), orderBy("isoTime", "desc"), limit(150));
-      onSnapshot(qLogs, (qSnap) => {
-        const remoteLogs = [];
-        qSnap.forEach((d) => {
-          const item = d.data();
-          if(item) remoteLogs.push(item);
-        });
-        if(remoteLogs.length){
-          isApplyingRemoteSnapshot = true;
-          localStorage.setItem(STORAGE_KEYS.activityLogs, JSON.stringify(remoteLogs));
-          setTimeout(() => { isApplyingRemoteSnapshot = false; }, 150);
-          if(typeof renderActivityLogsTable === "function") renderActivityLogsTable();
-        }
-      }, () => {});
-    } catch(_e){}
-  } catch(err){
-    console.error("Firebase init error:", err);
-    setCloudBadge("⚠️ Firebase Init ত্রুটি", "offline");
+  } catch (err){
+    console.error("Firebase init failed:", err);
+    setCloudBadge("☁️ লোকাল মোড", "offline");
   }
-} else {
-  setCloudBadge("💾 লোকাল ও JSON মোড", "offline");
 }
+
+document.addEventListener("DOMContentLoaded", initFirebaseSync);
 </script>
-<script>
-(function () {
-  function showQrVerifyBanner() {
-    var params = new URLSearchParams(window.location.search);
-    if (params.get("verify") !== "1") return;
-    if (document.getElementById("qrOnlineVerifyBanner")) return;
-
-    var typeMap = {
-      OWNER_COPY: "মালিকের কপি",
-      TENANT_COPY: "ভাড়াটিয়ার কপি",
-      BANK_COPY: "ব্যাংক জমার কপি",
-      REPORT: "আয়/খরচ রিপোর্ট"
-    };
-
-    var rawType = params.get("type") || "";
-    var docType = typeMap[rawType] || rawType || "ডকুমেন্ট";
-    var ref = params.get("ref") || "—";
-    var code = params.get("code") || "—";
-    var time = params.get("time") || "—";
-
-    var overlay = document.createElement("div");
-    overlay.id = "qrOnlineVerifyBanner";
-    overlay.setAttribute("style", [
-      "position:fixed",
-      "inset:0",
-      "z-index:2147483647",
-      "background:rgba(15,23,42,0.75)",
-      "display:flex",
-      "align-items:center",
-      "justify-content:center",
-      "padding:16px",
-      "font-family:'Noto Sans Bengali',Arial,sans-serif"
-    ].join(";"));
-
-    var card = document.createElement("div");
-    card.setAttribute("style", [
-      "position:relative",
-      "background:#ffffff",
-      "max-width:400px",
-      "width:100%",
-      "border-radius:14px",
-      "padding:24px 20px 20px",
-      "border:2px solid #16a34a",
-      "box-shadow:0 20px 45px rgba(0,0,0,0.28)",
-      "text-align:center"
-    ].join(";"));
-
-    var topX = document.createElement("button");
-    topX.type = "button";
-    topX.textContent = "×";
-    topX.setAttribute("aria-label", "বন্ধ করুন");
-    topX.setAttribute("style", [
-      "position:absolute",
-      "top:10px",
-      "right:12px",
-      "width:32px",
-      "height:32px",
-      "border:1px solid #cbd5e1",
-      "border-radius:999px",
-      "background:#f1f5f9",
-      "color:#0f172a",
-      "font-size:20px",
-      "line-height:1",
-      "font-weight:700",
-      "cursor:pointer"
-    ].join(";"));
-
-    var badge = document.createElement("div");
-    badge.textContent = "✓ Successfully Verified";
-    badge.setAttribute("style", [
-      "color:#166534",
-      "background:#dcfce7",
-      "display:inline-block",
-      "padding:9px 22px",
-      "border-radius:999px",
-      "font-size:20px",
-      "font-weight:800",
-      "margin-bottom:16px"
-    ].join(";"));
-
-    var info = document.createElement("div");
-    info.setAttribute("style", [
-      "text-align:left",
-      "background:#f8fafc",
-      "border:1px solid #cbd5e1",
-      "border-radius:10px",
-      "padding:12px 14px",
-      "font-size:13.5px",
-      "line-height:1.8",
-      "color:#0f172a"
-    ].join(";"));
-    info.innerHTML =
-      "<div><strong>কপির ধরন:</strong> " + docType + "</div>" +
-      "<div><strong>রেফারেন্স/রসিদ নং:</strong> " + ref + "</div>" +
-      "<div><strong>ভেরিফিকেশন কোড:</strong> <span style=\"font-family:monospace;font-weight:700;color:#0f375c;\">" + code + "</span></div>" +
-      "<div><strong>প্রিন্ট সময়:</strong> " + time + "</div>";
-
-    var closeBtn = document.createElement("button");
-    closeBtn.type = "button";
-    closeBtn.id = "qrVerifyCloseBtn";
-    closeBtn.textContent = "বন্ধ করুন";
-    closeBtn.setAttribute("style", [
-      "display:block",
-      "margin-top:16px",
-      "width:100%",
-      "padding:12px 16px",
-      "border:0",
-      "border-radius:9px",
-      "background:#0f172a",
-      "color:#ffffff",
-      "font-size:15px",
-      "font-weight:700",
-      "cursor:pointer"
-    ].join(";"));
-
-    function closeBanner() {
-      if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
-      try {
-        var cleanUrl = new URL(window.location.href);
-        ["verify", "type", "ref", "code", "time"].forEach(function (k) {
-          cleanUrl.searchParams.delete(k);
-        });
-        window.history.replaceState({}, "", cleanUrl.toString());
-      } catch (e) {}
-    }
-
-    topX.addEventListener("click", closeBanner);
-    closeBtn.addEventListener("click", closeBanner);
-    overlay.addEventListener("click", function (e) {
-      if (e.target === overlay) closeBanner();
-    });
-
-    var topBar = document.createElement("div");
-    topBar.setAttribute("style", "display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;");
-    var topTitle = document.createElement("span");
-    topTitle.textContent = "QR ভেরিফিকেশন";
-    topTitle.setAttribute("style", "font-size:13px;font-weight:700;color:#334155;");
-    var topCloseBtn = document.createElement("button");
-    topCloseBtn.type = "button";
-    topCloseBtn.id = "qrVerifyTopCloseBtn";
-    topCloseBtn.textContent = "বন্ধ করুন ×";
-    topCloseBtn.setAttribute("style", "padding:5px 10px;border:0;border-radius:6px;background:#dc2626;color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;");
-    topCloseBtn.addEventListener("click", closeBanner);
-    topBar.appendChild(topTitle);
-    topBar.appendChild(topCloseBtn);
-    card.appendChild(topBar);
-    card.appendChild(badge);
-    card.appendChild(info);
-    card.appendChild(closeBtn);
-    overlay.appendChild(card);
-    document.body.appendChild(overlay);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", showQrVerifyBanner);
-  } else {
-    showQrVerifyBanner();
-  }
-})();</script>
 </body>
 </html>
