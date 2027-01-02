@@ -1259,7 +1259,18 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
             <option value="বিদ্যুৎ / পানি / ইউটিলিটি বিল">বিদ্যুৎ / পানি / ইউটিলিটি বিল</option>
             <option value="স্ট্যাম্প / দলিল / আইনগত খরচ">স্ট্যাম্প / দলিল / আইনগত খরচ</option>
             <option value="অন্যান্য খরচ">অন্যান্য খরচ</option>
+            <option value="দৈনিক কাজের লোক">দৈনিক কাজের লোক</option>
+            <option value="রাজ মিস্ত্রী">রাজ মিস্ত্রী</option>
+            <option value="রাজ মিস্ত্রী জুগালী">রাজ মিস্ত্রী জুগালী</option>
+            <option value="সিমেন্ট">সিমেন্ট</option>
+            <option value="ইট">ইট</option>
+            <option value="বালু">বালু</option>
+            <option value="নাস্তা">নাস্তা</option>
           </select>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <input type="text" id="newExpCatInput" placeholder="নতুন খরচের খাত লিখুন..." style="flex:1;padding:7px 10px;font-size:13px;">
+            <button type="button" class="green small-btn" onclick="addCustomExpenseCategory()">+ নতুন খাত</button>
+          </div>
         </div>
         <div><label>পরিমাণ (টাকা)</label><input type="number" id="expAmount" min="0" step="0.01" placeholder="০.০০"></div>
         <div><label>বিবরণ / নোট</label><input type="text" id="expNote" placeholder="বিবরণ দিন"></div>
@@ -1284,6 +1295,13 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
               <option value="বিদ্যুৎ / পানি / ইউটিলিটি বিল">বিদ্যুৎ / পানি / ইউটিলিটি বিল</option>
               <option value="স্ট্যাম্প / দলিল / আইনগত খরচ">স্ট্যাম্প / দলিল / আইনগত খরচ</option>
               <option value="অন্যান্য খরচ">অন্যান্য খরচ</option>
+              <option value="দৈনিক কাজের লোক">দৈনিক কাজের লোক</option>
+              <option value="রাজ মিস্ত্রী">রাজ মিস্ত্রী</option>
+              <option value="রাজ মিস্ত্রী জুগালী">রাজ মিস্ত্রী জুগালী</option>
+              <option value="সিমেন্ট">সিমেন্ট</option>
+              <option value="ইট">ইট</option>
+              <option value="বালু">বালু</option>
+              <option value="নাস্তা">নাস্তা</option>
             </select>
           </div>
           <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1816,6 +1834,7 @@ const STORAGE_KEYS = {
   allLand: "mirMarketAllLand_v1",
   income: "mirMarketIncome_v1",
   expense: "mirMarketExpense_v1",
+  customExpenseCategories: "mirMarketCustomExpCats_v1",
   monthlySummary: "mirMarketMonthlySummary_v1",
   archive: "mirMarketArchive_v1",
   agreements: "mirMarketAgreements_v1",
@@ -3406,6 +3425,63 @@ function renderIncomeTable(){
     : `মোট আয়: ${formatBDT(total)}`;
 }
 
+const DEFAULT_EXPENSE_CATEGORIES = [
+  "রক্ষণাবেক্ষণ ও মেরামত",
+  "ভূমি উন্নয়ন কর / খাজনা",
+  "বিদ্যুৎ / পানি / ইউটিলিটি বিল",
+  "স্ট্যাম্প / দলিল / আইনগত খরচ",
+  "অন্যান্য খরচ",
+  "দৈনিক কাজের লোক",
+  "রাজ মিস্ত্রী",
+  "রাজ মিস্ত্রী জুগালী",
+  "সিমেন্ট",
+  "ইট",
+  "বালু",
+  "নাস্তা"
+];
+
+function getCustomExpenseCategories(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.customExpenseCategories) || "[]"); }
+  catch(e){ return []; }
+}
+
+function populateExpenseCategorySelects(selectVal){
+  const sel = document.getElementById("expCategory");
+  const filterSel = document.getElementById("expCategoryFilter");
+  const custom = getCustomExpenseCategories();
+  const allCats = [...DEFAULT_EXPENSE_CATEGORIES];
+  custom.forEach(c => { if(c && !allCats.includes(c)) allCats.push(c); });
+
+  if(sel){
+    const cur = selectVal || sel.value;
+    sel.innerHTML = allCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    if(cur && allCats.includes(cur)) sel.value = cur;
+  }
+  if(filterSel){
+    const curF = filterSel.value;
+    filterSel.innerHTML = `<option value="">— সকল খরচের খাত —</option>` +
+      allCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    if(curF && allCats.includes(curF)) filterSel.value = curF;
+  }
+}
+
+function addCustomExpenseCategory(){
+  if(!canDataEntry()) return;
+  const inp = document.getElementById("newExpCatInput");
+  const name = (inp ? inp.value : "").trim();
+  if(!name){
+    alert("অনুগ্রহ করে নতুন খরচের খাতের নাম লিখুন।");
+    return;
+  }
+  const custom = getCustomExpenseCategories();
+  if(!DEFAULT_EXPENSE_CATEGORIES.includes(name) && !custom.includes(name)){
+    custom.push(name);
+    localStorage.setItem(STORAGE_KEYS.customExpenseCategories, JSON.stringify(custom));
+  }
+  populateExpenseCategorySelects(name);
+  if(inp) inp.value = "";
+}
+
 function getExpenseList(){
   try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.expense) || "[]"); }
   catch(e){ return []; }
@@ -4179,6 +4255,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const savedTenantIdx = localStorage.getItem(STORAGE_KEYS.selectedTenant) || "";
   populateTenantSelect(savedTenantIdx);
+  populateExpenseCategorySelects();
   updateAll(false);
 
   initSignaturePad("preparerSigCanvas");
