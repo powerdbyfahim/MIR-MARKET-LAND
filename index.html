@@ -81,6 +81,11 @@ button.small-btn{padding:6px 10px;font-size:12.5px}
 .role-banner.viewer{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;}
 
 body.viewer-mode .admin-only{display:none !important;}
+body.operator-mode .admin-only{display:none !important;}
+body.operator-mode .data-entry-allowed{display:block !important;}
+body.operator-mode .grid.data-entry-allowed{display:grid !important;}
+body.operator-mode button.data-entry-allowed,
+body.operator-mode .actions button.data-entry-allowed{display:inline-block !important;}
 
 .cloud-status-pill{
   display:inline-flex;align-items:center;gap:6px;
@@ -885,7 +890,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
     <span id="roleStatusText">বর্তমান ইউজার: অতিথি (শুধুমাত্র দেখার অনুমতি — এডিট বা বাতিল করা যাবে না)</span>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <span id="cloudSyncStatus" class="cloud-status-pill offline">☁️ লোকাল মোড (Firebase Config দিন)</span>
-      <button type="button" class="green admin-only" style="padding:6px 11px;font-size:12px;" onclick="syncAllToCloudNow()">☁️ এখনই ক্লাউডে সিঙ্ক</button>
+      <button type="button" class="green admin-only data-entry-allowed" style="padding:6px 11px;font-size:12px;" onclick="syncAllToCloudNow()">☁️ এখনই ক্লাউডে সিঙ্ক</button>
       <button type="button" class="amber admin-only" style="padding:6px 11px;font-size:12px;" onclick="restoreAllFromCloudNow()">🔄 ক্লাউড থেকে রিস্টোর</button>
       <button type="button" class="admin-only" style="padding:6px 11px;font-size:12px;background:#0f766e;" onclick="changeAdminPasswordPrompt()">🔑 অ্যাডমিন পাসওয়ার্ড পরিবর্তন</button>
       <button type="button" class="danger" style="padding:6px 12px;font-size:12.5px;" onclick="logoutOffline()">লগআউট</button>
@@ -997,7 +1002,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
         <div><label>রসিদ নম্বর (স্বয়ংক্রিয়)</label><input id="receiptno" readonly style="background:#eef5fb;font-weight:bold;color:#174a78;"></div>
       </div>
 
-      <div class="panel admin-only" style="background:#f8fafc;margin-top:14px">
+      <div class="panel admin-only data-entry-allowed" style="background:#f8fafc;margin-top:14px">
         <h3 class="section-title">নতুন ভাড়াটিয়া যোগ করুন</h3>
         <div class="grid">
           <div><label>নতুন ভাড়াটিয়ার নাম</label><input id="newTenantName" placeholder="পূর্ণ নাম"></div>
@@ -1073,12 +1078,12 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
     </div>
 
     <div class="actions">
-      <button class="admin-only" onclick="updateAll()">হিসাব আপডেট করুন</button>
+      <button class="admin-only data-entry-allowed" onclick="updateAll()">হিসাব আপডেট করুন</button>
       <button class="green" onclick="printCopy('owner')">মালিকের কপি PDF</button>
       <button class="green" onclick="printCopy('tenant')">ভাড়াটিয়ার কপি PDF</button>
       <button class="green" onclick="printCopy('bank')">ব্যাংক জমার রসিদ PDF</button>
       <button class="green" onclick="printAllReceipts()" style="background:#0284c7">📄 মালিক, ভাড়াটিয়া ও ব্যাংক কপি একত্রে প্রিন্ট (Print All)</button>
-      <button class="green admin-only" onclick="archiveCurrentMonth()" style="background:#047857">📁 বর্তমান মাসের রসিদ আর্কাইভ ও সংরক্ষণ করুন</button>
+      <button class="green admin-only data-entry-allowed" onclick="archiveCurrentMonth()" style="background:#047857">📁 বর্তমান মাসের রসিদ আর্কাইভ ও সংরক্ষণ করুন</button>
       <button type="button" style="background:#15803d;" onclick="shareRentSummaryWhatsApp()">📲 WhatsApp-এ রসিদের সারসংক্ষেপ শেয়ার</button>
       <button type="button" class="secondary" onclick="copyRentSummaryText()">📋 রসিদের সারসংক্ষেপ কপি</button>
     </div>
@@ -1104,7 +1109,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
       <h2 class="section-title">মীর সকল ল্যান্ড — দলিল ও খতিয়ান/দাগ রেজিস্টার (স্থায়ী ফিক্সড)</h2>
       <p class="note">এখানে যে দলিল, খতিয়ান, দাগ নং, জায়গা ও অংশ যুক্ত করবেন, তা স্থায়ীভাবে ফিক্সড/সংরক্ষিত থাকবে। শুধুমাত্র অ্যাডমিন নতুন তথ্য যুক্ত, এডিট বা বাতিল করতে পারবেন।</p>
 
-      <div class="grid admin-only" style="margin-top:15px; background:#f8fafc; padding:16px; border-radius:10px; border:1px solid #cbd5e1;">
+      <div class="grid admin-only data-entry-allowed" style="margin-top:15px; background:#f8fafc; padding:16px; border-radius:10px; border:1px solid #cbd5e1;">
         <div><label>দলিল নং *</label><input type="text" id="landDeedNo" placeholder="যেমন: ৪৫১২/২০২৪"></div>
         <div><label>কোন জায়গার জমি *</label><input type="text" id="landLocation" placeholder="যেমন: বাঞ্ছানগর, লক্ষ্মীপুর সদর"></div>
         <div><label>দলিল দাতার নাম *</label><input type="text" id="landDonorName" placeholder="দলিল দাতার পূর্ণ নাম"></div>
@@ -1176,7 +1181,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   <div id="incomeTab" class="tab-content">
     <div class="panel">
       <h2 class="section-title">📈 ১. আয় হিসাব (Income Records)</h2>
-      <div class="grid admin-only" style="margin-top:15px;">
+      <div class="grid admin-only data-entry-allowed" style="margin-top:15px;">
         <div><label>তারিখ</label><input type="date" id="incDate"></div>
         <div>
           <label>আয়ের খাত</label>
@@ -1244,7 +1249,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   <div id="expenseTab" class="tab-content">
     <div class="panel">
       <h2 class="section-title">📉 ২. কোন খাতে খরচ হয় সেই হিসাব (Expense Records)</h2>
-      <div class="grid admin-only" style="margin-top:15px;">
+      <div class="grid admin-only data-entry-allowed" style="margin-top:15px;">
         <div><label>তারিখ (Date-Month-Year)</label><input type="date" id="expDate"></div>
         <div>
           <label>খরচের খাত</label>
@@ -1319,7 +1324,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
   <div id="monthlySummaryTab" class="tab-content">
     <div class="panel">
       <h2 class="section-title">📊 ৩. মাসিক আয়-ব্যয় সংরক্ষণ</h2>
-      <div class="grid admin-only" style="margin-top:12px;">
+      <div class="grid admin-only data-entry-allowed" style="margin-top:12px;">
         <div><label>মাস নির্বাচন করুন</label><input type="month" id="summaryMonthInput"></div>
         <div><label>মন্তব্য / নোট</label><input type="text" id="summaryNoteInput" placeholder="মাসিক সারসংক্ষেপের নোট"></div>
         <div class="full"><button type="button" class="green" onclick="saveMonthlySummary()">+ নির্বাচিত মাসের আয়-ব্যয় সংরক্ষণ করুন</button></div>
@@ -1802,6 +1807,7 @@ table.stamp-witness-table th{background:#f1f5f9;font-weight:800;}
 
 <script>
 const ADMIN_USER = "Fahim";
+const OPERATOR_USER = "Faysal";
 const STORAGE_KEYS = {
   account: "mirMarketAccount_v1",
   session: "mirMarketSession_v1",
@@ -2012,7 +2018,7 @@ function renderActivityLogsTable(){
       <td>${escapeHtml(row.time)}</td>
       <td>${typeBadge(row.eventType)}</td>
       <td><strong>${escapeHtml(row.user)}</strong></td>
-      <td>${row.role === "admin" ? "অ্যাডমিন" : "দর্শক / Viewer"}</td>
+      <td>${row.role === "admin" ? "অ্যাডমিন" : (row.role === "operator" ? "ডাটা এন্ট্রি অপারেটর" : "দর্শক / Viewer")}</td>
       <td style="font-size:12px;color:#475569;">${escapeHtml(row.device)}</td>
     </tr>
   `).join("");
@@ -2101,6 +2107,11 @@ function loginOffline(){
   if(u.toLowerCase() === "fahim" && p.length >= 4){
     localStorage.setItem(STORAGE_KEYS.account, JSON.stringify({ user: ADMIN_USER, pass: p }));
     enterApp(ADMIN_USER);
+    return;
+  }
+
+  if(u.toLowerCase() === "faysal" && p.length >= 4){
+    enterApp(OPERATOR_USER);
     return;
   }
 
@@ -2217,9 +2228,19 @@ async function sendApiEmail(){
   }
 }
 
+function canDataEntry(){
+  return currentUserRole === "admin" || currentUserRole === "operator";
+}
+
 function enterApp(username){
   currentLoggedInUser = username;
-  currentUserRole = (username.toLowerCase() === ADMIN_USER.toLowerCase()) ? "admin" : "viewer";
+  if(username.toLowerCase() === ADMIN_USER.toLowerCase()){
+    currentUserRole = "admin";
+  } else if(username.toLowerCase() === OPERATOR_USER.toLowerCase()){
+    currentUserRole = "operator";
+  } else {
+    currentUserRole = "viewer";
+  }
   sessionStorage.setItem(STORAGE_KEYS.session, username);
 
   document.getElementById("authGate").style.display = "none";
@@ -2227,10 +2248,14 @@ function enterApp(username){
 
   const banner = document.getElementById("roleStatusBanner");
   const statusText = document.getElementById("roleStatusText");
+  document.body.classList.remove("viewer-mode", "operator-mode");
   if(currentUserRole === "admin"){
-    document.body.classList.remove("viewer-mode");
     banner.className = "role-banner admin";
-    statusText.textContent = `বর্তমান ইউজার: ${username} (অ্যাডমিন — সম্পূর্ণ এডিট, সংরক্ষণ ও প্রিন্ট অনুমতি সক্রিয়)`;
+    statusText.textContent = `বর্তমান ইউজার: ${username} (অ্যাডমিন — সম্পূর্ণ এডিট, সংরক্ষণ, ডিলিট ও প্রিন্ট অনুমতি সক্রিয়)`;
+  } else if(currentUserRole === "operator"){
+    document.body.classList.add("operator-mode");
+    banner.className = "role-banner admin";
+    statusText.textContent = `বর্তমান ইউজার: ${username} (ডাটা এন্ট্রি অপারেটর — শুধুমাত্র নতুন তথ্য এন্ট্রি, সংরক্ষণ ও প্রিন্ট করতে পারবেন; এডিট বা ডিলিট করা যাবে না)`;
   } else {
     document.body.classList.add("viewer-mode");
     banner.className = "role-banner viewer";
@@ -2642,7 +2667,7 @@ function populateTenantSelect(selectedIndex = ""){
 }
 
 function addTenant(){
-  if(currentUserRole !== "admin") return;
+  if(!canDataEntry()) return;
   const name = (document.getElementById("newTenantName").value || "").trim();
   const mobile = (document.getElementById("newTenantMobile").value || "").trim();
   const address = (document.getElementById("newTenantAddress").value || "").trim();
@@ -2757,7 +2782,7 @@ function updateAll(persistDeposit = true){
   document.getElementById("showPaid").textContent = formatBDT(totalPaid);
   document.getElementById("showOwner1Count").textContent = formatBDT(owner1Count);
 
-  if(persistDeposit && currentUserRole === "admin"){
+  if(persistDeposit && canDataEntry()){
     const idxStr = document.getElementById("tenantSelect").value;
     const tenants = getTenants();
     if(idxStr !== "" && tenants[Number(idxStr)]){
@@ -3048,7 +3073,7 @@ function printAllReceipts(){
 }
 
 function archiveCurrentMonth(){
-  if(currentUserRole !== "admin") return;
+  if(!canDataEntry()) return;
   updateAll(true);
   const list = getArchive();
   const now = new Date();
@@ -3122,7 +3147,7 @@ function getLandRecords(){
 }
 
 function saveLandRecord(){
-  if(currentUserRole !== "admin") return;
+  if(!canDataEntry()) return;
   const deedNo = (document.getElementById("landDeedNo").value || "").trim();
   const location = (document.getElementById("landLocation").value || "").trim();
   const donor = (document.getElementById("landDonorName").value || "").trim();
@@ -3148,7 +3173,7 @@ function saveLandRecord(){
   };
 
   const list = getLandRecords();
-  if(editLandIndex >= 0 && list[editLandIndex]){
+  if(editLandIndex >= 0 && list[editLandIndex] && currentUserRole === "admin"){
     const prevL = list[editLandIndex];
     list[editLandIndex] = record;
     recordAuditLog("মীর সকল ল্যান্ড", "দলিল এডিট", `দলিল ${prevL.deedNo} (${prevL.location}) → ${record.deedNo} (${record.location})`);
@@ -3271,7 +3296,7 @@ function getIncomeList(){
 }
 
 function addIncomeRecord(){
-  if(currentUserRole !== "admin") return;
+  if(!canDataEntry()) return;
   const date = document.getElementById("incDate").value || getTodayDateString();
   const category = document.getElementById("incCategory").value;
   const amount = Number(document.getElementById("incAmount").value) || 0;
@@ -3279,7 +3304,7 @@ function addIncomeRecord(){
   if(amount <= 0){ alert("সঠিক টাকার পরিমাণ লিখুন।"); return; }
   const list = getIncomeList();
   const item = { date, category, amount, note };
-  if(editIncomeIndex >= 0 && list[editIncomeIndex]){
+  if(editIncomeIndex >= 0 && list[editIncomeIndex] && currentUserRole === "admin"){
     const prevI = list[editIncomeIndex];
     list[editIncomeIndex] = item;
     recordAuditLog("১. আয় হিসাব", "আয় এডিট", `${formatDMY(prevI.date)} ${prevI.category} (${formatBDT(prevI.amount)}) → ${formatDMY(item.date)} ${item.category} (${formatBDT(item.amount)})`);
@@ -3387,7 +3412,7 @@ function getExpenseList(){
 }
 
 function addExpenseRecord(){
-  if(currentUserRole !== "admin") return;
+  if(!canDataEntry()) return;
   const date = document.getElementById("expDate").value || getTodayDateString();
   const category = document.getElementById("expCategory").value;
   const amount = Number(document.getElementById("expAmount").value) || 0;
@@ -3395,7 +3420,7 @@ function addExpenseRecord(){
   if(amount <= 0){ alert("সঠিক টাকার পরিমাণ লিখুন।"); return; }
   const list = getExpenseList();
   const item = { date, category, amount, note };
-  if(editExpenseIndex >= 0 && list[editExpenseIndex]){
+  if(editExpenseIndex >= 0 && list[editExpenseIndex] && currentUserRole === "admin"){
     const prevE = list[editExpenseIndex];
     list[editExpenseIndex] = item;
     recordAuditLog("২. কোন খাতে খরচ", "খরচ এডিট", `${formatDMY(prevE.date)} ${prevE.category} (${formatBDT(prevE.amount)}) → ${formatDMY(item.date)} ${item.category} (${formatBDT(item.amount)})`);
@@ -3540,7 +3565,7 @@ function getMonthlySummaries(){
 }
 
 function saveMonthlySummary(){
-  if(currentUserRole !== "admin") return;
+  if(!canDataEntry()) return;
   const monthVal = document.getElementById("summaryMonthInput").value || getCurrentMonthLabel();
   const note = (document.getElementById("summaryNoteInput").value || "").trim();
   const totalInc = getIncomeList().reduce((s, r) => s + (Number(r.amount) || 0), 0);
@@ -4293,7 +4318,7 @@ async function syncAllToCloudNow(silent = false){
     if(!silent) alert("Firebase কনফিগারেশন পাওয়া যায়নি।");
     return;
   }
-  if(currentUserRole !== "admin"){
+  if(!canDataEntry()){
     if(!silent) alert("শুধুমাত্র অ্যাডমিন ক্লাউডে সিঙ্ক করতে পারবেন।");
     return;
   }
@@ -4342,7 +4367,7 @@ window.restoreAllFromCloudNow = restoreAllFromCloudNow;
 
 function scheduleAutoCloudSync(){
   if(isApplyingRemoteSnapshot) return;
-  if(currentUserRole !== "admin") return;
+  if(!canDataEntry()) return;
   if(!cloudDocRef) return;
   clearTimeout(syncDebounceTimer);
   syncDebounceTimer = setTimeout(() => {
